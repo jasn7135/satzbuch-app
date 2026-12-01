@@ -16,6 +16,8 @@ import { addSet, openExercise, removeLastSet, saveOpenExercise, stepSet } from "
 import { finishEditing, removeExercise, setEditing } from "../screens/training/plan-editor.js";
 import { selectDay, startPlanSetup, startTodaysTraining, useSamplePlan } from "../screens/training/training-screen.js";
 import { deleteWeighIn, openWeighIn, saveWeighIn } from "../screens/weigh-in.js";
+import { addWater, toggleSupplementIntake } from "../screens/supplements/supplement-actions.js";
+import { applyWeekdayPreset, deleteOpenSupplement, openNewSupplement, openSupplement, openSupplementTemplates, openWaterGoal, saveSupplement, saveWaterGoalFromSheet, toggleChip, useSupplementTemplate } from "../screens/supplements/supplement-sheet.js";
 import { openDatePicker } from "../ui/forms.js";
 import { closeSheet } from "../ui/sheet.js";
 
@@ -87,6 +89,18 @@ const CLICK_ACTIONS = {
   "open-training": () => selectTab("training"),
   "start-training": () => startTodaysTraining(),
   "start-plan": () => startPlanSetup(),
+  "toggle-intake": (element) => toggleSupplementIntake(element.dataset.id, element.dataset.time),
+  "add-water": (element) => addWater(Number(element.dataset.ml)),
+  "open-water-goal": () => openWaterGoal(),
+  "save-water-goal": () => saveWaterGoalFromSheet(),
+  "new-supplement": () => openNewSupplement(),
+  "open-supplement-templates": () => openSupplementTemplates(),
+  "use-supplement-template": (element) => useSupplementTemplate(element.dataset.template),
+  "edit-supplement": (element) => openSupplement(element.dataset.id),
+  "save-supplement": () => saveSupplement(),
+  "delete-supplement": () => deleteOpenSupplement(),
+  "toggle-chip": (element) => toggleChip(element),
+  "preset-weekdays": (element) => applyWeekdayPreset(element.dataset.days),
   "onboarding-next": () => advanceOnboarding(),
   "onboarding-back": () => goToOnboardingStep(-1),
   "onboarding-skip": () => skipOnboardingStep(),

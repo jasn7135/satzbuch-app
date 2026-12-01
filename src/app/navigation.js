@@ -1,9 +1,10 @@
-import { homeScreen, navActions, navAvatar, navBar, navTitle, nutritionScreen, profileScreen, screens, statsScreen, tabTrack, trainingScreen } from "./dom.js";
+import { homeScreen, navActions, navAvatar, navBar, navTitle, nutritionScreen, profileScreen, screens, statsScreen, supplementsScreen, tabTrack, trainingScreen } from "./dom.js";
 import { state } from "./state.js";
 import { renderHome } from "../screens/home.js";
 import { renderNutrition } from "../screens/nutrition/nutrition-screen.js";
 import { renderAvatar, renderProfile } from "../screens/profile/profile-screen.js";
 import { renderStats } from "../screens/stats/stats-screen.js";
+import { renderSupplements } from "../screens/supplements/supplements-screen.js";
 import { selectedDayTitle } from "../screens/training/selected-day.js";
 import { renderTraining } from "../screens/training/training-screen.js";
 import { ICONS } from "../svg/icons.js";
@@ -15,6 +16,7 @@ const TAB_SCREENS = {
   home: homeScreen,
   training: trainingScreen,
   nutrition: nutritionScreen,
+  supplements: supplementsScreen,
   stats: statsScreen,
   profile: profileScreen,
 };
@@ -23,6 +25,7 @@ const TABS = [
   { id: "home", label: "Start", icon: ICONS.home },
   { id: "training", label: "Training", icon: ICONS.training },
   { id: "nutrition", label: "Ernährung", icon: ICONS.nutrition },
+  { id: "supplements", label: "Supplements", shortLabel: "Supps", icon: ICONS.capsule },
   { id: "stats", label: "Statistik", icon: ICONS.stats },
   { id: "profile", label: "Profil", icon: ICONS.person, isRailOnly: true },
 ];
@@ -34,6 +37,7 @@ let tabButtons = [];
 const TAB_TITLES = {
   home: "Start",
   nutrition: "Ernährung",
+  supplements: "Supplements",
   stats: "Statistik",
   profile: "Profil",
 };
@@ -48,7 +52,7 @@ export function buildTabBar() {
   const buttons = TABS.map((tab) => `
     <button class="tab${tab.isRailOnly ? " is-rail-only" : ""}" type="button" data-action="select-tab" data-tab="${tab.id}">
       ${tab.icon}
-      <span>${tab.label}</span>
+      ${tab.shortLabel ? `<span class="tab-label-short">${tab.shortLabel}</span><span class="tab-label-long">${tab.label}</span>` : `<span>${tab.label}</span>`}
     </button>`).join("");
   tabTrack.innerHTML = `<span class="tab-lens" id="tab-lens" aria-hidden="true"></span>${buttons}`;
   tabTrack.style.setProperty("--tab-count", TABS.filter((tab) => !tab.isRailOnly).length);
@@ -93,6 +97,7 @@ export function updateTabBar() {
 export function renderTab(tab, { isEntering = false } = {}) {
   if (tab === "home") renderHome({ animateGreeting: isEntering });
   if (tab === "nutrition") renderNutrition();
+  if (tab === "supplements") renderSupplements();
   if (tab === "stats") renderStats();
   if (tab === "profile") renderProfile();
 }

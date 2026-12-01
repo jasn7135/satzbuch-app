@@ -119,7 +119,7 @@ export function buildProfileView() {
     <div class="group danger-group">
       <button class="action-row is-destructive" type="button" data-action="open-reset">
         <span class="action-icon" aria-hidden="true">${ICONS.trash}</span>
-        <span class="action-text"><span class="action-title">Alle Daten löschen</span><span class="action-sub">Plan, Trainings, Ernährung und Profil</span></span>
+        <span class="action-text"><span class="action-title">Alle Daten löschen</span><span class="action-sub">Plan, Trainings, Ernährung, Supplements und Profil</span></span>
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
     </div>

@@ -1,0 +1,195 @@
+import { state } from "../../app/state.js";
+import { waterOn, WATER_STEPS_ML } from "../../model/hydration.js";
+import { dayProgress, dueIntakesOn, intakeCalendar, isIntakeTaken, overallStreak } from "../../model/supplement-log.js";
+import { describeDose, describeStreak, formatLitres, intakeTimeLabel, stockBadge } from "./supplement-labels.js";
+import { ICONS } from "../../svg/icons.js";
+import { renderMiniRing, renderProgressBar } from "../../ui/components.js";
+import { parseIsoDate, WEEKDAY_LABELS } from "../../utils/dates.js";
+import { chartDateFormat, formatInteger, longDateFormat } from "../../utils/format.js";
+import { escapeHtml } from "../../utils/text.js";
+
+const JUST_TAKEN_MS = 900;
+
+let justTaken = { key: "", until: 0 };
+
+function intakeKey(supplementId, time) {
+  return `${supplementId}:${time}`;
+}
+
+export function rememberJustTaken(supplementId, time) {
+  justTaken = { key: intakeKey(supplementId, time), until: performance.now() + JUST_TAKEN_MS };
+}
+
+function isJustTaken(supplementId, time) {
+  return justTaken.key === intakeKey(supplementId, time) && performance.now() < justTaken.until;
+}
+
+export function renderStockBadge(item) {
+  const badge = stockBadge(item);
+  if (!badge) return "";
+  return `<span class="status-badge is-${badge.tone}">${ICONS.alert}${escapeHtml(badge.text)}</span>`;
+}
+
+function renderIntakeRow({ item, time }, isoDate, { showTime }) {
+  const isTaken = isIntakeTaken(state.supplements.intakes, isoDate, item.id, time);
+  const classes = ["intake-row", isTaken ? "is-taken" : "", isJustTaken(item.id, time) ? "is-just-taken" : ""].filter(Boolean).join(" ");
+  const meta = [describeDose(item.dose), showTime ? intakeTimeLabel(time) : ""].filter(Boolean).join(" · ");
+  const status = isTaken ? "genommen" : "offen";
+  return `
+    <li>
+      <button class="${classes}" type="button" data-action="toggle-intake" data-id="${escapeHtml(item.id)}" data-time="${time}" aria-pressed="${isTaken}" aria-label="${escapeHtml(`${item.name}, ${meta}: ${status}`)}">
+        <span class="intake-check${isTaken ? " is-taken" : ""}${isJustTaken(item.id, time) ? " is-just-taken" : ""}" aria-hidden="true">${ICONS.check}</span>
+        <span class="intake-text">
+          <span class="intake-name">${escapeHtml(item.name)}</span>
+          <span class="intake-meta">${escapeHtml(meta)}</span>
+        </span>
+        ${renderStockBadge(item)}
+      </button>
+    </li>`;
+}
+
+/** Today's intakes as tappable rows, optionally grouped under their time of day. */
+export function renderIntakeChecklist(isoDate, { groupByTime = false, limit = Infinity } = {}) {
+  const due = dueIntakesOn(state.supplements.items, isoDate);
+  if (!groupByTime) {
+    const rows = due.slice(0, limit).map((intake) => renderIntakeRow(intake, isoDate, { showTime: true })).join("");
+    const rest = due.length - Math.min(due.length, limit);
+    const more = rest > 0 ? `<p class="intake-more"><button class="text-button" type="button" data-action="select-tab" data-tab="supplements">${rest} weitere ansehen</button></p>` : "";
+    return `<ul class="intake-list">${rows}</ul>${more}`;
+  }
+  const groups = [...new Set(due.map(({ time }) => time))].map((time) => `
+    <li class="intake-group">
+      <p class="intake-group-label">${escapeHtml(intakeTimeLabel(time))}</p>
+      <ul class="intake-list">${due.filter((intake) => intake.time === time).map((intake) => renderIntakeRow(intake, isoDate, { showTime: false })).join("")}</ul>
+    </li>`).join("");
+  return `<ul class="intake-groups">${groups}</ul>`;
+}
+
+function renderProgressRing(progress) {
+  const isComplete = progress.due > 0 && progress.taken === progress.due;
+  return renderMiniRing({
+    fraction: progress.due ? progress.taken / progress.due : 0,
+    label: `${progress.taken}/${progress.due}`,
+    ariaLabel: `${progress.taken} von ${progress.due} Einnahmen genommen`,
+    modifier: isComplete ? "is-complete" : "",
+  });
+}
+
+export function renderStreakChip(days, { isBumped = false } = {}) {
+  return `
+    <p class="streak-chip${days > 0 ? " is-active" : ""}">
+      ${ICONS.flame}
+      <span><span class="streak-count${isBumped ? " count-flip" : ""}">${formatInteger(days)}</span> ${days === 1 ? "Tag" : "Tage"} in Folge</span>
+    </p>`;
+}
+
+export function supplementProgressToday(isoDate) {
+  const progress = dayProgress(state.supplements.items, state.supplements.intakes, isoDate);
+  const streak = overallStreak(state.supplements.items, state.supplements.intakes, isoDate);
+  return { progress, streak };
+}
+
+export function describeProgress(progress) {
+  if (progress.due === 0) return "Heute frei";
+  if (progress.taken === progress.due) return "Alles genommen";
+  return `Noch ${progress.due - progress.taken} offen`;
+}
+
+/** Summary card for the home screen. */
+export function renderSupplementsTodayCard(isoDate, { isStreakBumped = false } = {}) {
+  if (state.supplements.items.length === 0) {
+    return `
+      <div class="today-main">
+        <span class="card-glyph" aria-hidden="true">${ICONS.capsule}</span>
+        <div class="today-text">
+          <p class="today-label">Supplements</p>
+          <p class="today-title">Noch leer</p>
+          <p class="today-meta">Hak Vitamine, Kreatin und Co. jeden Tag mit einem Tipp ab.</p>
+        </div>
+      </div>
+      <button class="button-tinted" type="button" data-action="select-tab" data-tab="supplements">Supplements einrichten</button>`;
+  }
+  const { progress, streak } = supplementProgressToday(isoDate);
+  return `
+    <div class="today-main">
+      ${renderProgressRing(progress)}
+      <div class="today-text">
+        <p class="today-label">Supplements</p>
+        <p class="today-title">${escapeHtml(describeProgress(progress))}</p>
+        ${renderStreakChip(streak.current, { isBumped: isStreakBumped })}
+      </div>
+    </div>
+    ${progress.due ? renderIntakeChecklist(isoDate, { limit: 4 }) : ""}`;
+}
+
+export function renderSupplementsHeader(isoDate, { isStreakBumped = false } = {}) {
+  const { progress, streak } = supplementProgressToday(isoDate);
+  return `
+    <div class="today-main">
+      ${renderProgressRing(progress)}
+      <div class="today-text">
+        <p class="today-label">Heute, ${escapeHtml(longDateFormat.format(parseIsoDate(isoDate)))}</p>
+        <p class="today-title">${escapeHtml(describeProgress(progress))}</p>
+        ${renderStreakChip(streak.current, { isBumped: isStreakBumped })}
+      </div>
+    </div>
+    <p class="streak-best">Bester Lauf: ${escapeHtml(describeStreak(streak.best))}</p>`;
+}
+
+/** Water tracker card, shared by home and the supplements screen. */
+export function renderWaterCard(isoDate, { isGoalJustReached = false } = {}) {
+  const ml = waterOn(state.hydration, isoDate);
+  const goal = state.hydration.goalMl;
+  const goalText = goal ? `von ${formatLitres(goal)}` : "Kein Tagesziel";
+  const isReached = Boolean(goal) && ml >= goal;
+  const quickButtons = WATER_STEPS_ML.map((step) => `<button class="water-add" type="button" data-action="add-water" data-ml="${step}">+${step} ml</button>`).join("");
+  return `
+    <div class="water-head">
+      <span class="water-glyph${isGoalJustReached ? " goal-burst" : ""}" aria-hidden="true">${ICONS.droplet}</span>
+      <div class="today-text">
+        <p class="today-label">Wasser</p>
+        <p class="water-amount"><span class="water-value" aria-live="polite">${escapeHtml(formatLitres(ml))}</span> <span class="water-goal">${escapeHtml(goalText)}</span></p>
+      </div>
+      ${isReached ? `<span class="status-badge is-good">${ICONS.check}Ziel erreicht</span>` : ""}
+    </div>
+    ${goal ? `<div class="water-bar">${renderProgressBar(ml / goal, "is-water")}</div>` : ""}
+    <div class="water-actions">
+      <button class="water-remove" type="button" data-action="add-water" data-ml="-250" aria-label="250 ml abziehen"${ml === 0 ? " disabled" : ""}>${ICONS.minus}</button>
+      ${quickButtons}
+    </div>
+    ${goal ? "" : '<button class="text-button water-goal-link" type="button" data-action="open-water-goal">Tagesziel festlegen</button>'}`;
+}
+
+function describeCell(cell) {
+  const date = chartDateFormat.format(parseIsoDate(cell.date));
+  if (cell.kind === "future") return "";
+  if (cell.kind === "off") return `${date}: nichts geplant`;
+  return `${date}: ${cell.taken} von ${cell.due} genommen`;
+}
+
+/** Calendar heatmap, Monday to Sunday top to bottom, one column per week. */
+export function renderIntakeHeatmap(isoDate, weeks, item = null) {
+  const cells = intakeCalendar(state.supplements.items, state.supplements.intakes, isoDate, weeks, item);
+  const tracked = cells.filter((cell) => cell.kind === "day");
+  const complete = tracked.filter((cell) => cell.level === 4).length;
+  const summary = `In den letzten ${weeks} Wochen an ${complete} von ${tracked.length} geplanten Tagen alles genommen.`;
+  const items = cells.map((cell) => {
+    const classes = ["heat-cell", cell.kind === "off" ? "is-off" : "", cell.kind === "future" ? "is-future" : "", cell.date === isoDate ? "is-today" : ""].filter(Boolean).join(" ");
+    const level = cell.kind === "day" ? ` data-level="${cell.level}"` : "";
+    return `<li class="${classes}"${level} data-label="${escapeHtml(describeCell(cell))}"></li>`;
+  }).join("");
+  const dayLabels = WEEKDAY_LABELS.map((label, index) => `<span${index % 2 ? ' aria-hidden="true" class="is-quiet"' : ""}>${label}</span>`).join("");
+  return `
+    <div class="heatmap-wrap">
+      <p class="heat-readout" data-default="${escapeHtml(summary)}">${escapeHtml(summary)}</p>
+      <div class="heatmap-frame">
+        <div class="heat-days" aria-hidden="true">${dayLabels}</div>
+        <ol class="heatmap" style="--weeks: ${weeks}" role="img" aria-label="${escapeHtml(summary)}">${items}</ol>
+      </div>
+      <div class="heat-foot">
+        <span>${escapeHtml(chartDateFormat.format(parseIsoDate(cells[0].date)))}</span>
+        <span class="heat-legend" aria-hidden="true">weniger<span class="heat-cell"></span><span class="heat-cell" data-level="2"></span><span class="heat-cell" data-level="4"></span>alles</span>
+        <span>Heute</span>
+      </div>
+    </div>`;
+}

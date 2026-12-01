@@ -45,6 +45,7 @@ export function closeSheet() {
   state.weighInDraft = null;
   state.pendingReplacement = null;
   state.picker = null;
+  state.supplementDraft = null;
   if (wasOpen) restoreFocusAfterSheet();
 }
 

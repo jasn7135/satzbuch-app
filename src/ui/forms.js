@@ -22,7 +22,7 @@ export function openDatePicker(input) {
 }
 
 export function handleFormKeydown(event) {
-  if (event.key === "Enter" && event.target.matches(".form-input, .search-field input")) event.target.blur();
+  if (event.key === "Enter" && event.target.matches(".form-input, .field-input, .dose-input, .search-field input")) event.target.blur();
 }
 
 export function renderUnitInput({ id, label, attributes, value, unit, inputMode = "decimal", placeholder = "0" }) {

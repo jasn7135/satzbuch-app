@@ -9,6 +9,7 @@ import { isWeighInDue } from "../model/weight.js";
 import { describeCalorieBalance } from "./nutrition/nutrition-labels.js";
 import { renderCalorieRing } from "./nutrition/nutrition-screen.js";
 import { firstName, renderAvatar } from "./profile/profile-screen.js";
+import { renderSupplementsTodayCard, renderWaterCard } from "./supplements/supplement-cards.js";
 import { renderWeighInCard } from "./weigh-in.js";
 import { ICONS } from "../svg/icons.js";
 import { playAnimation } from "../ui/animation.js";
@@ -49,7 +50,9 @@ export function buildHomeView() {
     <h2 class="visually-hidden">Heute</h2>
     <div class="home-grid">
       <section class="panel-card today-card is-hero" id="today-card" aria-label="Training heute"></section>
+      <section class="group today-card" id="supplements-today-card" aria-label="Supplements heute"></section>
       <section class="group today-card" id="nutrition-today-card" aria-label="Ernährung heute"></section>
+      <section class="group today-card water-card" id="water-today-card" aria-label="Wasser heute"></section>
       <section class="group today-card" id="weigh-in-today-card" aria-label="Wöchentliches Wiegen" hidden></section>
     </div>
     <h2 class="section-title">Diese Woche</h2>
@@ -66,6 +69,8 @@ export function buildHomeView() {
     grid: homeView.querySelector(".home-grid"),
     todayCard: document.getElementById("today-card"),
     nutritionCard: document.getElementById("nutrition-today-card"),
+    supplementsCard: document.getElementById("supplements-today-card"),
+    waterCard: document.getElementById("water-today-card"),
     weighInCard: document.getElementById("weigh-in-today-card"),
     weekOverview: document.getElementById("week-overview"),
     facts: document.getElementById("home-facts"),
@@ -227,10 +232,13 @@ function renderProfileHint() {
     </section>`;
 }
 
-export function renderHome({ animateGreeting = false } = {}) {
+export function renderHome({ animateGreeting = false, isStreakBumped = false, isWaterGoalJustReached = false } = {}) {
+  const today = todayIso();
   updateGreeting(animateGreeting);
   setCardHtml(homeElements.todayCard, renderTodayCard());
+  setCardHtml(homeElements.supplementsCard, renderSupplementsTodayCard(today, { isStreakBumped }));
   setCardHtml(homeElements.nutritionCard, renderNutritionTodayCard());
+  setCardHtml(homeElements.waterCard, renderWaterCard(today, { isGoalJustReached: isWaterGoalJustReached }));
   homeElements.weighInCard.hidden = !isWeighInDue();
   if (!homeElements.weighInCard.hidden) setCardHtml(homeElements.weighInCard, renderWeighInCard());
   setCardHtml(homeElements.weekOverview, renderWeekOverview());

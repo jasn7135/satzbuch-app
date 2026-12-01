@@ -12,6 +12,8 @@ import { handleImportFile } from "./screens/profile/backup.js";
 import { handlePhotoFile } from "./screens/profile/profile-photo.js";
 import { buildProfileView, handleProfileChange, profileElements } from "./screens/profile/profile-screen.js";
 import { buildStatsView, handleStatsChange } from "./screens/stats/stats-screen.js";
+import { handleSupplementFormInput } from "./screens/supplements/supplement-sheet.js";
+import { buildSupplementsView, handleHeatmapPointer } from "./screens/supplements/supplements-screen.js";
 import { handleEditorChange, handleEditorKeydown } from "./screens/training/plan-editor.js";
 import { buildTrainingView, handleSwipeEnd, handleSwipeStart, renderTraining } from "./screens/training/training-screen.js";
 import { ICONS } from "./svg/icons.js";
@@ -37,6 +39,7 @@ function buildViews() {
   buildHomeView();
   buildTrainingView();
   buildNutritionView();
+  buildSupplementsView();
   buildStatsView();
   buildProfileView();
 }
@@ -51,6 +54,8 @@ function attachEventListeners() {
   document.addEventListener("pointerout", handleScrubOut);
   document.addEventListener("pointerup", handleScrubRelease);
   document.addEventListener("pointercancel", handleScrubRelease);
+  document.addEventListener("pointerover", handleHeatmapPointer);
+  document.addEventListener("pointerout", handleHeatmapPointer);
   for (const screen of screens) screen.addEventListener("scroll", updateCompactNav, { passive: true });
   trainingView.addEventListener("change", handleEditorChange);
   trainingView.addEventListener("keydown", handleEditorKeydown);
@@ -68,6 +73,8 @@ function attachEventListeners() {
   onboardingPage.addEventListener("keydown", handleOnboardingKeydown);
   sheet.addEventListener("input", handleSheetInput);
   sheet.addEventListener("change", handleSheetChange);
+  sheet.addEventListener("input", handleSupplementFormInput);
+  sheet.addEventListener("change", handleSupplementFormInput);
   sheet.addEventListener("focusin", handleSheetFocus);
   sheet.addEventListener("keydown", handleFormKeydown);
   sheet.addEventListener("pointerdown", startSheetDrag);

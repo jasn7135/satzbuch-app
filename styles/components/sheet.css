@@ -91,7 +91,7 @@
 .sheet-title {
   margin: 0;
   text-align: center;
-  font: 800 24px/1 var(--font-display);
+  font: 800 24px/1.25 var(--font-display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -113,6 +113,8 @@
   padding-left: var(--gutter-left);
   padding-right: var(--gutter-right);
 }
+
+.sheet-body > * { flex-shrink: 0; }
 
 .sheet .group {
   background: var(--sheet-surface);
