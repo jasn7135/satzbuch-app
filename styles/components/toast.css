@@ -34,18 +34,18 @@
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--accent-on-panel);
-  background: rgba(242, 239, 232, 0.08);
-  transition: background-color var(--duration-quick) ease, transform var(--duration-base) var(--spring);
+  background: var(--edge-light);
+  transition: background-color var(--duration-quick) ease, transform var(--duration-press) var(--spring-snappy);
 }
 
 .toast-action:active { transform: scale(0.95); }
 
-.toast-action:focus-visible { outline-color: var(--chalk); box-shadow: none; }
+.toast-action:focus-visible { outline-color: var(--white); box-shadow: none; }
 
 .toast.is-leaving { animation: toast-out 0.24s var(--ease-in) forwards; }
 
 @media (hover: hover) and (pointer: fine) {
-  .toast-action:hover { background: rgba(242, 239, 232, 0.16); }
+  .toast-action:hover { background: var(--edge-light-strong); }
 }
 
 @media (min-width: 1024px) {

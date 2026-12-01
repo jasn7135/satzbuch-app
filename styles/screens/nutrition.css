@@ -63,7 +63,7 @@
 
 .macro-label { font: var(--type-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--label-secondary); }
 
-.macro-value { font: var(--type-number-s); font-variant-numeric: tabular-nums; }
+.macro-value { font: var(--type-number-s); font-variant-numeric: tabular-nums; word-spacing: -0.3em; }
 
 .macro-goal { color: var(--label-secondary); }
 

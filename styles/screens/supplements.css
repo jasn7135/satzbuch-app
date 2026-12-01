@@ -134,8 +134,8 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
+  background: var(--fill-pressed);
+  color: var(--label);
 }
 
 .card-glyph svg { width: 30px; height: 30px; --icon-stroke: 1.7; }
@@ -146,7 +146,7 @@
   gap: 4px;
 }
 
-.supplements-empty .card-glyph { margin-bottom: 12px; background: var(--glyph-on-panel); color: var(--accent-on-panel); }
+.supplements-empty .card-glyph { margin-bottom: 12px; }
 
 .supplements-empty .today-meta { max-width: 46ch; margin-top: 8px; }
 
@@ -192,10 +192,10 @@
   min-height: 48px;
   border-radius: var(--radius-control);
   font: 700 15px/1 var(--font-text);
-  transition: transform var(--duration-base) var(--spring), background-color var(--duration-quick) ease;
+  transition: transform var(--duration-press) var(--spring-snappy), background-color var(--duration-quick) ease;
 }
 
-.water-add { background: var(--water-soft); color: var(--water); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--water) 30%, transparent); }
+.water-add { background: var(--surface); color: var(--label); box-shadow: inset 0 0 0 1px var(--hairline); }
 
 .water-remove { display: grid; place-items: center; background: var(--fill); color: var(--label); }
 
@@ -288,19 +288,9 @@
 
 .streak-mini svg { width: 16px; height: 16px; color: var(--accent-text); }
 
-.action-icon.category-vitamin { background: var(--accent); color: var(--on-accent); }
+.action-icon.category-icon { background: var(--fill-pressed); color: var(--label); }
 
-.action-icon.category-mineral { background: var(--label); color: var(--bg); }
-
-.action-icon.category-protein,
-.action-icon.category-creatine { background: var(--panel); color: var(--accent-on-panel); }
-
-.action-icon.category-omega3,
-.action-icon.category-electrolytes { background: var(--water); color: var(--surface); }
-
-.action-icon.category-stimulant { background: var(--warning-fill); color: var(--ink); }
-
-.action-icon.category-other { background: var(--fill-pressed); color: var(--label); }
+.action-icon.category-icon svg { --icon-stroke: 1.7; }
 
 .item-overview {
   display: flex;
@@ -324,7 +314,7 @@
 
 .item-facts > div:not(:last-child) dd { font: var(--type-number); }
 
-.item-facts .is-alert dd { color: var(--warning-fill); }
+.item-facts .is-alert dd { font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 
 .field-input {
   width: 100%;
@@ -417,8 +407,8 @@
   height: 24px;
   border-radius: 50%;
   background: var(--surface-raised);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
-  transition: transform var(--duration-base) var(--spring);
+  box-shadow: var(--shadow-card);
+  transition: transform var(--duration-press) var(--spring-snappy);
 }
 
 .switch:checked { background: var(--accent); box-shadow: none; }
@@ -453,7 +443,7 @@
 @media (hover: hover) and (pointer: fine) {
   .intake-row:hover { background: var(--fill); }
   .intake-row:hover .intake-check:not(.is-taken) { box-shadow: inset 0 0 0 2px var(--label); }
-  .water-add:hover { background: color-mix(in srgb, var(--water-soft) 60%, var(--water) 20%); }
+  .water-add:hover { background: var(--fill); }
   .water-remove:hover:not(:disabled) { background: var(--fill-pressed); }
 }
 
@@ -468,3 +458,74 @@
 
   .home-grid > #supplements-today-card { grid-column: 2; }
 }
+
+.trend-head {
+  display: grid;
+  gap: 2px;
+  margin-bottom: 18px;
+  padding-bottom: 16px;
+  box-shadow: inset 0 -1px 0 var(--separator);
+}
+
+.trend-value { margin: 0; font: var(--type-number-xl); }
+
+.trend-unit { margin-left: 4px; font: 700 20px/1 var(--font-display); color: var(--label-secondary); }
+
+.trend-caption { margin: 0; font: var(--type-subhead); color: var(--label-secondary); }
+
+.trend-change {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  font: var(--type-subhead-strong);
+}
+
+.trend-change svg { width: 16px; height: 16px; --icon-stroke: 2.2; }
+
+.swipe-row {
+  position: relative;
+  overflow: hidden;
+  background: var(--critical-soft);
+}
+
+.swipe-row + .swipe-row > .action-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 64px;
+  height: 1px;
+  background: var(--separator);
+}
+
+.swipe-row > .action-row {
+  background: var(--surface);
+  touch-action: pan-y;
+  transform: translateX(var(--swipe-x, 0));
+  transition: transform var(--duration-spring) var(--spring);
+}
+
+.swipe-row.is-swiping > .action-row { transition: none; }
+
+.swipe-row.is-leaving > .action-row {
+  transform: translateX(-100%);
+  transition: transform 0.22s var(--ease-in);
+}
+
+.swipe-action {
+  position: absolute;
+  inset: 0 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 22px;
+  font: var(--type-subhead-strong);
+  color: var(--critical);
+  opacity: 0.55;
+  transition: opacity var(--duration-quick) ease;
+}
+
+.swipe-action svg { width: 20px; height: 20px; }
+
+.swipe-row.is-past-threshold .swipe-action { opacity: 1; }

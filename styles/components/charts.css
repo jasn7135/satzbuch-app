@@ -30,7 +30,7 @@
   stroke-width: 2;
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform var(--duration-base) var(--spring);
+  transition: transform var(--duration-press) var(--spring-snappy);
 }
 
 .dot.is-latest { fill: var(--accent); stroke: var(--surface); stroke-width: 3; }

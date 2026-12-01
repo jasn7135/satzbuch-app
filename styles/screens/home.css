@@ -47,7 +47,7 @@
   animation-delay: calc(0.08s + var(--order) * 0.07s);
 }
 
-.greeting-word:last-child { color: var(--accent-text); }
+.greeting-word:last-child { color: var(--label-secondary); }
 
 .home-grid {
   display: grid;
@@ -89,7 +89,7 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  animation: rise-in 0.5s var(--spring) both;
+  animation: rise-in var(--duration-spring) var(--spring) both;
   animation-delay: calc(0.15s + var(--order) * 0.04s);
 }
 

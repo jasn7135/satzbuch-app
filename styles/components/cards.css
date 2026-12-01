@@ -4,9 +4,7 @@
   flex-direction: column;
   gap: 10px;
   padding: 28px var(--space-card) var(--space-card);
-  background:
-    repeating-linear-gradient(135deg, var(--stripe) 0 2px, transparent 2px 12px),
-    var(--surface);
+  background: var(--surface);
 }
 
 .empty-card::before {
@@ -242,38 +240,39 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background:
-    radial-gradient(120% 90% at 100% 0%, rgba(255, 90, 31, 0.22), transparent 55%),
-    repeating-linear-gradient(135deg, rgba(242, 239, 232, 0.035) 0 2px, transparent 2px 14px),
-    var(--panel);
+  background: var(--panel);
   color: var(--on-panel);
   box-shadow: var(--shadow-raised);
   --label: var(--on-panel);
   --label-secondary: var(--on-panel-secondary);
-  --label-tertiary: #6e7075;
-  --separator: rgba(242, 239, 232, 0.12);
-  --hairline: rgba(242, 239, 232, 0.14);
-  --fill: rgba(242, 239, 232, 0.08);
-  --fill-pressed: rgba(242, 239, 232, 0.14);
+  --label-tertiary: var(--gray-600);
+  --separator: var(--edge-light-strong);
+  --hairline: var(--edge-light-strong);
+  --fill: var(--edge-light);
+  --fill-pressed: var(--edge-light-strong);
   --accent: var(--accent-on-panel);
-  --accent-text: #ff8a57;
+  --accent-text: var(--accent-on-panel);
+  --accent-soft: var(--edge-light);
+  --on-accent: var(--on-accent-on-panel);
   --surface: var(--panel);
-  --focus-ring: var(--chalk);
+  --surface-sunken: var(--panel-raised);
+  --focus-ring: var(--white);
+  --focus-halo: var(--focus-halo-on-panel);
   --figure-bg: var(--panel);
-  --control-border: #8a8c90;
-  --warning: #f2b33d;
-  --warning-soft: rgba(242, 179, 61, 0.16);
+  --control-border: var(--gray-400);
+  --warning: var(--on-panel);
+  --warning-fill: var(--gray-500);
+  --warning-soft: var(--edge-light-strong);
+  --good: var(--on-panel);
+  --good-soft: var(--edge-light-strong);
   --critical: var(--critical-on-panel);
-  --critical-soft: rgba(255, 107, 94, 0.14);
-  --good: #4cc386;
-  --good-soft: rgba(76, 195, 134, 0.16);
-  --heat-0: #2c2d31;
-  --heat-1: #5a2e1c;
-  --heat-2: #9a4320;
-  --heat-3: #e2561d;
-  --heat-4: #ff9a66;
-  --ring-track-on-panel: rgba(242, 239, 232, 0.12);
-  --glyph-on-panel: rgba(255, 90, 31, 0.16);
+  --critical-soft: var(--critical-soft-on-panel);
+  --heat-0: var(--gray-700);
+  --heat-1: var(--gray-600);
+  --heat-2: var(--gray-500);
+  --heat-3: var(--gray-300);
+  --heat-4: var(--white);
+  --ring-track-on-panel: var(--edge-light-strong);
 }
 
 .status-badge {

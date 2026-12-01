@@ -48,7 +48,7 @@
   place-items: center;
   color: var(--on-accent);
   box-shadow: inset 0 0 0 2px var(--control-border);
-  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform var(--duration-base) var(--spring);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease, transform var(--duration-press) var(--spring-snappy);
 }
 
 .check-circle svg {
@@ -93,7 +93,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.chevron { flex: none; color: var(--label-tertiary); transition: transform var(--duration-base) var(--spring), color var(--duration-quick) ease; }
+.chevron { flex: none; color: var(--label-tertiary); transition: transform var(--duration-press) var(--spring-snappy), color var(--duration-quick) ease; }
 
 .chevron svg {
   width: 13px;
@@ -180,6 +180,10 @@
 .row-button .info-value { margin-left: auto; }
 
 .row-button:active { background: var(--fill); }
+
+.entry-value,
+.history-sets,
+.entry-lead { word-spacing: -0.3em; }
 
 .entry-value {
   flex: none;

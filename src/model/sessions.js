@@ -46,7 +46,7 @@ function describeWeight(kg) {
 export function describeSets(sets) {
   const distinctWeights = new Set(sets.map((set) => set.kg));
   if (distinctWeights.size === 1) {
-    return `${describeWeight(sets[0].kg)} · ${sets.map((set) => set.reps).join(" / ")}`;
+    return `${describeWeight(sets[0].kg)} · ${sets.map((set) => set.reps).join("\u00a0/\u00a0")}`;
   }
   return sets.map((set) => `${formatNumber(set.kg)} × ${set.reps}`).join(", ");
 }

@@ -10,7 +10,7 @@
   font: 800 30px/1 var(--font-display);
   letter-spacing: 0.04em;
   overflow: hidden;
-  transition: transform var(--duration-base) var(--spring);
+  transition: transform var(--duration-press) var(--spring-snappy);
 }
 
 .avatar svg { width: 36px; height: 36px; }
@@ -45,7 +45,7 @@
   --icon-stroke: 2.2;
 }
 
-.home-avatar { flex: none; border-radius: 50%; transition: transform var(--duration-base) var(--spring); }
+.home-avatar { flex: none; border-radius: 50%; transition: transform var(--duration-press) var(--spring-snappy); }
 
 .home-avatar:active { transform: scale(0.92); }
 
