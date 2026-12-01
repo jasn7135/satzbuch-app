@@ -11,6 +11,7 @@ import { describeCalorieBalance, describeEntryDetails, mealLabel } from "./nutri
 import { ICONS } from "../../svg/icons.js";
 import { playAnimation } from "../../ui/animation.js";
 import { renderCardMessage, renderInfoRow, renderMiniRing, renderProgressBar, setCardHtml } from "../../ui/components.js";
+import { clearFieldError, showFieldError } from "../../ui/field-errors.js";
 import { showToast } from "../../ui/toast.js";
 import { addDays, parseIsoDate, todayIso, toIsoDate } from "../../utils/dates.js";
 import { countLabel, describeRelativeDay, formatInteger, formatNumber, formatWeeklyChange, fullDateFormat } from "../../utils/format.js";
@@ -237,9 +238,10 @@ function updateNutritionGoal(input) {
   const value = text === "" ? null : parseWholeNumber(text);
   if (value !== null && !field.isValid(value)) {
     input.value = state.nutrition.goals[key] ?? "";
-    showToast(field.error);
+    showFieldError(input, field.error);
     return;
   }
+  clearFieldError(input);
   if (value === state.nutrition.goals[key]) return;
   setNutritionGoals({ [key]: value });
 }

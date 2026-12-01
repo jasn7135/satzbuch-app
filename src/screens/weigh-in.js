@@ -8,6 +8,7 @@ import { renderTodayCardContent } from "./home.js";
 import { saveProfile } from "./profile/profile-screen.js";
 import { ICONS } from "../svg/icons.js";
 import { renderCardMessage } from "../ui/components.js";
+import { clearFieldError, showFieldError } from "../ui/field-errors.js";
 import { updateDateDisplay } from "../ui/forms.js";
 import { closeSheet, renderSheetHeader, showSheet } from "../ui/sheet.js";
 import { showToast } from "../ui/toast.js";
@@ -76,10 +77,10 @@ export function openWeighIn(date = null) {
 function readWeighInForm() {
   const kgText = document.getElementById("weigh-in-kg").value;
   const parsed = parseBodyWeight(kgText);
-  if (parsed.error) return { error: parsed.error };
-  if (parsed.value === null) return { error: "Trag dein Gewicht ein." };
+  if (parsed.error) return { error: parsed.error, field: "weigh-in-kg" };
+  if (parsed.value === null) return { error: "Trag dein Gewicht ein.", field: "weigh-in-kg" };
   const date = document.getElementById("weigh-in-date").value;
-  if (!isIsoDate(date) || date > todayIso() || date < earliestWeighInDate()) return { error: "Wähle ein Datum aus dem letzten Jahr, nicht in der Zukunft." };
+  if (!isIsoDate(date) || date > todayIso() || date < earliestWeighInDate()) return { error: "Wähle ein Datum aus dem letzten Jahr, nicht in der Zukunft.", field: "weigh-in-date" };
   return { kg: parsed.value, date };
 }
 
@@ -97,7 +98,9 @@ export function saveWeighIn() {
   if (!draft) return;
   const form = readWeighInForm();
   if (form.error) {
-    showToast(form.error);
+    const control = document.getElementById(form.field);
+    showFieldError(control, form.error);
+    control.focus();
     return;
   }
   const remaining = state.profile.weightLog.filter((entry) => entry.date !== draft.originalDate);
@@ -121,6 +124,7 @@ export function deleteWeighIn(button) {
 
 export function handleWeighInChange(event) {
   if (event.target.id === "weigh-in-date") updateDateDisplay(document.getElementById("weigh-in-date-display"), event.target.value);
+  if (event.target.id === "weigh-in-date" || event.target.id === "weigh-in-kg") clearFieldError(event.target);
 }
 
 function describeWeightDifference(entry, previous) {

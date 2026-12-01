@@ -10,6 +10,7 @@ import { renderBodyFields } from "./body-fields.js";
 import { ICONS } from "../../svg/icons.js";
 import { playAnimation } from "../../ui/animation.js";
 import { renderMenuSelect, renderUnitInput, updateDateDisplay } from "../../ui/forms.js";
+import { clearFieldError, showFieldError } from "../../ui/field-errors.js";
 import { setThemePreference, THEME_OPTIONS, themePreference } from "../../ui/theme.js";
 import { showToast } from "../../ui/toast.js";
 import { toIsoDate } from "../../utils/dates.js";
@@ -286,9 +287,10 @@ function updateProfileField(input) {
   if (!update) return;
   if ("revert" in update) {
     input.value = update.revert;
-    if (update.error) showToast(update.error);
+    if (update.error) showFieldError(input, update.error);
     return;
   }
+  clearFieldError(input);
   const nextProfile = normalizeProfile(update.profile);
   if (JSON.stringify(nextProfile) === JSON.stringify(state.profile)) {
     syncProfileInputs();
