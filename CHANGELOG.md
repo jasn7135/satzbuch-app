@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.3.0 (2026-12-01)
+
+### Geändert
+- Monochromes Farbschema nach Apples Gestaltungsprinzipien: neutrale Grauskala mit zehn Stufen, Akzent Schwarz bzw. Weiß, gedämpftes Rot nur für Fehler und Löschen. Orange und alle anderen bunten Farben entfernt, Layout, Schriften und Formen unverändert.
+- Eigene Varianten für erhöhten Kontrast und reduzierte Transparenz.
+- Tab-Leiste und Nav-Leiste aus Glas, Inhalte bleiben massiv.
+- Animationen mit Federkurven (smooth, snappy, bouncy), einheitliches Drück-Feedback, Überblendungen bei reduzierter Bewegung.
+- Größere Trefferflächen für Chips, Textbuttons und Abhak-Knöpfe.
+- Supplement-Tageskarte als helle Karte.
+
+### Neu
+- Supplement-Kategorien mit eigenen Icons statt Farben.
+- Wochentrend im Supplement-Verlauf: Anteil der letzten sieben Tage und Vergleich zur Vorwoche.
+- Supplements auf dem Handy per Wischen löschen, mit Rückgängig.
+
 ## 1.2.0 (2026-12-01)
 
 ### Neu

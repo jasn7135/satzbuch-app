@@ -9,7 +9,8 @@ Trainings-, Ernährungs- und Supplement-Tagebuch als Progressive Web App. Plan p
 - **Supplements & Vitamine:** Einträge mit Kategorie, Dosis und Einheit, Uhrzeiten und Wochentagen. Tägliche Checkliste, Serien pro Supplement, Kalender der letzten zwölf Wochen, Vorrat mit Warnung, Vorlagen, optionaler Abgleich mit den EFSA-Höchstmengen (nur als Hinweis).
 - **Wasser:** Tagesmenge mit Schnelltasten und frei wählbarem Tagesziel.
 - **Statistik und Körper:** Gewichtsverlauf, Körperfett-Schätzung, Prognosen.
-- **Daten:** Sicherung als JSON, Satz-Export als CSV, Wiederherstellen, alles löschen. Hell, Dunkel oder wie das System.
+- **Daten:** Sicherung als JSON, Satz-Export als CSV, Wiederherstellen, alles löschen.
+- **Darstellung:** monochrom in Schwarz, Weiß und Grau, hell, dunkel oder wie das System. Berücksichtigt erhöhten Kontrast, reduzierte Transparenz und reduzierte Bewegung.
 
 Formline gibt keine medizinischen Empfehlungen und keine Dosierungsratschläge.
 
