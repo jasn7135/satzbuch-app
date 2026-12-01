@@ -117,7 +117,7 @@
 .title-input::placeholder,
 .edit-input::placeholder,
 .form-input::placeholder,
-.ob-input::placeholder { color: var(--label-tertiary); }
+.ob-input::placeholder { color: var(--label-secondary); }
 
 .edit-list { padding: 0; list-style: none; }
 
@@ -253,7 +253,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.stepper input::placeholder { color: var(--label-tertiary); }
+.stepper input::placeholder { color: var(--label-secondary); }
 
 .stepper input:focus-visible { outline: none; box-shadow: none; }
 

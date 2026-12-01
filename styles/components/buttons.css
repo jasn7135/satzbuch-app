@@ -173,6 +173,7 @@
 .chip:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .chip::after,
+.segment::after,
 .text-button::after,
 .nav-button::after,
 .toast-action::after {
@@ -182,6 +183,7 @@
 }
 
 .chip,
+.segment,
 .text-button,
 .nav-button,
 .toast-action { position: relative; }

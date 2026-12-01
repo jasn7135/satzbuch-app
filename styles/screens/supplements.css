@@ -327,7 +327,7 @@
   color: var(--label);
 }
 
-.field-input::placeholder { color: var(--label-tertiary); font-weight: 400; }
+.field-input::placeholder { color: var(--label-secondary); font-weight: 400; }
 
 .field-input:focus-visible,
 .dose-input:focus-visible { outline: none; box-shadow: none; }
@@ -357,7 +357,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.dose-input::placeholder { color: var(--label-tertiary); }
+.dose-input::placeholder { color: var(--label-secondary); }
 
 .dose-unit .menu-select { font: 800 22px/1 var(--font-display); text-transform: uppercase; color: var(--label); }
 
@@ -486,8 +486,10 @@
 .swipe-row {
   position: relative;
   overflow: hidden;
-  background: var(--critical-soft);
 }
+
+.swipe-row.is-swiping,
+.swipe-row.is-leaving { background: var(--critical-soft); }
 
 .swipe-row + .swipe-row > .action-row::before {
   content: "";
@@ -503,14 +505,14 @@
   background: var(--surface);
   touch-action: pan-y;
   transform: translateX(var(--swipe-x, 0));
-  transition: transform var(--duration-spring) var(--spring);
+  transition: transform var(--duration-spring) var(--spring), background-color var(--duration-quick) ease;
 }
 
-.swipe-row.is-swiping > .action-row { transition: none; }
+.swipe-row.is-swiping > .action-row { transition: background-color var(--duration-quick) ease; }
 
 .swipe-row.is-leaving > .action-row {
   transform: translateX(-100%);
-  transition: transform 0.22s var(--ease-in);
+  transition: transform var(--duration-base) var(--ease-in);
 }
 
 .swipe-action {
@@ -522,9 +524,11 @@
   padding: 0 22px;
   font: var(--type-subhead-strong);
   color: var(--critical);
-  opacity: 0.55;
+  opacity: 0;
   transition: opacity var(--duration-quick) ease;
 }
+
+.swipe-row.is-swiping .swipe-action { opacity: 0.6; }
 
 .swipe-action svg { width: 20px; height: 20px; }
 

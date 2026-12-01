@@ -30,7 +30,7 @@
   color: var(--label);
 }
 
-.form-input::placeholder { color: var(--label-tertiary); font-weight: 400; }
+.form-input::placeholder { color: var(--label-secondary); font-weight: 400; }
 
 .form-input:focus-visible,
 .menu-select:focus-visible,
@@ -183,7 +183,7 @@
   color: var(--label);
 }
 
-.text-area::placeholder { color: var(--label-tertiary); }
+.text-area::placeholder { color: var(--label-secondary); }
 
 .text-area:focus-visible { outline: none; box-shadow: none; }
 

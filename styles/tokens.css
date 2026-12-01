@@ -40,7 +40,6 @@
 
   --backdrop: var(--black);
   --bg: var(--gray-50);
-  --bg-deep: var(--gray-50);
   --surface: var(--white);
   --surface-raised: var(--white);
   --surface-sunken: var(--gray-50);
@@ -87,9 +86,11 @@
 
   --heat-0: var(--gray-100);
   --heat-1: var(--gray-300);
-  --heat-2: var(--gray-500);
-  --heat-3: var(--gray-700);
-  --heat-4: var(--black);
+  --heat-2: var(--gray-400);
+  --heat-3: var(--gray-600);
+  --heat-4: var(--gray-900);
+  --macro-carbs: var(--gray-500);
+  --macro-fat: var(--gray-300);
 
   --scrim: rgb(0 0 0 / 0.32);
   --focus-ring: var(--black);
@@ -100,8 +101,9 @@
   --shadow-sheet: 0 -16px 44px rgb(0 0 0 / 0.18);
   --shadow-tabbar: 0 14px 34px -12px rgb(0 0 0 / 0.45);
 
-  --glass-bar: rgb(242 242 242 / 0.78);
-  --glass-tabbar: rgb(22 22 22 / 0.9);
+  --glass-bar: color-mix(in srgb, var(--gray-50) 78%, transparent);
+  --glass-tabbar: color-mix(in srgb, var(--gray-900) 90%, transparent);
+  --tab-label: var(--gray-300);
   --glass-blur: blur(22px) saturate(1.4);
   --stripe: rgb(0 0 0 / 0.05);
 
@@ -141,7 +143,6 @@
   --tracking-display: 0.01em;
   --tracking-label: 0.08em;
 
-  --radius-xs: 6px;
   --radius-s: 10px;
   --radius-control: 12px;
   --radius-card: 18px;
@@ -150,13 +151,7 @@
 
   --space-1: 4px;
   --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
   --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
   --space-section: 36px;
   --space-card: 20px;
   --space-row: 16px;
@@ -169,7 +164,6 @@
   --ease-snap: var(--spring-bouncy);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in: cubic-bezier(0.55, 0, 1, 0.45);
-  --duration-instant: 0.1s;
   --duration-quick: 0.16s;
   --duration-base: 0.28s;
   --duration-press: 0.4s;
@@ -199,7 +193,6 @@
 
   --backdrop: var(--black);
   --bg: var(--black);
-  --bg-deep: var(--black);
   --surface: var(--gray-900);
   --surface-raised: var(--gray-800);
   --surface-sunken: var(--black);
@@ -234,8 +227,10 @@
   --heat-0: var(--gray-800);
   --heat-1: var(--gray-700);
   --heat-2: var(--gray-500);
-  --heat-3: var(--gray-300);
-  --heat-4: var(--white);
+  --heat-3: var(--gray-400);
+  --heat-4: var(--gray-200);
+  --macro-carbs: var(--gray-400);
+  --macro-fat: var(--gray-600);
 
   --scrim: rgb(0 0 0 / 0.6);
   --focus-ring: var(--white);
@@ -246,8 +241,8 @@
   --shadow-sheet: 0 -16px 44px rgb(0 0 0 / 0.7);
   --shadow-tabbar: 0 18px 40px -12px rgb(0 0 0 / 0.9);
 
-  --glass-bar: rgb(0 0 0 / 0.72);
-  --glass-tabbar: rgb(38 38 38 / 0.8);
+  --glass-bar: color-mix(in srgb, var(--black) 72%, transparent);
+  --glass-tabbar: color-mix(in srgb, var(--gray-800) 90%, transparent);
   --stripe: rgb(255 255 255 / 0.05);
 
   --figure-body: var(--gray-800);
@@ -270,9 +265,20 @@
     --heat-2: var(--gray-600);
     --glass-bar: var(--gray-50);
     --glass-tabbar: var(--gray-900);
+    --tab-label: var(--white);
+  }
+
+  .panel-card {
+    --label-tertiary: var(--gray-300);
+    --separator: rgb(255 255 255 / 0.32);
+    --hairline: rgb(255 255 255 / 0.45);
+    --control-border: var(--gray-200);
+    --on-panel-secondary: var(--gray-200);
+    --label-secondary: var(--gray-200);
   }
 
   :root[data-theme="dark"] {
+    --on-panel-secondary: var(--gray-200);
     --label-secondary: var(--gray-200);
     --label-tertiary: var(--gray-400);
     --separator: rgb(255 255 255 / 0.32);

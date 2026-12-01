@@ -110,9 +110,9 @@
 
 .macro-segment-protein { background: var(--accent); }
 
-.macro-segment-carbs { background: var(--label); }
+.macro-segment-carbs { background: var(--macro-carbs); }
 
-.macro-segment-fat { background: var(--label-tertiary); }
+.macro-segment-fat { background: var(--macro-fat); }
 
 .legend-list {
   list-style: none;

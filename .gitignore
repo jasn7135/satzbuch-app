@@ -9,3 +9,4 @@ Thumbs.db
 .idea/
 .vscode/
 .claude/settings.local.json
+*.cleaned.*

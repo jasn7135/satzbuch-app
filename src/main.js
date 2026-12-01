@@ -12,18 +12,18 @@ import { handleImportFile } from "./screens/profile/backup.js";
 import { handlePhotoFile } from "./screens/profile/profile-photo.js";
 import { buildProfileView, handleProfileChange, profileElements } from "./screens/profile/profile-screen.js";
 import { buildStatsView, handleStatsChange } from "./screens/stats/stats-screen.js";
-import { handleSupplementFormInput } from "./screens/supplements/supplement-sheet.js";
 import { deleteSupplementWithUndo } from "./screens/supplements/supplement-actions.js";
+import { handleSupplementFormInput } from "./screens/supplements/supplement-sheet.js";
 import { buildSupplementsView, handleHeatmapPointer } from "./screens/supplements/supplements-screen.js";
-import { handleRowSwipeEnd, handleRowSwipeMove, handleRowSwipeStart, suppressClickAfterSwipe } from "./ui/swipe-to-delete.js";
 import { handleEditorChange, handleEditorKeydown } from "./screens/training/plan-editor.js";
 import { buildTrainingView, handleSwipeEnd, handleSwipeStart, renderTraining } from "./screens/training/training-screen.js";
 import { ICONS } from "./svg/icons.js";
 import { handleScrubOut, handleScrubRelease, scrubChart } from "./ui/charts.js";
 import { handleFormKeydown } from "./ui/forms.js";
+import { closeSheet, endSheetDrag, moveSheetDrag, startSheetDrag } from "./ui/sheet.js";
+import { handleRowSwipeEnd, handleRowSwipeMove, handleRowSwipeStart, suppressClickAfterSwipe } from "./ui/swipe-to-delete.js";
 import { handleTablistKeydown } from "./ui/tablist.js";
 import { followSystemTheme } from "./ui/theme.js";
-import { closeSheet, endSheetDrag, moveSheetDrag, startSheetDrag } from "./ui/sheet.js";
 import { handleToastClick, pauseToast, resumeToast, showToast } from "./ui/toast.js";
 
 function handleKeydown(event) {

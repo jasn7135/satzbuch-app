@@ -1,24 +1,28 @@
 const SWIPE_START_PX = 10;
 const DELETE_SHARE = 0.4;
-const EXIT_MS = 220;
+const CLICK_AFTER_SWIPE_MS = 400;
 
 let swipe = null;
 
-let isClickSuppressed = false;
+let lastSwipe = { row: null, endedAt: 0 };
 
 function rowOf(event) {
   return event.target.closest?.("[data-swipe-delete]") ?? null;
 }
 
 function resetRow(row) {
-  row.classList.remove("is-swiping", "is-past-threshold");
+  row.classList.remove("is-swiping", "is-past-threshold", "is-leaving");
   row.style.removeProperty("--swipe-x");
+}
+
+function isPastThreshold() {
+  return -swipe.offset > swipe.width * DELETE_SHARE;
 }
 
 export function handleRowSwipeStart(event) {
   const row = rowOf(event);
-  if (event.pointerType !== "touch" || !row) return;
-  swipe = { row, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, offset: 0, isActive: false };
+  if (event.pointerType !== "touch" || !row || swipe) return;
+  swipe = { row, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, offset: 0, width: 0, isActive: false };
 }
 
 export function handleRowSwipeMove(event) {
@@ -32,33 +36,41 @@ export function handleRowSwipeMove(event) {
     }
     if (dx > -SWIPE_START_PX) return;
     swipe.isActive = true;
+    swipe.width = swipe.row.offsetWidth;
     swipe.row.classList.add("is-swiping");
   }
   swipe.offset = Math.min(0, dx);
   swipe.row.style.setProperty("--swipe-x", `${swipe.offset}px`);
-  swipe.row.classList.toggle("is-past-threshold", -swipe.offset > swipe.row.offsetWidth * DELETE_SHARE);
+  swipe.row.classList.toggle("is-past-threshold", isPastThreshold());
 }
 
-/** Ends a swipe. Past the threshold the row slides out and `onDelete` gets its id, otherwise it springs back. */
+function slideOut(row, onDelete) {
+  const content = row.querySelector(".action-row");
+  row.classList.add("is-leaving");
+  content.addEventListener("transitionend", () => {
+    if (!onDelete(row.dataset.id)) resetRow(row);
+  }, { once: true });
+}
+
+/**
+ * Ends a swipe. Past the threshold the row slides out and `onDelete(id)` runs;
+ * if it returns false the row comes back. Otherwise the row springs back.
+ */
 export function handleRowSwipeEnd(event, onDelete) {
   if (!swipe || event.pointerId !== swipe.pointerId) return;
-  const { row, isActive, offset } = swipe;
+  const { row, isActive } = swipe;
+  const shouldDelete = event.type !== "pointercancel" && isPastThreshold();
   swipe = null;
   if (!isActive) return;
-  isClickSuppressed = true;
-  if (event.type === "pointercancel" || -offset <= row.offsetWidth * DELETE_SHARE) {
-    resetRow(row);
-    return;
-  }
-  row.classList.add("is-leaving");
-  setTimeout(() => onDelete(row.dataset.id), EXIT_MS);
+  lastSwipe = { row, endedAt: performance.now() };
+  if (shouldDelete) slideOut(row, onDelete);
+  else resetRow(row);
 }
 
-/** Swallows the click that the browser fires after a swipe, so the row does not also open. */
+/** Swallows a click on the swiped row right after a swipe, so the row does not also open. */
 export function suppressClickAfterSwipe(event) {
-  if (!isClickSuppressed) return;
-  isClickSuppressed = false;
-  if (!rowOf(event)) return;
+  const row = rowOf(event);
+  if (!row || row !== lastSwipe.row || performance.now() - lastSwipe.endedAt > CLICK_AFTER_SWIPE_MS) return;
   event.preventDefault();
   event.stopPropagation();
 }

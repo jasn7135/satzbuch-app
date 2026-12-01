@@ -50,7 +50,7 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  background: var(--sheet-bg);
+  background: var(--grain), var(--sheet-bg);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   box-shadow: var(--shadow-sheet);
   transform: translateY(105%);
