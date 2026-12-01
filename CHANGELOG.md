@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1 (2026-12-01)
+
+### Behoben
+- Profil-Button erscheint nur noch auf der Startseite. Das Profil hat auf dem Handy einen Zurück-Button zur Startseite.
+- Kein Markieren von Text, kein Tipp-Highlight und kein Langdruck-Menü mehr außerhalb von Eingabefeldern.
+- Scrollleisten ausgeblendet, Scrollen funktioniert unverändert.
+- Gedrückt-Zustände erscheinen jetzt auch auf dem iPhone.
+- Kleinigkeiten: Abstand vor Doppelpunkten in Trainingszeilen, Datumsabstand im Profil, Körpergewicht im Profil wie die anderen Werte, „Bearbeiten“ auf dem Desktop an der Inhaltsspalte ausgerichtet.
+
 ## 1.3.0 (2026-12-01)
 
 ### Geändert
