@@ -1,5 +1,6 @@
 import { sheet } from "../../app/dom.js";
 import { render } from "../../app/navigation.js";
+import { forgetUnreadableData } from "../../app/persistence.js";
 import { applyAppData, saveState, state, storedData } from "../../app/state.js";
 import { createEmptyData, normalizeAppData } from "../../model/app-data.js";
 import { canonicalizeSessions } from "../../model/sessions.js";
@@ -195,7 +196,7 @@ function renderImportSheet(backup) {
 }
 
 export function openResetSheet() {
-  state.pendingReplacement = { data: createEmptyData(), successMessage: "Alle Daten gelöscht" };
+  state.pendingReplacement = { data: createEmptyData(), successMessage: "Alle Daten gelöscht", isReset: true };
   renderReplaceSheet({
     title: "Alle Daten löschen",
     context: "Formline startet danach wie beim ersten Öffnen.",
@@ -216,8 +217,9 @@ export function confirmReplacement() {
     return;
   }
   Object.assign(state, { forecastExerciseId: null, isEditing: false, nutritionDate: todayIso() });
+  const isFullyDeleted = !pending.isReset || forgetUnreadableData();
   closeSheet();
   render();
-  showToast(pending.successMessage);
+  showToast(isFullyDeleted ? pending.successMessage : "Daten gelöscht, eine beschädigte Altkopie konnte aber nicht entfernt werden. Lösche die Websitedaten im Browser.");
   maybeStartOnboarding();
 }

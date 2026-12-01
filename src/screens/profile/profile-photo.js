@@ -51,6 +51,14 @@ function encodePhoto(canvas) {
   return null;
 }
 
+async function photoFromFile(file) {
+  try {
+    return encodePhoto(cropToSquare(await loadImage(file)));
+  } catch {
+    return null;
+  }
+}
+
 export function choosePhoto() {
   profileElements.photoInput.value = "";
   profileElements.photoInput.click();
@@ -63,12 +71,7 @@ export async function handlePhotoFile() {
     showToast("Wähle ein Foto im Format JPG, PNG oder HEIC bis 20 MB.");
     return;
   }
-  let photo = null;
-  try {
-    photo = encodePhoto(cropToSquare(await loadImage(file)));
-  } catch {
-    photo = null;
-  }
+  const photo = await photoFromFile(file);
   if (!photo) {
     showToast("Das Foto konnte nicht geladen werden. Versuch ein anderes Bild.");
     return;

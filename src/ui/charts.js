@@ -137,11 +137,21 @@ export function renderTimeLineChart({ points, readout, ariaLabel }) {
   return { svg, scrubPoints };
 }
 
+const parsedScrubPoints = new WeakMap();
+
+function scrubPointsOf(chart) {
+  const cached = parsedScrubPoints.get(chart);
+  if (cached?.source === chart.dataset.scrub) return cached.points;
+  const points = JSON.parse(chart.dataset.scrub);
+  parsedScrubPoints.set(chart, { source: chart.dataset.scrub, points });
+  return points;
+}
+
 export function scrubChart(event) {
   const chart = event.target.closest?.(".chart[data-scrub]");
   const svg = chart?.querySelector(".chart-svg");
   if (!svg) return;
-  const points = JSON.parse(chart.dataset.scrub);
+  const points = scrubPointsOf(chart);
   if (points.length === 0) return;
   const bounds = svg.getBoundingClientRect();
   const viewX = ((event.clientX - bounds.left) / bounds.width) * CHART_VIEW_WIDTH;

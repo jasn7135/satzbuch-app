@@ -34,6 +34,15 @@ function readStoredData() {
   }
 }
 
+export function forgetUnreadableData() {
+  try {
+    localStorage.removeItem(UNREADABLE_STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function loadAppData() {
   return normalizeAppData(readStoredData());
 }

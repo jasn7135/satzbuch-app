@@ -9,15 +9,30 @@ const SHEET_DISMISS_VELOCITY = 0.6;
 
 let sheetDrag = null;
 
+let focusBeforeSheet = null;
+
+function isSheetOpen() {
+  return sheetLayer.classList.contains("is-open");
+}
+
+function restoreFocusAfterSheet() {
+  const target = focusBeforeSheet;
+  focusBeforeSheet = null;
+  if (target?.isConnected) target.focus({ preventScroll: true });
+}
+
 export function showSheet() {
   dismissToast();
+  if (!isSheetOpen()) focusBeforeSheet = document.activeElement;
   sheetLayer.inert = false;
   sheetLayer.classList.add("is-open");
   appShell.classList.add("is-behind-sheet");
   appShell.inert = true;
+  sheet.focus({ preventScroll: true });
 }
 
 export function closeSheet() {
+  const wasOpen = isSheetOpen();
   dismissToast();
   sheetLayer.classList.remove("is-open");
   sheetLayer.inert = true;
@@ -30,6 +45,7 @@ export function closeSheet() {
   state.weighInDraft = null;
   state.pendingReplacement = null;
   state.picker = null;
+  if (wasOpen) restoreFocusAfterSheet();
 }
 
 export function startSheetDrag(event) {

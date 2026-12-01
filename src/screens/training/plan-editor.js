@@ -54,12 +54,17 @@ export function finishEditing() {
 }
 
 export function changeSelectedDay(mutate) {
-  const plan = deepCopy(state.plan);
+  const previousPlan = state.plan;
+  const plan = deepCopy(previousPlan);
   mutate(plan.days[state.selectedDay]);
   state.plan = plan;
+  if (!saveState()) {
+    state.plan = previousPlan;
+    renderTraining();
+    return;
+  }
   updateWeekStrip();
   updateTitleBlock();
-  saveState();
 }
 
 export function removeExercise(exerciseId) {

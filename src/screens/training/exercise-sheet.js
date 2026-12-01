@@ -131,8 +131,10 @@ export function removeLastSet() {
 
 export function saveOpenExercise() {
   const exercise = findExercise(state.openExerciseId);
-  closeSheet();
-  if (!exercise) return;
+  if (!exercise) {
+    closeSheet();
+    return;
+  }
   const sets = state.draftSets
     .filter((set) => set.reps > 0)
     .map((set) => ({ kg: set.kg ?? 0, reps: set.reps }));
@@ -140,21 +142,27 @@ export function saveOpenExercise() {
   const exercises = deepCopy(currentSession()?.exercises ?? {});
   if (sets.length) exercises[exercise.id] = { name: exercise.name, sets };
   else delete exercises[exercise.id];
-  if (sets.length && !todaysSets(exercise.id)) {
+  const isNewlyCompleted = sets.length > 0 && !todaysSets(exercise.id);
+  const session = { date: toIsoDate(new Date()), day: state.selectedDay, exercises };
+  const previousSessions = state.sessions;
+  state.sessions = sessionsWith(sessionId, session);
+  if (!saveState()) {
+    state.sessions = previousSessions;
+    return;
+  }
+  if (isNewlyCompleted) {
     state.completedExerciseId = exercise.id;
     state.completedUntil = performance.now() + COMPLETION_ANIMATION_MS;
   }
-  const session = { date: toIsoDate(new Date()), day: state.selectedDay, exercises };
-  const previousSessions = state.sessions;
-  applySessionLocally(sessionId, session);
-  if (saveState() && sets.length) announceNewRecord(exercise.id, previousSessions);
+  closeSheet();
+  renderTraining();
+  if (sets.length) announceNewRecord(exercise.id, previousSessions);
 }
 
-function applySessionLocally(sessionId, session) {
+function sessionsWith(sessionId, session) {
   const others = state.sessions.filter((existing) => existing.id !== sessionId);
   const updated = Object.keys(session.exercises).length ? [...others, { id: sessionId, ...session }] : others;
-  state.sessions = normalizeSessions(updated);
-  renderTraining();
+  return normalizeSessions(updated);
 }
 
 function renderProgressChart(history) {
