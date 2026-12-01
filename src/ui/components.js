@@ -21,7 +21,7 @@ export function renderMiniRing({ fraction, label, ariaLabel }) {
 
 export function renderProgressBar(fraction) {
   const clamped = Math.min(1, Math.max(0, fraction));
-  return `<span class="progress-bar" aria-hidden="true"><span class="progress-bar-fill" style="width: ${(clamped * 100).toFixed(1)}%"></span></span>`;
+  return `<span class="progress-bar" aria-hidden="true"><span class="progress-bar-fill" style="--fill-fraction: ${clamped.toFixed(3)}"></span></span>`;
 }
 
 export function renderInfoRow(label, value) {
@@ -42,11 +42,11 @@ export function setCardHtml(card, html) {
 
 export function renderTileGrid(tiles) {
   const items = tiles.map((tile) => `
-    <div class="group stat-tile">
+    <div class="stat-tile">
       <p class="stat-label">${tile.label}</p>
       <p class="stat-value" id="${tile.id}">–</p>
     </div>`).join("");
-  return `<div class="stat-grid">${items}</div>`;
+  return `<div class="group stat-grid">${items}</div>`;
 }
 
 export function setTileValue(id, value, format = formatInteger) {

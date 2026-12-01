@@ -5,6 +5,7 @@ export const appShell = document.getElementById("app-shell");
 export const navBar = document.getElementById("nav-bar");
 export const navTitle = document.getElementById("nav-title");
 export const navActions = document.getElementById("nav-actions");
+export const navAvatar = document.getElementById("nav-avatar");
 export const homeScreen = document.getElementById("home-screen");
 export const trainingScreen = document.getElementById("training-screen");
 export const nutritionScreen = document.getElementById("nutrition-screen");

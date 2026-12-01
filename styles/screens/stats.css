@@ -1,20 +1,21 @@
 .segmented {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin-top: 16px;
-  padding: 3px;
-  border-radius: 12px;
-  background: var(--fill);
+  grid-template-columns: repeat(var(--segment-count, 3), minmax(0, 1fr));
+  margin-top: 18px;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
 .segmented-lens {
   --index: 0;
   position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  width: calc((100% - 6px) / 3);
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--segment-count, 3));
   transform: translateX(calc(var(--index) * 100%));
   transition: transform 0.45s var(--spring);
   pointer-events: none;
@@ -25,20 +26,22 @@
   position: absolute;
   inset: 0;
   border-radius: 9px;
-  background: var(--segment-lens);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+  background: var(--label);
 }
 
 .segment {
   position: relative;
-  height: 34px;
+  min-height: 38px;
   border-radius: 9px;
-  font: var(--type-subhead-strong);
+  font: 700 14px/1.1 var(--font-text);
+  letter-spacing: 0.02em;
   color: var(--label-secondary);
-  transition: color 0.25s ease;
+  transition: color var(--duration-base) ease;
 }
 
-.segment[aria-selected="true"] { color: var(--label); }
+.segment[aria-selected="true"] { color: var(--bg); }
+
+.segment:focus-visible { outline-offset: -2px; box-shadow: none; }
 
 .stats-panel > .stat-grid { margin-top: 16px; }
 
@@ -62,11 +65,11 @@
   gap: 16px;
 }
 
-.body-fat-label { margin: 0; font: var(--type-footnote); color: var(--label-secondary); }
+.body-fat-label { margin: 0; font: var(--type-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--label-secondary); }
 
 .body-fat-value {
   margin: 0;
-  font: 700 44px/48px var(--font-rounded);
+  font: var(--type-number-hero);
   font-variant-numeric: tabular-nums;
 }
 
@@ -95,7 +98,7 @@
   transition: background-color var(--duration-base) ease;
 }
 
-.fat-gauge-segment.is-active { background: var(--label-tertiary); }
+.fat-gauge-segment.is-active { background: var(--accent); }
 
 .fat-gauge-marker {
   position: absolute;
@@ -104,7 +107,7 @@
   height: 16px;
   border-radius: 50%;
   background: var(--surface);
-  box-shadow: inset 0 0 0 3px var(--accent), 0 1px 4px rgba(0, 0, 0, 0.18);
+  box-shadow: inset 0 0 0 3px var(--label), 0 1px 4px rgba(0, 0, 0, 0.18);
   transform: translate(-50%, -50%);
   transition: left 0.6s var(--spring);
 }
@@ -135,10 +138,9 @@
   right: calc(-1 * var(--space-card));
   height: 1px;
   background: var(--separator);
-  transform: scaleY(0.5);
 }
 
-.body-fact dt { font: var(--type-footnote); color: var(--label-secondary); }
+.body-fact dt { font: var(--type-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--label-secondary); }
 
 .body-fact dd { margin: 2px 0 0; font: var(--type-number); font-variant-numeric: tabular-nums; }
 

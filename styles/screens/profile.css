@@ -10,7 +10,9 @@
 
 .profile-name {
   margin: 0;
-  font: var(--type-title2);
+  font: var(--type-title1);
+  letter-spacing: var(--tracking-display);
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
@@ -23,3 +25,11 @@
 .danger-group { margin-top: 24px; }
 
 .app-version { margin-top: 24px; text-align: center; }
+
+.theme-switch { margin-top: 0; }
+
+.app-version { font-family: var(--font-mono); letter-spacing: 0.04em; }
+
+.profile-card .avatar { background: var(--accent); color: var(--on-accent); }
+
+.profile-card .avatar-badge { background: var(--label); color: var(--bg); }

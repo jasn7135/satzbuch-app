@@ -1,6 +1,6 @@
 import { handleClick } from "./app/actions.js";
 import { keepDocumentAtOrigin } from "./app/document-scroll.js";
-import { nutritionView, profileView, screens, sheet, sheetLayer, statsView, trainingScreen, trainingView } from "./app/dom.js";
+import { nutritionView, profileView, screens, sheet, sheetLayer, statsView, toast, trainingScreen, trainingView } from "./app/dom.js";
 import { buildTabBar, render, renderTab, updateCompactNav, updateNav, updateTabBar } from "./app/navigation.js";
 import { requestPersistentStorage, storageProblem } from "./app/persistence.js";
 import { handleSheetChange, handleSheetFocus, handleSheetInput } from "./app/sheet-events.js";
@@ -17,11 +17,14 @@ import { buildTrainingView, handleSwipeEnd, handleSwipeStart, renderTraining } f
 import { ICONS } from "./svg/icons.js";
 import { handleScrubOut, handleScrubRelease, scrubChart } from "./ui/charts.js";
 import { handleFormKeydown } from "./ui/forms.js";
+import { handleTablistKeydown } from "./ui/tablist.js";
+import { followSystemTheme } from "./ui/theme.js";
 import { closeSheet, endSheetDrag, moveSheetDrag, startSheetDrag } from "./ui/sheet.js";
-import { showToast } from "./ui/toast.js";
+import { handleToastClick, showToast } from "./ui/toast.js";
 
 function handleKeydown(event) {
   if (event.key === "Escape" && sheetLayer.classList.contains("is-open")) closeSheet();
+  handleTablistKeydown(event);
 }
 
 function handleVisibilityChange() {
@@ -40,6 +43,7 @@ function buildViews() {
 
 function attachEventListeners() {
   document.addEventListener("click", handleClick);
+  toast.addEventListener("click", handleToastClick);
   document.addEventListener("keydown", handleKeydown);
   document.addEventListener("visibilitychange", handleVisibilityChange);
   document.addEventListener("pointerdown", scrubChart);
@@ -73,6 +77,7 @@ function attachEventListeners() {
 }
 
 function startApp() {
+  followSystemTheme();
   keepDocumentAtOrigin();
   buildViews();
   attachEventListeners();

@@ -6,7 +6,7 @@
 
 .slide-in-from-left { animation: slide-in-from-left var(--duration-slow) var(--spring); }
 
-.tab-enter { animation: tab-enter var(--duration-base) var(--ease-out); }
+.tab-enter { animation: fade-in var(--duration-quick) linear; }
 
 .fade-in { animation: fade-in var(--duration-base) ease; }
 
@@ -14,49 +14,121 @@
 
 .pulse { animation: pulse 0.5s var(--spring); }
 
+.stamp { animation: stamp 0.45s var(--ease-snap); }
+
+.screen-content > * { --enter-order: 9; }
+.screen-content > :nth-child(1) { --enter-order: 0; }
+.screen-content > :nth-child(2) { --enter-order: 1; }
+.screen-content > :nth-child(3) { --enter-order: 2; }
+.screen-content > :nth-child(4) { --enter-order: 3; }
+.screen-content > :nth-child(5) { --enter-order: 4; }
+.screen-content > :nth-child(6) { --enter-order: 5; }
+.screen-content > :nth-child(7) { --enter-order: 6; }
+.screen-content > :nth-child(8) { --enter-order: 7; }
+.screen-content > :nth-child(9) { --enter-order: 8; }
+
+.screen.is-entering .screen-content > * {
+  animation: rise-in var(--duration-enter) var(--ease-out) both;
+  animation-delay: calc(var(--enter-order) * var(--stagger));
+}
+
+.screen.is-entering .home-grid > *,
+.screen.is-entering .supplement-board > * {
+  animation: rise-in var(--duration-enter) var(--ease-out) both;
+  animation-delay: calc(var(--enter-order) * var(--stagger) + var(--child-order, 0) * 70ms);
+}
+
+.home-grid > :nth-child(2),
+.supplement-board > :nth-child(2) { --child-order: 1; }
+
+.home-grid > :nth-child(3),
+.supplement-board > :nth-child(3) { --child-order: 2; }
+
+.home-grid > :nth-child(n + 4),
+.supplement-board > :nth-child(n + 4) { --child-order: 3; }
+
+.check-circle.is-just-done,
+.intake-check.is-just-taken { position: relative; }
+
+.check-circle.is-just-done::after,
+.intake-check.is-just-taken::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--accent);
+  opacity: 0;
+  animation: shockwave 0.6s var(--ease-out) 0.35s;
+}
+
+.intake-check.is-just-taken::after { animation-delay: 0s; }
+
+.goal-burst { position: relative; }
+
+.goal-burst::before {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 3px solid var(--good);
+  opacity: 0;
+  pointer-events: none;
+  animation: shockwave 0.8s var(--ease-out);
+}
+
+.count-flip { display: inline-block; animation: roll-up 0.45s var(--ease-snap); }
+
+@keyframes rise-in { from { opacity: 0; transform: translateY(14px); } }
+
 @keyframes slide-in-from-right { from { opacity: 0; transform: translateX(24px); } }
 
 @keyframes slide-in-from-left { from { opacity: 0; transform: translateX(-24px); } }
 
-@keyframes tab-enter { from { opacity: 0; transform: translateY(6px); } }
-
 @keyframes fade-in { from { opacity: 0; } }
 
-@keyframes roll-up { from { opacity: 0; transform: translateY(45%); filter: blur(3px); } }
+@keyframes roll-up { from { opacity: 0; transform: translateY(45%); } }
 
-@keyframes roll-down { from { opacity: 0; transform: translateY(-45%); filter: blur(3px); } }
+@keyframes roll-down { from { opacity: 0; transform: translateY(-45%); } }
 
 @keyframes row-insert { from { opacity: 0; transform: translateY(-10px) scale(0.97); } }
 
 @keyframes row-remove { to { opacity: 0; transform: scale(0.94); } }
 
-@keyframes check-bounce { 0% { transform: scale(0.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes check-bounce { 0% { transform: scale(0.7); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
 
 @keyframes check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-@keyframes lens-stretch { 0% { transform: scaleX(1); } 35% { transform: scaleX(1.12) scaleY(0.97); } 100% { transform: scaleX(1); } }
+@keyframes lens-stretch { 0% { transform: scaleX(1); } 35% { transform: scaleX(1.14) scaleY(0.96); } 100% { transform: scaleX(1); } }
 
 @keyframes bounce { 0% { transform: scale(1); } 40% { transform: scale(0.94); } 75% { transform: scale(1.03); } 100% { transform: scale(1); } }
 
-@keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.04); } 100% { transform: scale(1); } }
+@keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+@keyframes stamp { 0% { transform: scale(1.35) rotate(-6deg); opacity: 0; } 60% { transform: scale(0.94) rotate(1deg); opacity: 1; } 100% { transform: none; } }
+
+@keyframes shockwave { 0% { opacity: 0.9; transform: scale(0.8); } 100% { opacity: 0; transform: scale(1.7); } }
 
 @keyframes glyph-in { from { opacity: 0; transform: scale(0.8) translateY(8px); } }
 
 @keyframes feature-in { from { opacity: 0; transform: translateY(12px); } }
 
-@keyframes word-in { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
+@keyframes word-in { from { opacity: 0; transform: translateY(0.35em) skewY(4deg); } }
 
-@keyframes symbol-in { from { opacity: 0; transform: translateY(6px) scale(0.9); } }
+@keyframes symbol-in { from { opacity: 0; transform: rotate(-90deg) scale(0.6); } }
 
 @keyframes ring-fill { from { stroke-dashoffset: var(--ring-circumference); } }
 
-@keyframes onboarding-out { to { opacity: 0; transform: scale(1.06); } }
+@keyframes bar-grow { from { transform: scaleX(0); } }
 
-@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 12px) scale(0.96); } }
+@keyframes onboarding-out { to { opacity: 0; transform: scale(1.04); } }
+
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 14px) scale(0.96); } }
 
 @keyframes toast-out { to { opacity: 0; transform: translate(-50%, 8px) scale(0.98); } }
 
 @keyframes footer-in { from { opacity: 0; transform: translateY(12px); } }
+
+@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -64,5 +136,18 @@
     animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
   }
+
+  .button-filled[aria-busy="true"]::after,
+  .button-tinted[aria-busy="true"]::after {
+    animation: none !important;
+    border-right-color: currentColor;
+    opacity: 0.6;
+  }
+
+  .check-circle.is-just-done::after,
+  .intake-check.is-just-taken::after,
+  .goal-burst::before { display: none; }
 }

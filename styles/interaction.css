@@ -1,11 +1,10 @@
 @media (hover: hover) and (pointer: fine) {
-  .exercise-row:hover,
-  .entry-row:hover,
-  .action-row:hover:not(:disabled),
-  .row-button:hover,
   .sets-actions button:hover { background: var(--fill); }
-  .picker-info:hover { color: var(--label); }
+  .picker-info:hover { color: var(--label); background: var(--fill); }
   .picker-row:has(> .picker-select:hover:not(:disabled)) { background: var(--fill); }
-  .tab:hover { color: var(--label); }
-  .chip:hover:not(.is-selected) { background: var(--fill-pressed); }
+  .week-day:hover:not(.is-selected) .week-date { background: var(--fill); }
+  .segment:hover:not([aria-selected="true"]) { color: var(--label); }
+  .plan-log-button:hover:not(.is-logged) { background: var(--fill-pressed); }
+  .stepper button:hover { background: var(--fill); }
+  .choice:hover:not(.is-selected) { box-shadow: var(--shadow-card), inset 0 0 0 1px var(--control-border); }
 }

@@ -1,7 +1,15 @@
 .sheet-warning {
-  margin: 6px 4px 0;
+  display: flex;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radius-control);
+  background:
+    repeating-linear-gradient(135deg, var(--warning-soft) 0 8px, transparent 8px 16px),
+    var(--surface);
+  box-shadow: inset 0 0 0 1px var(--hairline);
   font: var(--type-subhead);
-  color: var(--label-secondary);
+  color: var(--label);
 }
 
 .sheet-actions {
@@ -34,20 +42,22 @@
 
 .sheet {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  top: calc(env(safe-area-inset-top, 0px) + 16px);
   right: 0;
   bottom: 0;
   left: 0;
-  max-width: 620px;
+  max-width: 640px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  background: var(--sheet-bg);
+  background: var(--grain), var(--sheet-bg);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
-  box-shadow: var(--sheet-shadow);
+  box-shadow: var(--shadow-sheet);
   transform: translateY(105%);
   transition: transform 0.5s var(--spring);
 }
+
+.sheet:focus-visible { outline: none; box-shadow: var(--shadow-sheet); }
 
 .sheet-layer.is-open .sheet { transform: none; }
 
@@ -61,11 +71,11 @@
 
 .grabber {
   display: block;
-  width: 36px;
+  width: 40px;
   height: 5px;
-  margin: 6px auto 0;
+  margin: 8px auto 0;
   border-radius: 3px;
-  background: var(--label-tertiary);
+  background: var(--control-border);
 }
 
 .sheet-header {
@@ -73,7 +83,7 @@
   grid-template-columns: 44px minmax(0, 1fr) 44px;
   align-items: center;
   gap: 12px;
-  padding-block: 8px;
+  padding-block: 8px 10px;
   padding-left: var(--gutter-left);
   padding-right: var(--gutter-right);
 }
@@ -81,7 +91,9 @@
 .sheet-title {
   margin: 0;
   text-align: center;
-  font: var(--type-headline);
+  font: 800 24px/1 var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -108,6 +120,8 @@
   --figure-bg: var(--sheet-surface);
 }
 
+.sheet .panel-card { background-color: var(--panel); }
+
 .sheet-context {
   margin: 0 4px 6px;
   font: var(--type-subhead);
@@ -116,7 +130,9 @@
   text-wrap: balance;
 }
 
-.sheet .section-title { margin: 18px 4px 0; }
+.sheet .section-title { margin: 22px 0 4px; font-size: 22px; }
+
+.sheet .group-label { margin-top: 18px; }
 
 .sheet-layer.is-open ~ .toast { bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 
@@ -129,6 +145,10 @@
   padding-left: var(--gutter-left);
   padding-right: var(--gutter-right);
   background: var(--sheet-bg);
-  box-shadow: 0 -0.5px 0 var(--separator);
+  box-shadow: 0 -1px 0 var(--hairline);
   animation: footer-in var(--duration-base) var(--spring);
+}
+
+@media (min-width: 1024px) {
+  .sheet-layer .sheet { left: var(--rail-width); }
 }

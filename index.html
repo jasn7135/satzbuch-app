@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="theme-color" content="#e9e6df">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Formline">
@@ -14,13 +13,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+<link rel="preload" href="assets/fonts/big-shoulders.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles/main.css">
 <title>Formline</title>
+<script src="src/theme-boot.js"></script>
 <script type="module" src="src/main.js"></script>
 </head>
 <body>
 <div class="app-shell" id="app-shell">
   <header class="nav-bar" id="nav-bar">
+    <button class="nav-profile" id="nav-profile" type="button" data-action="select-tab" data-tab="profile" aria-label="Profil öffnen">
+      <span class="avatar" id="nav-avatar" aria-hidden="true"></span>
+    </button>
     <p class="nav-title" id="nav-title"></p>
     <div class="nav-actions" id="nav-actions"></div>
   </header>
@@ -35,6 +40,9 @@
     <section class="screen" id="nutrition-screen" data-tab="nutrition" aria-label="Ernährung" hidden>
       <div class="screen-content" id="nutrition-view"></div>
     </section>
+    <section class="screen" id="supplements-screen" data-tab="supplements" aria-label="Supplements" hidden>
+      <div class="screen-content" id="supplements-view"></div>
+    </section>
     <section class="screen" id="stats-screen" data-tab="stats" aria-label="Statistik" hidden>
       <div class="screen-content" id="stats-view"></div>
     </section>
@@ -44,6 +52,7 @@
   </main>
 
   <nav class="tab-bar" aria-label="Bereiche">
+    <p class="rail-brand" aria-hidden="true"><span class="rail-brand-mark"></span>Formline</p>
     <div class="tab-track" id="tab-track"></div>
   </nav>
 </div>
@@ -55,7 +64,7 @@
 
 <div class="onboarding" id="onboarding" role="dialog" aria-modal="true" aria-label="Einrichtung" hidden>
   <div class="ob-header">
-    <button class="glass-circle ob-back" id="onboarding-back" type="button" data-action="onboarding-back" aria-label="Zurück" hidden></button>
+    <button class="icon-button ob-back" id="onboarding-back" type="button" data-action="onboarding-back" aria-label="Zurück" hidden></button>
     <div class="ob-progress" aria-hidden="true"><span class="ob-progress-fill" id="onboarding-progress"></span></div>
   </div>
   <div class="ob-page" id="onboarding-page"></div>

@@ -12,7 +12,7 @@ import { firstName, renderAvatar } from "./profile/profile-screen.js";
 import { renderWeighInCard } from "./weigh-in.js";
 import { ICONS } from "../svg/icons.js";
 import { playAnimation } from "../ui/animation.js";
-import { renderInfoRow, renderMiniRing, setCardHtml } from "../ui/components.js";
+import { renderMiniRing, setCardHtml } from "../ui/components.js";
 import { addDays, startOfWeek, todayIso, todayWeekday, toIsoDate, WEEKDAY_LABELS, WEEKDAYS } from "../utils/dates.js";
 import { countLabel, formatInteger, formatShortDate, formatTonnes, longDateFormat } from "../utils/format.js";
 import { escapeHtml } from "../utils/text.js";
@@ -39,24 +39,23 @@ export function buildHomeView() {
   homeView.innerHTML = `
     <div class="home-hero">
       <div class="home-hero-top">
-        <span class="time-symbol" id="time-symbol" aria-hidden="true"></span>
+        <p class="eyebrow home-date"><span class="time-symbol" id="time-symbol" aria-hidden="true"></span><span id="home-date"></span></p>
         <button class="home-avatar" type="button" data-action="open-profile" aria-label="Profil öffnen">
           <span class="avatar" id="home-avatar" aria-hidden="true"></span>
         </button>
       </div>
-      <p class="eyebrow" id="home-date"></p>
       <h1 class="home-greeting" id="home-greeting"></h1>
     </div>
-    <h2 class="section-title">Heute</h2>
-    <div class="card-stack">
-      <section class="group today-card" id="today-card" aria-label="Training heute"></section>
+    <h2 class="visually-hidden">Heute</h2>
+    <div class="home-grid">
+      <section class="panel-card today-card is-hero" id="today-card" aria-label="Training heute"></section>
       <section class="group today-card" id="nutrition-today-card" aria-label="Ernährung heute"></section>
       <section class="group today-card" id="weigh-in-today-card" aria-label="Wöchentliches Wiegen" hidden></section>
     </div>
     <h2 class="section-title">Diese Woche</h2>
-    <div class="card-stack">
+    <div class="week-board">
       <section class="group" id="week-overview" aria-label="Trainings diese Woche"></section>
-      <div class="group" id="home-facts"></div>
+      <div class="group stat-grid home-facts" id="home-facts"></div>
     </div>
     <div id="home-hint"></div>`;
   Object.assign(homeElements, {
@@ -64,6 +63,7 @@ export function buildHomeView() {
     avatar: document.getElementById("home-avatar"),
     date: document.getElementById("home-date"),
     greeting: document.getElementById("home-greeting"),
+    grid: homeView.querySelector(".home-grid"),
     todayCard: document.getElementById("today-card"),
     nutritionCard: document.getElementById("nutrition-today-card"),
     weighInCard: document.getElementById("weigh-in-today-card"),
@@ -202,13 +202,17 @@ function describeLastTraining() {
   return `${formatShortDate(last.date)}${planName ? `, ${planName}` : ""}`;
 }
 
+function renderFactTile(label, value) {
+  return `<div class="stat-tile"><p class="stat-label">${escapeHtml(label)}</p><p class="stat-value">${escapeHtml(value)}</p></div>`;
+}
+
 function renderHomeFacts() {
   const weekStartIso = toIsoDate(startOfWeek(new Date()));
   const weekVolume = liftedVolume(allSets(state.sessions.filter((session) => session.date >= weekStartIso)));
   return [
-    renderInfoRow("Letztes Training", describeLastTraining()),
-    renderInfoRow("Bewegt diese Woche", formatTonnes(weekVolume)),
-    renderInfoRow("Trainings gesamt", formatInteger(state.sessions.length)),
+    renderFactTile("Bewegt diese Woche", formatTonnes(weekVolume)),
+    renderFactTile("Letztes Training", describeLastTraining()),
+    renderFactTile("Trainings gesamt", formatInteger(state.sessions.length)),
   ].join("");
 }
 

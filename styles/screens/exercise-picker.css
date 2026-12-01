@@ -12,8 +12,10 @@
 .picker-body { padding-top: 0; }
 
 .picker-section {
-  margin: 14px 4px 0;
-  font: var(--type-subhead-strong);
+  margin: 16px 4px 0;
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   color: var(--label-secondary);
 }
 
@@ -36,8 +38,6 @@
   left: 104px;
   height: 1px;
   background: var(--separator);
-  transform: scaleY(0.5);
-  transform-origin: top;
 }
 
 .picker-select {
@@ -76,7 +76,7 @@
   display: grid;
   place-items: center;
   color: var(--label-secondary);
-  border-radius: 50%;
+  border-radius: var(--radius-s);
   transition: color var(--duration-quick) ease, background-color var(--duration-quick) ease;
 }
 

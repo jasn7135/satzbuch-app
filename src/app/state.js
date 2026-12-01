@@ -17,7 +17,7 @@ export function saveState() {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(storedData()));
     return true;
   } catch (error) {
-    showToast(describeStorageError(error));
+    showToast(describeStorageError(error), { tone: "error" });
     return false;
   }
 }

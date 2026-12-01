@@ -10,6 +10,7 @@ import { renderBodyFields } from "./body-fields.js";
 import { ICONS } from "../../svg/icons.js";
 import { playAnimation } from "../../ui/animation.js";
 import { renderMenuSelect, renderUnitInput, updateDateDisplay } from "../../ui/forms.js";
+import { setThemePreference, THEME_OPTIONS, themePreference } from "../../ui/theme.js";
 import { showToast } from "../../ui/toast.js";
 import { toIsoDate } from "../../utils/dates.js";
 import { formatBodyWeight, formatNumber, formatWeeklyChange } from "../../utils/format.js";
@@ -92,6 +93,10 @@ export function buildProfileView() {
     <p class="group-label">Ziel</p>
     <div class="group">${renderGoalFields()}</div>
     <p class="note" id="goal-note"></p>
+    <p class="group-label" id="theme-label">Darstellung</p>
+    <div class="chip-grid theme-switch" role="group" aria-labelledby="theme-label">
+      ${THEME_OPTIONS.map((option) => `<button class="chip" type="button" data-action="set-theme" data-theme-choice="${option.value}" aria-pressed="false">${option.label}</button>`).join("")}
+    </div>
     <p class="group-label">Sicherung</p>
     <div class="group">
       <button class="action-row" type="button" data-action="export-json">
@@ -110,7 +115,7 @@ export function buildProfileView() {
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
     </div>
-    <p class="note">Deine Daten liegen nur auf diesem iPhone. Sichere sie regelmäßig, damit nichts verloren geht.</p>
+    <p class="note">Deine Daten liegen nur in diesem Browser auf diesem Gerät. Formline schickt nichts an einen Server. Sichere sie regelmäßig, damit nichts verloren geht.</p>
     <div class="group danger-group">
       <button class="action-row is-destructive" type="button" data-action="open-reset">
         <span class="action-icon" aria-hidden="true">${ICONS.trash}</span>
@@ -141,12 +146,24 @@ export function buildProfileView() {
     paceRow: document.getElementById("profile-pace-row"),
     goalNote: document.getElementById("goal-note"),
     importInput: document.getElementById("import-input"),
+    themeButtons: [...profileView.querySelectorAll("[data-theme-choice]")],
   });
+}
+
+function syncThemeButtons() {
+  const preference = themePreference();
+  for (const button of profileElements.themeButtons) button.setAttribute("aria-pressed", String(button.dataset.themeChoice === preference));
+}
+
+export function chooseTheme(preference) {
+  if (!setThemePreference(preference)) showToast("Die Darstellung gilt nur bis zum Schließen, weil der Browser das Speichern blockiert.", { tone: "error" });
+  syncThemeButtons();
 }
 
 export function renderProfile() {
   updateProfileSummary();
   syncProfileInputs();
+  syncThemeButtons();
 }
 
 function describeProfileSubline() {

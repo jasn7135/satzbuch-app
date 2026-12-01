@@ -17,9 +17,11 @@
 .mm-figure { display: block; width: 100%; height: auto; }
 
 .mm-caption {
-  margin-top: 6px;
+  margin-top: 8px;
   text-align: center;
-  font: var(--type-caption);
+  font: var(--type-label);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
   color: var(--label-secondary);
 }
 
@@ -67,8 +69,6 @@
   right: -16px;
   height: 1px;
   background: var(--separator);
-  transform: scaleY(0.5);
-  transform-origin: top;
 }
 
 .muscle-legend-value { text-align: right; color: var(--label-secondary); overflow-wrap: anywhere; }
@@ -110,6 +110,6 @@
 
 .muscle-section > .card-footnote { margin: 0 -16px; }
 
-.muscle-chip.is-primary { background: var(--muscle-primary); color: #ffffff; }
+.muscle-chip.is-primary { background: var(--muscle-primary); color: var(--on-accent); }
 
 .muscle-chip.is-secondary { background: var(--muscle-secondary); color: var(--label); }

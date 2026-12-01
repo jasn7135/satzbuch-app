@@ -7,19 +7,20 @@
 
 .plan-log-button {
   flex: none;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
   display: grid;
   place-items: center;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--surface-sunken);
+  box-shadow: inset 0 0 0 2px var(--control-border);
+  color: var(--label);
   transition: transform var(--duration-base) var(--spring), background-color var(--duration-quick) ease;
 }
 
 .plan-log-button svg { width: 14px; height: 14px; --icon-stroke: 2.6; }
 .plan-log-button:active { transform: scale(0.88); }
-.plan-log-button.is-logged { background: var(--accent); color: var(--on-accent); }
+.plan-log-button.is-logged { background: var(--accent); color: var(--on-accent); box-shadow: none; }
 
 .add-row {
   position: relative;
@@ -35,8 +36,6 @@
   left: var(--space-row);
   height: 1px;
   background: var(--separator);
-  transform: scaleY(0.5);
-  transform-origin: top;
 }
 
 .add-row-group {

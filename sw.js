@@ -1,6 +1,9 @@
 const CACHE_NAME = "formline-1.1.0";
 const APP_FILES = [
   "./",
+  "./assets/fonts/big-shoulders.woff2",
+  "./assets/fonts/jetbrains-mono.woff2",
+  "./assets/fonts/schibsted-grotesk.woff2",
   "./assets/icons/apple-touch-icon.png",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
@@ -67,6 +70,7 @@ const APP_FILES = [
   "./src/screens/weigh-in.js",
   "./src/svg/icons.js",
   "./src/svg/muscle-regions.js",
+  "./src/theme-boot.js",
   "./src/ui/animation.js",
   "./src/ui/charts.js",
   "./src/ui/components.js",
@@ -75,6 +79,8 @@ const APP_FILES = [
   "./src/ui/muscle-figures.js",
   "./src/ui/preferences.js",
   "./src/ui/sheet.js",
+  "./src/ui/tablist.js",
+  "./src/ui/theme.js",
   "./src/ui/toast.js",
   "./src/utils/dates.js",
   "./src/utils/format.js",

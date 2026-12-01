@@ -62,7 +62,11 @@ const STATS_RENDERERS = {
 function updateSegmentedControl() {
   const activeIndex = STATS_SEGMENTS.findIndex((segment) => segment.id === state.statsSegment);
   statsElements.lens.style.setProperty("--index", activeIndex);
-  statsElements.segmentButtons.forEach((button) => button.setAttribute("aria-selected", String(button.dataset.segment === state.statsSegment)));
+  statsElements.segmentButtons.forEach((button) => {
+    const isSelected = button.dataset.segment === state.statsSegment;
+    button.setAttribute("aria-selected", String(isSelected));
+    button.tabIndex = isSelected ? 0 : -1;
+  });
   for (const [segmentId, panel] of Object.entries(statsElements.panels)) panel.hidden = segmentId !== state.statsSegment;
 }
 

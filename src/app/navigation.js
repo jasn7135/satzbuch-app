@@ -1,13 +1,13 @@
-import { homeScreen, navActions, navBar, navTitle, nutritionScreen, profileScreen, screens, statsScreen, tabTrack, trainingScreen } from "./dom.js";
+import { homeScreen, navActions, navAvatar, navBar, navTitle, nutritionScreen, profileScreen, screens, statsScreen, tabTrack, trainingScreen } from "./dom.js";
 import { state } from "./state.js";
 import { renderHome } from "../screens/home.js";
 import { renderNutrition } from "../screens/nutrition/nutrition-screen.js";
-import { renderProfile } from "../screens/profile/profile-screen.js";
+import { renderAvatar, renderProfile } from "../screens/profile/profile-screen.js";
 import { renderStats } from "../screens/stats/stats-screen.js";
 import { selectedDayTitle } from "../screens/training/selected-day.js";
 import { renderTraining } from "../screens/training/training-screen.js";
 import { ICONS } from "../svg/icons.js";
-import { playAnimation } from "../ui/animation.js";
+import { playAnimation, playEntrance } from "../ui/animation.js";
 
 const COMPACT_TITLE_OFFSET = 44;
 
@@ -24,7 +24,7 @@ const TABS = [
   { id: "training", label: "Training", icon: ICONS.training },
   { id: "nutrition", label: "Ernährung", icon: ICONS.nutrition },
   { id: "stats", label: "Statistik", icon: ICONS.stats },
-  { id: "profile", label: "Profil", icon: ICONS.person },
+  { id: "profile", label: "Profil", icon: ICONS.person, isRailOnly: true },
 ];
 
 let tabLens = null;
@@ -39,18 +39,19 @@ const TAB_TITLES = {
 };
 
 const NAV_ACTION_BUTTONS = {
-  edit: '<button class="glass-button" type="button" data-action="start-editing">Bearbeiten</button>',
-  done: '<button class="glass-button is-prominent" type="button" data-action="stop-editing">Fertig</button>',
+  edit: '<button class="nav-button" type="button" data-action="start-editing">Bearbeiten</button>',
+  done: '<button class="nav-button is-prominent" type="button" data-action="stop-editing">Fertig</button>',
   none: "",
 };
 
 export function buildTabBar() {
   const buttons = TABS.map((tab) => `
-    <button class="tab" type="button" data-action="select-tab" data-tab="${tab.id}">
+    <button class="tab${tab.isRailOnly ? " is-rail-only" : ""}" type="button" data-action="select-tab" data-tab="${tab.id}">
       ${tab.icon}
       <span>${tab.label}</span>
     </button>`).join("");
   tabTrack.innerHTML = `<span class="tab-lens" id="tab-lens" aria-hidden="true"></span>${buttons}`;
+  tabTrack.style.setProperty("--tab-count", TABS.filter((tab) => !tab.isRailOnly).length);
   tabLens = document.getElementById("tab-lens");
   tabButtons = [...tabTrack.querySelectorAll(".tab")];
 }
@@ -65,6 +66,8 @@ function navActionMode() {
 }
 
 export function updateNav() {
+  navBar.dataset.tab = state.activeTab;
+  renderAvatar(navAvatar);
   navTitle.textContent = state.activeTab === "training" ? selectedDayTitle() : TAB_TITLES[state.activeTab];
   const mode = navActionMode();
   if (navActions.dataset.mode === mode) return;
@@ -80,6 +83,7 @@ export function updateCompactNav() {
 export function updateTabBar() {
   const activeIndex = tabButtons.findIndex((button) => button.dataset.tab === state.activeTab);
   tabLens.style.setProperty("--index", activeIndex);
+  tabTrack.classList.toggle("is-on-rail-only-tab", TABS[activeIndex]?.isRailOnly === true);
   tabButtons.forEach((button) => {
     if (button.dataset.tab === state.activeTab) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -103,7 +107,7 @@ export function selectTab(tab) {
   for (const screen of screens) {
     const isActive = screen.dataset.tab === tab;
     screen.hidden = !isActive;
-    if (isActive) playAnimation(screen, "tab-enter");
+    if (isActive) playEntrance(screen);
   }
   renderTab(tab, { isEntering: true });
   updateTabBar();

@@ -1,13 +1,13 @@
 {
   "name": "Formline",
   "short_name": "Formline",
-  "description": "Trainingstagebuch mit Ernährung und Statistik.",
+  "description": "Trainingstagebuch mit Ernährung, Supplements und Statistik.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f2f2f7",
-  "theme_color": "#f2f2f7",
+  "background_color": "#e9e6df",
+  "theme_color": "#e9e6df",
   "icons": [
     {
       "src": "assets/icons/icon-192.png",

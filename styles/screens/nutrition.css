@@ -2,16 +2,16 @@
 
 .date-switcher {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
   align-items: center;
-  margin-top: 16px;
+  margin-top: 18px;
   padding: 6px;
 }
 
 .date-switcher-button {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-s);
   display: grid;
   place-items: center;
   transition: background-color 0.15s ease, opacity 0.2s ease;
@@ -21,7 +21,9 @@
 
 .date-switcher-button:active:not(:disabled) { background: var(--fill); }
 
-.date-switcher-button:disabled { opacity: 0.25; }
+.date-switcher-button:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.date-switcher-button:focus-visible { outline-offset: -3px; box-shadow: none; }
 
 .date-switcher-label {
   margin: 0;
@@ -31,9 +33,9 @@
   text-align: center;
 }
 
-.date-switcher-title { font: var(--type-headline); }
+.date-switcher-title { font: 800 24px/1 var(--font-display); letter-spacing: 0.02em; text-transform: uppercase; }
 
-.date-switcher-sub { font: var(--type-footnote); color: var(--label-secondary); }
+.date-switcher-sub { margin-top: 2px; font: var(--type-label); letter-spacing: 0.04em; color: var(--label-secondary); }
 
 .nutrition-summary {
   display: flex;
@@ -59,7 +61,7 @@
   gap: 6px 12px;
 }
 
-.macro-label { font: var(--type-subhead); color: var(--label-secondary); }
+.macro-label { font: var(--type-label); letter-spacing: var(--tracking-label); text-transform: uppercase; color: var(--label-secondary); }
 
 .macro-value { font: var(--type-number-s); font-variant-numeric: tabular-nums; }
 
@@ -69,9 +71,9 @@
 
 .food-field {
   flex: none;
-  height: 52px;
+  height: 54px;
   padding: 0 16px;
-  border-radius: 18px;
+  border-radius: var(--radius-control);
   background: var(--sheet-surface);
 }
 
@@ -83,13 +85,17 @@
 
 .suggestion-add {
   flex: none;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   display: grid;
   place-items: center;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .suggestion-add svg { width: 14px; height: 14px; --icon-stroke: 2.6; }
+
+@media (hover: hover) and (pointer: fine) {
+  .date-switcher-button:hover:not(:disabled) { background: var(--fill); }
+}

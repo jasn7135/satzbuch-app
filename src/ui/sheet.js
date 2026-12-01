@@ -76,11 +76,11 @@ export function endSheetDrag() {
 
 export function renderSheetHeader({ title, closeLabel = "Schließen", confirmAction = "", confirmLabel = "", isConfirmDisabled = false, backAction = "" }) {
   const confirmButton = confirmAction
-    ? `<button class="glass-circle is-accent" id="sheet-confirm" type="button" data-action="${confirmAction}" aria-label="${confirmLabel}"${isConfirmDisabled ? " disabled" : ""}>${ICONS.check}</button>`
+    ? `<button class="icon-button is-accent" id="sheet-confirm" type="button" data-action="${confirmAction}" aria-label="${confirmLabel}"${isConfirmDisabled ? " disabled" : ""}>${ICONS.check}</button>`
     : '<span aria-hidden="true"></span>';
   const leadingButton = backAction
-    ? `<button class="glass-circle" type="button" data-action="${backAction}" aria-label="Zurück">${ICONS.chevronLeft}</button>`
-    : `<button class="glass-circle" type="button" data-action="close-sheet" aria-label="${closeLabel}">${ICONS.close}</button>`;
+    ? `<button class="icon-button" type="button" data-action="${backAction}" aria-label="Zurück">${ICONS.chevronLeft}</button>`
+    : `<button class="icon-button" type="button" data-action="close-sheet" aria-label="${closeLabel}">${ICONS.close}</button>`;
   return `
     <div class="sheet-handle" data-drag-handle>
       <span class="grabber" aria-hidden="true"></span>
