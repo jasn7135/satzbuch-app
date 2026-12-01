@@ -20,7 +20,7 @@ function renderBodyFatGauge(percent, categories, activeIndex) {
   return `
     <div class="fat-gauge" aria-hidden="true">
       <div class="fat-gauge-track">${segments}</div>
-      <span class="fat-gauge-marker" style="left: ${position.toFixed(1)}%"></span>
+      <span class="fat-gauge-rail" style="--position: ${position.toFixed(1)}%"><span class="fat-gauge-marker"></span></span>
     </div>
     <div class="fat-gauge-scale" aria-hidden="true"><span>${low} %</span><span>${high} %</span></div>`;
 }

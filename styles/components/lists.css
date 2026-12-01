@@ -142,7 +142,7 @@
   gap: 2px;
 }
 
-.action-title { font: var(--type-callout-strong); }
+.action-title { font: var(--type-callout-strong); overflow-wrap: anywhere; }
 
 .action-sub { font: var(--type-footnote); color: var(--label-secondary); }
 

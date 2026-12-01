@@ -21,7 +21,7 @@
 
 .toast:not(:has(.toast-action)) { padding-right: 18px; pointer-events: none; }
 
-.toast.is-error { box-shadow: var(--shadow-tabbar), inset 3px 0 0 #ff6b5e; }
+.toast.is-error { box-shadow: var(--shadow-tabbar), inset 3px 0 0 var(--critical-on-panel); }
 
 .toast-message { flex: 1; min-width: 0; }
 

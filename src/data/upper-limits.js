@@ -5,9 +5,10 @@
  * Allergies (NDA)", Version 11 (August 2025), Tables 1 and 3.
  * https://www.efsa.europa.eu/sites/default/files/2024-05/ul-summary-report.pdf
  *
- * Only nutrients with an adult UL are listed. Biotin, vitamin B1, B2, B12, C and K
- * have no UL; iron and manganese only have "safe levels", which EFSA says must not
- * be read as a risk threshold, so they are left out on purpose.
+ * A selection of nutrients that are common in supplements and have an adult UL.
+ * Biotin, vitamin B1, B2, B12, C and K have no UL; iron and manganese only have
+ * "safe levels", which EFSA says must not be read as a risk threshold. Niacin is
+ * left out because its UL applies only to certain forms and sources.
  */
 export const UPPER_LIMIT_SOURCE = {
   label: "EFSA, Overview on Tolerable Upper Intake Levels, Version 11 (August 2025)",
@@ -20,8 +21,6 @@ export const ADULT_UPPER_LIMITS = {
   vitaminE: { label: "Vitamin E", amount: 300, unit: "mg", scope: "all" },
   vitaminB6: { label: "Vitamin B6", amount: 12, unit: "mg", scope: "all" },
   folicAcid: { label: "Folsäure", amount: 1000, unit: "ug", scope: "supplements" },
-  nicotinamide: { label: "Nicotinamid", amount: 900, unit: "mg", scope: "all" },
-  nicotinicAcid: { label: "Nicotinsäure", amount: 10, unit: "mg", scope: "all" },
   calcium: { label: "Calcium", amount: 2500, unit: "mg", scope: "all" },
   magnesium: { label: "Magnesium", amount: 250, unit: "mg", scope: "supplements" },
   zinc: { label: "Zink", amount: 25, unit: "mg", scope: "all" },

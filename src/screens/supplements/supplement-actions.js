@@ -1,12 +1,14 @@
 import { saveState, state } from "../../app/state.js";
 import { waterOn, withWaterAdded } from "../../model/hydration.js";
 import { dayProgress, overallStreak, toggleIntake, withoutSupplementHistory } from "../../model/supplement-log.js";
+import { MAX_SUPPLEMENTS } from "../../model/supplements.js";
 import { renderHome } from "../home.js";
 import { rememberJustTaken } from "./supplement-cards.js";
 import { describeStreak, formatLitres } from "./supplement-labels.js";
 import { renderSupplements } from "./supplements-screen.js";
+import { announce } from "../../ui/announcer.js";
 import { keepingFocus } from "../../ui/focus.js";
-import { showToast } from "../../ui/toast.js";
+import { focusToastAction, showToast } from "../../ui/toast.js";
 import { todayIso } from "../../utils/dates.js";
 
 function renderSupplementViews(options = {}) {
@@ -51,6 +53,7 @@ export function addWater(ml) {
   const after = waterOn(state.hydration, today);
   const isGoalJustReached = Boolean(goal) && before < goal && after >= goal;
   renderSupplementViews({ isWaterGoalJustReached: isGoalJustReached });
+  announce(`Wasser heute: ${formatLitres(after)}${goal ? ` von ${formatLitres(goal)}` : ""}`);
   if (isGoalJustReached) showToast(`Wasserziel erreicht: ${formatLitres(after)}.`);
 }
 
@@ -68,11 +71,16 @@ export function deleteSupplementWithUndo(supplementId) {
       onSelect: () => restoreSupplement(item, snapshot.intakes),
     },
   });
+  focusToastAction();
   return true;
 }
 
 function restoreSupplement(item, previousIntakes) {
   if (state.supplements.items.some((candidate) => candidate.id === item.id)) return;
+  if (state.supplements.items.length >= MAX_SUPPLEMENTS) {
+    showToast(`„${item.name}“ kann nicht zurückgeholt werden, weil schon ${MAX_SUPPLEMENTS} Supplements angelegt sind.`, { tone: "error" });
+    return;
+  }
   const intakes = { ...state.supplements.intakes };
   for (const [date, byId] of Object.entries(previousIntakes)) {
     if (byId[item.id]) intakes[date] = { ...(intakes[date] ?? {}), [item.id]: byId[item.id] };

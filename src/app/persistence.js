@@ -7,6 +7,8 @@ const NEWER_VERSION_STORAGE_KEY = "satzbuch-v1-newer-version";
 
 export let storageProblem = "";
 
+export let isNewerVersionData = false;
+
 function preserveCopy(key, rawText) {
   try {
     localStorage.setItem(key, rawText);
@@ -51,9 +53,9 @@ export function loadAppData() {
   const raw = readStoredData();
   const migration = migrateAppData(raw);
   if (migration.isFromNewerVersion) {
-    storageProblem = preserveCopy(NEWER_VERSION_STORAGE_KEY, JSON.stringify(raw))
-      ? "Deine Daten stammen aus einer neueren Formline-Version. Eine Kopie wurde beiseitegelegt. Lade die App neu, um die aktuelle Version zu bekommen."
-      : "Deine Daten stammen aus einer neueren Formline-Version. Lade die App neu, bevor du etwas änderst.";
+    isNewerVersionData = true;
+    preserveCopy(NEWER_VERSION_STORAGE_KEY, JSON.stringify(raw));
+    storageProblem = "Deine Daten stammen aus einer neueren Formline-Version. Damit nichts verloren geht, speichert diese Version nichts. Lade die App neu.";
   }
   return normalizeAppData(migration.data);
 }

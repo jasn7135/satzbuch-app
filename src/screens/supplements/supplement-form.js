@@ -6,6 +6,7 @@ import { ICONS } from "../../svg/icons.js";
 import { renderMenuSelect } from "../../ui/forms.js";
 import { WEEKDAY_LABELS, WEEKDAYS } from "../../utils/dates.js";
 import { formatNumber } from "../../utils/format.js";
+import { parseLocaleDecimal } from "../../utils/numbers.js";
 import { escapeHtml } from "../../utils/text.js";
 
 const FIELD_IDS = {
@@ -157,7 +158,7 @@ function formatLimitAmount(amount, unit) {
 }
 
 function draftItemForLimit(values) {
-  const amount = Number(String(values.amount).trim().replace(",", "."));
+  const amount = parseLocaleDecimal(values.amount);
   return { nutrient: values.nutrient, dose: { amount: Number.isFinite(amount) && amount > 0 ? amount : 0, unit: values.unit }, times: values.times.length ? values.times : ["morning"] };
 }
 

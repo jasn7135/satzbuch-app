@@ -114,6 +114,7 @@
 
 .intake-name {
   font: var(--type-headline);
+  overflow-wrap: anywhere;
   text-decoration-line: line-through;
   text-decoration-color: transparent;
   text-decoration-thickness: 2px;
@@ -145,7 +146,7 @@
   gap: 4px;
 }
 
-.supplements-empty .card-glyph { margin-bottom: 12px; background: rgba(255, 90, 31, 0.16); color: var(--accent-on-panel); }
+.supplements-empty .card-glyph { margin-bottom: 12px; background: var(--glyph-on-panel); color: var(--accent-on-panel); }
 
 .supplements-empty .today-meta { max-width: 46ch; margin-top: 8px; }
 

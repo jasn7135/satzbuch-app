@@ -68,7 +68,7 @@
 
 .today-card.is-hero .mini-ring-label { font-size: 17px; }
 
-.today-card.is-hero .ring-track { stroke: rgba(242, 239, 232, 0.12); }
+.today-card.is-hero .ring-track { stroke: var(--ring-track-on-panel); }
 
 .week-board {
   display: grid;

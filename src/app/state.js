@@ -1,4 +1,4 @@
-import { loadAppData } from "./persistence.js";
+import { isNewerVersionData, loadAppData } from "./persistence.js";
 import { LOCAL_STORAGE_KEY } from "../config/limits.js";
 import { SCHEMA_VERSION } from "../model/migrations.js";
 import { showToast } from "../ui/toast.js";
@@ -25,6 +25,10 @@ function describeStorageError(error) {
 }
 
 export function saveState() {
+  if (isNewerVersionData) {
+    showToast("Nicht gespeichert: Deine Daten stammen aus einer neueren Formline-Version. Lade die App neu.", { tone: "error", action: { label: "Neu laden", onSelect: () => location.reload() } });
+    return false;
+  }
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(storedData()));
     return true;

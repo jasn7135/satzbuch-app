@@ -1,5 +1,4 @@
 const THEME_STORAGE_KEY = "formline-theme";
-const THEME_COLORS = { light: "#e9e6df", dark: "#0f1011" };
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 export const THEME_OPTIONS = [
@@ -29,7 +28,8 @@ function resolvedTheme(preference) {
 function applyTheme(preference = themePreference()) {
   const theme = resolvedTheme(preference);
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLORS[theme]);
+  const background = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", background);
 }
 
 /** Stores the preference and applies it. Returns false if the browser blocks storage. */

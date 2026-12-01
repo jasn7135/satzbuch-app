@@ -35,6 +35,12 @@ describe("validating the supplement form", () => {
     assert.equal(validateSupplementDraft({ ...validDraft, amount: "2,5", unit: "g" }).value.dose.amount, 2.5);
   });
 
+  test("German thousands separators are read as grouping, not as decimals", () => {
+    assert.equal(validateSupplementDraft({ ...validDraft, amount: "1.000" }).value.dose.amount, 1000);
+    assert.equal(validateSupplementDraft({ ...validDraft, amount: "20.000" }).value.dose.amount, 20000);
+    assert.equal(validateSupplementDraft({ ...validDraft, amount: "1.5", unit: "g" }).value.dose.amount, 1.5);
+  });
+
   test("each missing or invalid field gets its own message", () => {
     const { errors } = validateSupplementDraft({ ...validDraft, name: "   ", category: "candy", amount: "", times: [], weekdays: [] });
     assert.deepEqual(Object.keys(errors).sort(), ["amount", "category", "name", "times", "weekdays"]);
@@ -84,6 +90,7 @@ describe("normalizing stored supplements", () => {
     assert.equal(normalizeSupplement({ ...stored, id: "<img src=x>" }), null);
     assert.equal(normalizeSupplement({ ...stored, dose: { amount: Infinity, unit: "mg" } }), null);
     assert.equal(normalizeSupplement({ ...stored, createdOn: "2026-02-31" }), null);
+    assert.equal(normalizeSupplement({ ...stored, id: "__proto__" }), null);
     assert.deepEqual(normalizeSupplements("not a list"), []);
   });
 

@@ -5,6 +5,7 @@ export const WATER_GOAL_MAX_ML = 6000;
 export const WATER_DAY_MAX_ML = 10000;
 export const WATER_STEPS_ML = [250, 500];
 const WATER_HISTORY_DAYS = 400;
+const FUTURE_TOLERANCE_DAYS = 2;
 
 export function isValidWaterGoal(ml) {
   return Number.isInteger(ml) && ml >= WATER_GOAL_MIN_ML && ml <= WATER_GOAL_MAX_ML;
@@ -19,11 +20,13 @@ export function createEmptyHydration() {
 }
 
 export function normalizeHydration(raw, todayIso) {
-  const earliest = toIsoDate(addDays(parseIsoDate(todayIso), -WATER_HISTORY_DAYS));
+  const today = parseIsoDate(todayIso);
+  const earliest = toIsoDate(addDays(today, -WATER_HISTORY_DAYS));
+  const latest = toIsoDate(addDays(today, FUTURE_TOLERANCE_DAYS));
   const days = {};
   const rawDays = raw?.days && typeof raw.days === "object" ? raw.days : {};
   for (const [date, ml] of Object.entries(rawDays)) {
-    if (isIsoDate(date) && date >= earliest && date <= todayIso && isValidDayAmount(ml)) days[date] = ml;
+    if (isIsoDate(date) && date >= earliest && date <= latest && isValidDayAmount(ml)) days[date] = ml;
   }
   return { goalMl: isValidWaterGoal(raw?.goalMl) ? raw.goalMl : null, days };
 }

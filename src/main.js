@@ -2,7 +2,7 @@ import { handleClick } from "./app/actions.js";
 import { keepDocumentAtOrigin } from "./app/document-scroll.js";
 import { nutritionView, profileView, screens, sheet, sheetLayer, statsView, toast, trainingScreen, trainingView } from "./app/dom.js";
 import { buildTabBar, render, renderTab, updateCompactNav, updateNav, updateTabBar } from "./app/navigation.js";
-import { requestPersistentStorage, storageProblem } from "./app/persistence.js";
+import { isNewerVersionData, requestPersistentStorage, storageProblem } from "./app/persistence.js";
 import { handleSheetChange, handleSheetFocus, handleSheetInput } from "./app/sheet-events.js";
 import { state } from "./app/state.js";
 import { buildHomeView } from "./screens/home.js";
@@ -22,7 +22,7 @@ import { handleFormKeydown } from "./ui/forms.js";
 import { handleTablistKeydown } from "./ui/tablist.js";
 import { followSystemTheme } from "./ui/theme.js";
 import { closeSheet, endSheetDrag, moveSheetDrag, startSheetDrag } from "./ui/sheet.js";
-import { handleToastClick, showToast } from "./ui/toast.js";
+import { handleToastClick, pauseToast, resumeToast, showToast } from "./ui/toast.js";
 
 function handleKeydown(event) {
   if (event.key === "Escape" && sheetLayer.classList.contains("is-open")) closeSheet();
@@ -47,6 +47,10 @@ function buildViews() {
 function attachEventListeners() {
   document.addEventListener("click", handleClick);
   toast.addEventListener("click", handleToastClick);
+  toast.addEventListener("pointerenter", pauseToast);
+  toast.addEventListener("pointerleave", resumeToast);
+  toast.addEventListener("focusin", pauseToast);
+  toast.addEventListener("focusout", resumeToast);
   document.addEventListener("keydown", handleKeydown);
   document.addEventListener("visibilitychange", handleVisibilityChange);
   document.addEventListener("pointerdown", scrubChart);
@@ -93,7 +97,7 @@ function startApp() {
   renderTab(state.activeTab, { isEntering: true });
   updateNav();
   requestPersistentStorage();
-  if (storageProblem) showToast(storageProblem);
+  if (storageProblem) showToast(storageProblem, { tone: "error", isPersistent: isNewerVersionData, action: isNewerVersionData ? { label: "Neu laden", onSelect: () => location.reload() } : null });
   maybeStartOnboarding();
 }
 

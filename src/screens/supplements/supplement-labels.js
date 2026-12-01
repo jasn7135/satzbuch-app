@@ -44,9 +44,9 @@ export function stockBadge(item) {
 
 export function describeStock(item) {
   if (!item.stock) return "Nicht erfasst";
-  const { daysLeft } = stockStatus(item);
+  const { status, daysLeft } = stockStatus(item);
   const amount = `${formatNumber(item.stock.remaining)} von ${formatNumber(item.stock.packageSize)} ${stockUnitLabel(item)}`;
-  return daysLeft === null ? amount : `${amount}, reicht etwa ${describeStreak(daysLeft)}`;
+  return status === "empty" ? `${amount}, leer` : `${amount}, reicht etwa ${describeStreak(daysLeft)}`;
 }
 
 export function formatLitres(ml) {

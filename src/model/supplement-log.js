@@ -1,9 +1,10 @@
 import { doseUnit, INTAKE_TIMES, MAX_STOCK_AMOUNT } from "./supplements.js";
 import { addDays, isIsoDate, parseIsoDate, toIsoDate, weekdayIndex } from "../utils/dates.js";
-import { SAFE_ID_PATTERN } from "../utils/ids.js";
+import { isSafeKey } from "../utils/ids.js";
 
-export const INTAKE_HISTORY_DAYS = 400;
-export const LOW_STOCK_DAYS = 7;
+const INTAKE_HISTORY_DAYS = 400;
+const FUTURE_TOLERANCE_DAYS = 2;
+const LOW_STOCK_DAYS = 7;
 const STOCK_DECIMALS = 1000;
 
 function shiftIso(isoDate, days) {
@@ -23,12 +24,13 @@ export function normalizeIntakes(rawIntakes, items, todayIso) {
   if (!rawIntakes || typeof rawIntakes !== "object" || Array.isArray(rawIntakes)) return {};
   const knownIds = new Set(items.map((item) => item.id));
   const earliest = shiftIso(todayIso, -INTAKE_HISTORY_DAYS);
+  const latest = shiftIso(todayIso, FUTURE_TOLERANCE_DAYS);
   const intakes = {};
   for (const [date, byId] of Object.entries(rawIntakes)) {
-    if (!isIsoDate(date) || date < earliest || date > todayIso || !byId || typeof byId !== "object") continue;
+    if (!isIsoDate(date) || date < earliest || date > latest || !byId || typeof byId !== "object") continue;
     const day = {};
     for (const [id, times] of Object.entries(byId)) {
-      if (!SAFE_ID_PATTERN.test(id) || !knownIds.has(id) || !Array.isArray(times)) continue;
+      if (!isSafeKey(id) || !knownIds.has(id) || !Array.isArray(times)) continue;
       const valid = [...new Set(times.filter(isIntakeTime))].sort((first, second) => timeRank(first) - timeRank(second));
       if (valid.length) day[id] = valid;
     }
@@ -37,11 +39,11 @@ export function normalizeIntakes(rawIntakes, items, todayIso) {
   return intakes;
 }
 
-export function isScheduledOn(item, isoDate) {
+function isScheduledOn(item, isoDate) {
   return isoDate >= item.createdOn && item.weekdays.includes(weekdayIndex(parseIsoDate(isoDate)));
 }
 
-export function takenTimes(intakes, isoDate, supplementId) {
+function takenTimes(intakes, isoDate, supplementId) {
   return intakes[isoDate]?.[supplementId] ?? [];
 }
 
@@ -63,7 +65,7 @@ export function dayProgress(items, intakes, isoDate) {
   return { due: due.length, taken };
 }
 
-export function consumptionPerIntake(item) {
+function consumptionPerIntake(item) {
   return doseUnit(item.dose.unit).isCountable ? item.dose.amount : 1;
 }
 
@@ -104,7 +106,7 @@ export function toggleIntake({ items, intakes }, isoDate, supplementId, time) {
   return { items: nextItems, intakes: withTimes(intakes, isoDate, supplementId, times), isTaken, isChanged: true };
 }
 
-export function averageDailyUse(item) {
+function averageDailyUse(item) {
   return (consumptionPerIntake(item) * item.times.length * item.weekdays.length) / 7;
 }
 
@@ -126,7 +128,6 @@ function firstCountedDay(earliestIso, todayIso) {
   return earliestIso > limit ? earliestIso : limit;
 }
 
-/** Scans days from `startIso` to `todayIso`. An unfinished today never breaks a streak. */
 function streakOverDays(startIso, todayIso, isDue, isComplete) {
   let current = 0;
   let best = 0;

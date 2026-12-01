@@ -46,7 +46,7 @@ function currentOnboardingStep() {
 function renderOnboardingStep(direction) {
   const { stepIndex, steps } = state.onboarding;
   onboardingBack.hidden = stepIndex === 0;
-  onboardingProgress.style.width = `${((stepIndex + 1) / steps.length) * 100}%`;
+  onboardingProgress.style.setProperty("--fill-fraction", ((stepIndex + 1) / steps.length).toFixed(3));
   onboardingPage.innerHTML = ONBOARDING_TEMPLATES[currentOnboardingStep()]();
   if (direction !== 0) playAnimation(onboardingPage, direction > 0 ? "slide-in-from-right" : "slide-in-from-left");
   focusOnboardingInput();

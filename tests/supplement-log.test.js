@@ -162,6 +162,11 @@ describe("history", () => {
     assert.deepEqual(intakes, { "2026-11-30": { s1: ["evening"] } });
   });
 
+  test("check-offs a day or two ahead survive a clock or time zone change", () => {
+    const intakes = normalizeIntakes({ "2026-12-02": { s1: ["evening"] } }, [supplement()], TODAY);
+    assert.deepEqual(intakes, { "2026-12-02": { s1: ["evening"] } });
+  });
+
   test("deleting a supplement removes its whole history and nothing else", () => {
     const intakes = { "2026-11-30": { a: ["evening"], b: ["evening"] }, "2026-11-29": { a: ["evening"] } };
     assert.deepEqual(withoutSupplementHistory(intakes, "a"), { "2026-11-30": { b: ["evening"] } });

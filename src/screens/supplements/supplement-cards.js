@@ -82,7 +82,7 @@ export function renderStreakChip(days, { isBumped = false } = {}) {
     </p>`;
 }
 
-export function supplementProgressToday(isoDate) {
+function supplementProgressToday(isoDate) {
   const progress = dayProgress(state.supplements.items, state.supplements.intakes, isoDate);
   const streak = overallStreak(state.supplements.items, state.supplements.intakes, isoDate);
   return { progress, streak };
@@ -147,7 +147,7 @@ export function renderWaterCard(isoDate, { isGoalJustReached = false } = {}) {
       <span class="water-glyph${isGoalJustReached ? " goal-burst" : ""}" aria-hidden="true">${ICONS.droplet}</span>
       <div class="today-text">
         <p class="today-label">Wasser</p>
-        <p class="water-amount"><span class="water-value" aria-live="polite">${escapeHtml(formatLitres(ml))}</span> <span class="water-goal">${escapeHtml(goalText)}</span></p>
+        <p class="water-amount"><span class="water-value">${escapeHtml(formatLitres(ml))}</span> <span class="water-goal">${escapeHtml(goalText)}</span></p>
       </div>
       ${isReached ? `<span class="status-badge is-good">${ICONS.check}Ziel erreicht</span>` : ""}
     </div>
@@ -180,7 +180,6 @@ export function renderIntakeHeatmap(isoDate, weeks, item = null) {
   const dayLabels = WEEKDAY_LABELS.map((label, index) => `<span${index % 2 ? ' aria-hidden="true" class="is-quiet"' : ""}>${label}</span>`).join("");
   return `
     <div class="heatmap-wrap">
-      <p class="heat-readout" data-default="${escapeHtml(summary)}">${escapeHtml(summary)}</p>
       <div class="heatmap-frame">
         <div class="heat-days" aria-hidden="true">${dayLabels}</div>
         <div class="heatmap" style="--weeks: ${weeks}" role="img" aria-label="${escapeHtml(summary)}">${items}</div>
@@ -190,5 +189,6 @@ export function renderIntakeHeatmap(isoDate, weeks, item = null) {
         <span class="heat-legend" aria-hidden="true">weniger<span class="heat-cell"></span><span class="heat-cell" data-level="2"></span><span class="heat-cell" data-level="4"></span>alles</span>
         <span>Heute</span>
       </div>
+      <p class="heat-readout" data-default="${escapeHtml(summary)}">${escapeHtml(summary)}</p>
     </div>`;
 }

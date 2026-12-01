@@ -1,5 +1,12 @@
 export const SAFE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 
+const RESERVED_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+/** A safe id that can also be used as an object key without touching the prototype. */
+export function isSafeKey(id) {
+  return SAFE_ID_PATTERN.test(id) && !RESERVED_KEYS.has(id);
+}
+
 export function createId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }

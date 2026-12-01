@@ -1,6 +1,7 @@
 import { ADULT_UPPER_LIMITS } from "../data/upper-limits.js";
 import { isIsoDate } from "../utils/dates.js";
-import { SAFE_ID_PATTERN } from "../utils/ids.js";
+import { isSafeKey } from "../utils/ids.js";
+import { parseLocaleDecimal as parseDecimal } from "../utils/numbers.js";
 import { sanitizeName } from "../utils/text.js";
 
 export const SUPPLEMENT_NAME_MAX_LENGTH = 40;
@@ -64,7 +65,7 @@ function roundDose(amount) {
   return Math.round(amount * DOSE_DECIMALS) / DOSE_DECIMALS;
 }
 
-export function isValidStockAmount(amount) {
+function isValidStockAmount(amount) {
   return Number.isFinite(amount) && amount >= 0 && amount <= MAX_STOCK_AMOUNT;
 }
 
@@ -96,7 +97,7 @@ export function normalizeSupplement(raw) {
   const weekdays = normalizeWeekdays(raw?.weekdays);
   const amount = raw?.dose?.amount;
   const unit = raw?.dose?.unit;
-  if (!SAFE_ID_PATTERN.test(raw?.id) || !name || !isOneOf(SUPPLEMENT_CATEGORIES, raw.category)) return null;
+  if (!isSafeKey(raw?.id) || !name || !isOneOf(SUPPLEMENT_CATEGORIES, raw.category)) return null;
   if (!isValidDose(amount, unit) || times.length === 0 || weekdays.length === 0 || !isIsoDate(raw.createdOn)) return null;
   return {
     id: raw.id,
@@ -121,12 +122,6 @@ export function normalizeSupplements(rawItems) {
     if (item) byId.set(item.id, item);
   }
   return [...byId.values()].slice(0, MAX_SUPPLEMENTS);
-}
-
-function parseDecimal(text) {
-  const trimmed = String(text ?? "").trim().replace(",", ".");
-  if (trimmed === "" || !/^\d+(\.\d+)?$/.test(trimmed)) return trimmed === "" ? null : Number.NaN;
-  return Number(trimmed);
 }
 
 function formatLimit(value) {
