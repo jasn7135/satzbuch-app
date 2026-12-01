@@ -1,9 +1,14 @@
-const CACHE_NAME = "formline-1.3.1";
+const CACHE_NAME = "formline-1.3.2";
 const APP_FILES = [
   "./",
-  "./assets/fonts/big-shoulders.woff2",
-  "./assets/fonts/jetbrains-mono.woff2",
-  "./assets/fonts/schibsted-grotesk.woff2",
+  "./assets/fonts/big-shoulders-700.woff2",
+  "./assets/fonts/big-shoulders-800.woff2",
+  "./assets/fonts/jetbrains-mono-500.woff2",
+  "./assets/fonts/jetbrains-mono-600.woff2",
+  "./assets/fonts/jetbrains-mono-700.woff2",
+  "./assets/fonts/schibsted-grotesk-400.woff2",
+  "./assets/fonts/schibsted-grotesk-600.woff2",
+  "./assets/fonts/schibsted-grotesk-700.woff2",
   "./assets/icons/apple-touch-icon.png",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.2 (2026-12-01)
+
+### Behoben
+- Schriften auf iPhone und iPad zu dünn bzw. Ziffern als Kästchen: Statt variabler Schriftdateien werden jetzt feste Schnitte für genau die genutzten Gewichte ausgeliefert (Big Shoulders 700/800, Schibsted Grotesk 400/600/700, JetBrains Mono 500/600/700). Keine künstlich erzeugten Fettungen mehr.
+
 ## 1.3.1 (2026-12-01)
 
 ### Behoben
