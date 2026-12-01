@@ -1,8 +1,8 @@
-import { homeScreen, navActions, navAvatar, navBar, navTitle, nutritionScreen, profileScreen, screens, statsScreen, supplementsScreen, tabTrack, trainingScreen } from "./dom.js";
+import { homeScreen, navActions, navBack, navBar, navTitle, nutritionScreen, profileScreen, screens, statsScreen, supplementsScreen, tabTrack, trainingScreen } from "./dom.js";
 import { state } from "./state.js";
 import { renderHome } from "../screens/home.js";
 import { renderNutrition } from "../screens/nutrition/nutrition-screen.js";
-import { renderAvatar, renderProfile } from "../screens/profile/profile-screen.js";
+import { renderProfile } from "../screens/profile/profile-screen.js";
 import { renderStats } from "../screens/stats/stats-screen.js";
 import { renderSupplements } from "../screens/supplements/supplements-screen.js";
 import { selectedDayTitle } from "../screens/training/selected-day.js";
@@ -48,6 +48,10 @@ const NAV_ACTION_BUTTONS = {
   none: "",
 };
 
+export function buildNavBack() {
+  navBack.innerHTML = `${ICONS.chevronLeft}<span>Start</span>`;
+}
+
 export function buildTabBar() {
   const buttons = TABS.map((tab) => `
     <button class="tab${tab.isRailOnly ? " is-rail-only" : ""}" type="button" data-action="select-tab" data-tab="${tab.id}">
@@ -71,7 +75,6 @@ function navActionMode() {
 
 export function updateNav() {
   navBar.dataset.tab = state.activeTab;
-  renderAvatar(navAvatar);
   navTitle.textContent = state.activeTab === "training" ? selectedDayTitle() : TAB_TITLES[state.activeTab];
   const mode = navActionMode();
   if (navActions.dataset.mode === mode) return;

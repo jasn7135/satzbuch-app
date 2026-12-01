@@ -39,7 +39,6 @@
 .date-display {
   font: var(--type-callout-strong);
   color: var(--label);
-  font-variant-numeric: tabular-nums;
 }
 
 .date-display.is-empty { color: var(--label-secondary); font-weight: 400; }

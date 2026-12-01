@@ -1,7 +1,7 @@
 import { handleClick } from "./app/actions.js";
 import { keepDocumentAtOrigin } from "./app/document-scroll.js";
 import { nutritionView, profileView, screens, sheet, sheetLayer, statsView, supplementsView, toast, trainingScreen, trainingView } from "./app/dom.js";
-import { buildTabBar, render, renderTab, updateCompactNav, updateNav, updateTabBar } from "./app/navigation.js";
+import { buildNavBack, buildTabBar, render, renderTab, updateCompactNav, updateNav, updateTabBar } from "./app/navigation.js";
 import { isNewerVersionData, requestPersistentStorage, storageProblem } from "./app/persistence.js";
 import { handleSheetChange, handleSheetFocus, handleSheetInput } from "./app/sheet-events.js";
 import { state } from "./app/state.js";
@@ -31,12 +31,15 @@ function handleKeydown(event) {
   handleTablistKeydown(event);
 }
 
+function letIosShowPressedStates() {}
+
 function handleVisibilityChange() {
   if (!document.hidden && !state.isEditing) render();
 }
 
 function buildViews() {
   buildTabBar();
+  buildNavBack();
   onboardingBack.innerHTML = ICONS.chevronLeft;
   buildHomeView();
   buildTrainingView();
@@ -48,6 +51,7 @@ function buildViews() {
 
 function attachEventListeners() {
   document.addEventListener("click", handleClick);
+  document.addEventListener("touchstart", letIosShowPressedStates, { passive: true });
   toast.addEventListener("click", handleToastClick);
   toast.addEventListener("pointerenter", pauseToast);
   toast.addEventListener("pointerleave", resumeToast);

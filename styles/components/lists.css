@@ -90,7 +90,6 @@
 .exercise-meta {
   font: var(--type-subhead);
   color: var(--label-secondary);
-  font-variant-numeric: tabular-nums;
 }
 
 .chevron { flex: none; color: var(--label-tertiary); transition: transform var(--duration-press) var(--spring-snappy), color var(--duration-quick) ease; }
@@ -177,7 +176,7 @@
   text-align: left;
 }
 
-.row-button .info-value { margin-left: auto; }
+.row-button .info-value { margin-left: auto; font: var(--type-callout-strong); color: var(--label); }
 
 .row-button:active { background: var(--fill); }
 
