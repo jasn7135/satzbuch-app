@@ -1,0 +1,18 @@
+{
+  "name": "formline",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Trainings-, Ernährungs- und Supplement-Tagebuch als Progressive Web App.",
+  "type": "module",
+  "scripts": {
+    "start": "python3 -m http.server 8080 --bind 127.0.0.1",
+    "lint": "eslint .",
+    "test": "node --test \"tests/**/*.test.js\"",
+    "check": "npm run lint && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.15.0",
+    "globals": "17.14.0"
+  }
+}
