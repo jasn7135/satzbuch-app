@@ -1,6 +1,6 @@
 import { state } from "../../app/state.js";
 import { waterOn, WATER_STEPS_ML } from "../../model/hydration.js";
-import { dayProgress, dueIntakesOn, intakeCalendar, isIntakeTaken, overallStreak } from "../../model/supplement-log.js";
+import { dayProgress, dueIntakesOn, intakeCalendar, isIntakeTaken, overallStreak, weeklyIntakeTrend } from "../../model/supplement-log.js";
 import { describeDose, describeStreak, formatLitres, intakeTimeLabel, stockBadge } from "./supplement-labels.js";
 import { ICONS } from "../../svg/icons.js";
 import { renderMiniRing, renderProgressBar } from "../../ui/components.js";
@@ -164,6 +164,26 @@ function describeCell(cell) {
   if (cell.kind === "future") return "";
   if (cell.kind === "off") return `${date}: nichts geplant`;
   return `${date}: ${cell.taken} von ${cell.due} genommen`;
+}
+
+function describeTrendChange(change) {
+  const points = Math.round(Math.abs(change) * 100);
+  if (points === 0) return { icon: ICONS.minus, text: "genauso wie in der Woche davor" };
+  const unit = points === 1 ? "Prozentpunkt" : "Prozentpunkte";
+  return change > 0 ? { icon: ICONS.arrowUp, text: `${points} ${unit} mehr als in der Woche davor` } : { icon: ICONS.arrowDown, text: `${points} ${unit} weniger als in der Woche davor` };
+}
+
+/** Headline above the calendar: completion of the last seven days and the change to the week before. */
+export function renderWeeklyTrend(isoDate) {
+  const trend = weeklyIntakeTrend(state.supplements.items, state.supplements.intakes, isoDate);
+  if (!trend) return "";
+  const change = trend.change === null ? null : describeTrendChange(trend.change);
+  return `
+    <div class="trend-head">
+      <p class="trend-value"><span class="tabular">${Math.round(trend.current * 100)}</span><span class="trend-unit">%</span></p>
+      <p class="trend-caption">der geplanten Einnahmen in den letzten 7 Tagen</p>
+      ${change ? `<p class="trend-change">${change.icon}<span>${escapeHtml(change.text)}</span></p>` : ""}
+    </div>`;
 }
 
 /** Calendar heatmap, Monday to Sunday top to bottom, one column per week. */

@@ -95,6 +95,7 @@ const APP_FILES = [
   "./src/ui/muscle-figures.js",
   "./src/ui/preferences.js",
   "./src/ui/sheet.js",
+  "./src/ui/swipe-to-delete.js",
   "./src/ui/tablist.js",
   "./src/ui/theme.js",
   "./src/ui/toast.js",

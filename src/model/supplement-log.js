@@ -192,6 +192,28 @@ export function intakeCalendar(items, intakes, todayIso, weeks, item = null) {
   });
 }
 
+function completionBetween(items, intakes, firstIso, lastIso) {
+  let due = 0;
+  let taken = 0;
+  for (let date = firstIso; date <= lastIso; date = shiftIso(date, 1)) {
+    const progress = dayProgress(items, intakes, date);
+    due += progress.due;
+    taken += progress.taken;
+  }
+  return due === 0 ? null : taken / due;
+}
+
+/**
+ * Share of due intakes taken in the last seven full days and the seven days before,
+ * like a weekly trend. Today is left out because it is not over yet.
+ */
+export function weeklyIntakeTrend(items, intakes, todayIso) {
+  const current = completionBetween(items, intakes, shiftIso(todayIso, -7), shiftIso(todayIso, -1));
+  const previous = completionBetween(items, intakes, shiftIso(todayIso, -14), shiftIso(todayIso, -8));
+  if (current === null) return null;
+  return { current, previous, change: previous === null ? null : current - previous };
+}
+
 /** Drops all history of one supplement, used when it is deleted. */
 export function withoutSupplementHistory(intakes, supplementId) {
   const next = {};

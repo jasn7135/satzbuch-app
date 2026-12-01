@@ -9,6 +9,7 @@ import {
   stockUnitLabel,
   supplementStreak,
   toggleIntake,
+  weeklyIntakeTrend,
   withoutSupplementHistory,
 } from "../src/model/supplement-log.js";
 
@@ -170,5 +171,25 @@ describe("history", () => {
   test("deleting a supplement removes its whole history and nothing else", () => {
     const intakes = { "2026-11-30": { a: ["evening"], b: ["evening"] }, "2026-11-29": { a: ["evening"] } };
     assert.deepEqual(withoutSupplementHistory(intakes, "a"), { "2026-11-30": { b: ["evening"] } });
+  });
+});
+
+describe("weekly trend", () => {
+  test("compares the last seven full days with the seven days before", () => {
+    const item = supplement({ createdOn: "2026-11-01" });
+    const lastWeek = ["2026-11-24", "2026-11-25", "2026-11-26", "2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"];
+    const weekBefore = ["2026-11-17", "2026-11-18", "2026-11-19", "2026-11-20"];
+    const trend = weeklyIntakeTrend([item], takenOn([...lastWeek, ...weekBefore, TODAY]), TODAY);
+    assert.equal(trend.current, 1);
+    assert.equal(trend.previous, 4 / 7);
+    assert.equal(trend.change, 1 - 4 / 7);
+  });
+
+  test("there is no trend without anything due, and no change without a previous week", () => {
+    assert.equal(weeklyIntakeTrend([supplement({ createdOn: TODAY })], {}, TODAY), null);
+    const trend = weeklyIntakeTrend([supplement({ createdOn: "2026-11-28" })], takenOn(["2026-11-28"]), TODAY);
+    assert.equal(trend.current, 1 / 3);
+    assert.equal(trend.previous, null);
+    assert.equal(trend.change, null);
   });
 });

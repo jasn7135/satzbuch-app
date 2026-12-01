@@ -1,8 +1,8 @@
 import { supplementsView } from "../../app/dom.js";
 import { state } from "../../app/state.js";
 import { dueIntakesOn, stockStatus, supplementStreak } from "../../model/supplement-log.js";
-import { categoryLabel, describeDose, describeSchedule, describeStreak } from "./supplement-labels.js";
-import { renderIntakeChecklist, renderIntakeHeatmap, renderStockBadge, renderSupplementsHeader, renderWaterCard } from "./supplement-cards.js";
+import { categoryIcon, categoryLabel, describeDose, describeSchedule, describeStreak } from "./supplement-labels.js";
+import { renderIntakeChecklist, renderIntakeHeatmap, renderStockBadge, renderSupplementsHeader, renderWaterCard, renderWeeklyTrend } from "./supplement-cards.js";
 import { ICONS } from "../../svg/icons.js";
 import { setCardHtml } from "../../ui/components.js";
 import { todayIso } from "../../utils/dates.js";
@@ -16,7 +16,7 @@ export function buildSupplementsView() {
     <p class="eyebrow">Vitamine, Mineralstoffe und mehr</p>
     <h1 class="large-title">Supplements</h1>
     <div class="supplement-board">
-      <section class="panel-card today-card supplements-today" id="supplements-today" aria-label="Heute einnehmen"></section>
+      <section class="group today-card supplements-today" id="supplements-today" aria-label="Heute einnehmen"></section>
       <section class="group today-card water-card" id="supplements-water" aria-label="Wasser heute"></section>
     </div>
     <div id="supplements-history-block">
@@ -62,8 +62,10 @@ function renderSupplementRow(item, isoDate) {
   const brand = item.brand ? ` · ${item.brand}` : "";
   const { status } = stockStatus(item);
   return `
+    <div class="swipe-row" data-swipe-delete data-id="${escapeHtml(item.id)}">
+    <span class="swipe-action" aria-hidden="true">${ICONS.trash}<span>Löschen</span></span>
     <button class="action-row supplement-row" type="button" data-action="edit-supplement" data-id="${escapeHtml(item.id)}">
-      <span class="action-icon category-${item.category}" aria-hidden="true">${ICONS.capsule}</span>
+      <span class="action-icon category-icon" aria-hidden="true">${categoryIcon(item.category)}</span>
       <span class="action-text">
         <span class="action-title">${escapeHtml(item.name)}</span>
         <span class="action-sub">${escapeHtml(`${describeDose(item.dose)}, ${describeSchedule(item)}`)}</span>
@@ -74,7 +76,8 @@ function renderSupplementRow(item, isoDate) {
         ${status === "low" || status === "empty" ? renderStockBadge(item) : ""}
       </span>
       <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
-    </button>`;
+    </button>
+    </div>`;
 }
 
 function renderList(isoDate) {
@@ -95,7 +98,7 @@ export function renderSupplements({ isStreakBumped = false, isWaterGoalJustReach
   setCardHtml(supplementElements.today, renderToday(isoDate, { isStreakBumped }));
   setCardHtml(supplementElements.water, renderWaterCard(isoDate, { isGoalJustReached: isWaterGoalJustReached }));
   supplementElements.historyBlock.hidden = !hasItems;
-  if (hasItems) setCardHtml(supplementElements.history, renderIntakeHeatmap(isoDate, HISTORY_WEEKS));
+  if (hasItems) setCardHtml(supplementElements.history, `${renderWeeklyTrend(isoDate)}${renderIntakeHeatmap(isoDate, HISTORY_WEEKS)}`);
   setCardHtml(supplementElements.list, renderList(isoDate));
 }
 

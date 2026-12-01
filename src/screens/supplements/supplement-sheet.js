@@ -7,7 +7,7 @@ import { ALL_WEEKDAYS, doseUnit, MAX_SUPPLEMENTS, normalizeSupplement, validateS
 import { deleteSupplementWithUndo, saveSupplementItems, saveWaterGoal } from "./supplement-actions.js";
 import { renderIntakeHeatmap } from "./supplement-cards.js";
 import { clearSupplementFieldError, readSupplementForm, refreshSupplementForm, renderSupplementForm, showSupplementErrors } from "./supplement-form.js";
-import { categoryLabel, describeStock, describeStreak } from "./supplement-labels.js";
+import { categoryIcon, categoryLabel, describeStock, describeStreak } from "./supplement-labels.js";
 import { ICONS } from "../../svg/icons.js";
 import { closeSheet, renderSheetHeader, showSheet } from "../../ui/sheet.js";
 import { showToast } from "../../ui/toast.js";
@@ -84,7 +84,7 @@ export function openSupplementTemplates() {
   state.supplementDraft = null;
   const rows = SUPPLEMENT_TEMPLATES.map((template) => `
     <button class="action-row" type="button" data-action="use-supplement-template" data-template="${template.id}">
-      <span class="action-icon category-${template.category}" aria-hidden="true">${ICONS.capsule}</span>
+      <span class="action-icon category-icon" aria-hidden="true">${categoryIcon(template.category)}</span>
       <span class="action-text">
         <span class="action-title">${escapeHtml(template.name)}</span>
         <span class="action-sub">${escapeHtml(`${categoryLabel(template.category)} · Einheit ${doseUnit(template.unit).label}`)}</span>

@@ -1,5 +1,6 @@
 import { doseUnit, INTAKE_TIMES, isEveryDay, SUPPLEMENT_CATEGORIES } from "../../model/supplements.js";
 import { stockStatus, stockUnitLabel } from "../../model/supplement-log.js";
+import { ICONS } from "../../svg/icons.js";
 import { WEEKDAY_LABELS } from "../../utils/dates.js";
 import { countLabel, formatNumber } from "../../utils/format.js";
 
@@ -7,6 +8,21 @@ const WORKDAYS = [0, 1, 2, 3, 4];
 
 export function intakeTimeLabel(time) {
   return INTAKE_TIMES.find((option) => option.value === time)?.label ?? "";
+}
+
+const CATEGORY_ICONS = {
+  vitamin: ICONS.tablet,
+  mineral: ICONS.crystal,
+  protein: ICONS.shaker,
+  creatine: ICONS.bolt,
+  omega3: ICONS.fish,
+  electrolytes: ICONS.dropPlus,
+  stimulant: ICONS.cup,
+  other: ICONS.capsule,
+};
+
+export function categoryIcon(category) {
+  return CATEGORY_ICONS[category] ?? ICONS.capsule;
 }
 
 export function categoryLabel(category) {
