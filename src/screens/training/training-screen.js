@@ -25,6 +25,7 @@ export function buildTrainingView() {
     <button class="week-day" type="button" data-action="select-day" data-day="${index}">
       <span class="week-label">${label}</span>
       <span class="week-date"></span>
+      <span class="visually-hidden week-full-date"></span>
       <span class="week-dot" aria-hidden="true"></span>
     </button>`).join("");
   trainingView.innerHTML = `
@@ -100,7 +101,7 @@ export function updateWeekStrip() {
     button.classList.toggle("is-today", index === today);
     button.classList.toggle("has-training", state.plan.days[index].exercises.length > 0);
     button.setAttribute("aria-pressed", String(isSelected));
-    button.setAttribute("aria-label", longDateFormat.format(date));
+    button.querySelector(".week-full-date").textContent = `, ${longDateFormat.format(date)}`;
   });
 }
 

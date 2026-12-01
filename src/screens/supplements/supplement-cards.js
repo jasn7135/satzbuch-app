@@ -34,10 +34,9 @@ function renderIntakeRow({ item, time }, isoDate, { showTime }) {
   const isTaken = isIntakeTaken(state.supplements.intakes, isoDate, item.id, time);
   const classes = ["intake-row", isTaken ? "is-taken" : "", isJustTaken(item.id, time) ? "is-just-taken" : ""].filter(Boolean).join(" ");
   const meta = [describeDose(item.dose), showTime ? intakeTimeLabel(time) : ""].filter(Boolean).join(" · ");
-  const status = isTaken ? "genommen" : "offen";
   return `
     <li>
-      <button class="${classes}" type="button" data-action="toggle-intake" data-id="${escapeHtml(item.id)}" data-time="${time}" aria-pressed="${isTaken}" aria-label="${escapeHtml(`${item.name}, ${meta}: ${status}`)}">
+      <button class="${classes}" type="button" data-action="toggle-intake" data-id="${escapeHtml(item.id)}" data-time="${time}" aria-pressed="${isTaken}">
         <span class="intake-check${isTaken ? " is-taken" : ""}${isJustTaken(item.id, time) ? " is-just-taken" : ""}" aria-hidden="true">${ICONS.check}</span>
         <span class="intake-text">
           <span class="intake-name">${escapeHtml(item.name)}</span>
@@ -176,7 +175,7 @@ export function renderIntakeHeatmap(isoDate, weeks, item = null) {
   const items = cells.map((cell) => {
     const classes = ["heat-cell", cell.kind === "off" ? "is-off" : "", cell.kind === "future" ? "is-future" : "", cell.date === isoDate ? "is-today" : ""].filter(Boolean).join(" ");
     const level = cell.kind === "day" ? ` data-level="${cell.level}"` : "";
-    return `<li class="${classes}"${level} data-label="${escapeHtml(describeCell(cell))}"></li>`;
+    return `<span class="${classes}"${level} data-label="${escapeHtml(describeCell(cell))}"></span>`;
   }).join("");
   const dayLabels = WEEKDAY_LABELS.map((label, index) => `<span${index % 2 ? ' aria-hidden="true" class="is-quiet"' : ""}>${label}</span>`).join("");
   return `
@@ -184,7 +183,7 @@ export function renderIntakeHeatmap(isoDate, weeks, item = null) {
       <p class="heat-readout" data-default="${escapeHtml(summary)}">${escapeHtml(summary)}</p>
       <div class="heatmap-frame">
         <div class="heat-days" aria-hidden="true">${dayLabels}</div>
-        <ol class="heatmap" style="--weeks: ${weeks}" role="img" aria-label="${escapeHtml(summary)}">${items}</ol>
+        <div class="heatmap" style="--weeks: ${weeks}" role="img" aria-label="${escapeHtml(summary)}">${items}</div>
       </div>
       <div class="heat-foot">
         <span>${escapeHtml(chartDateFormat.format(parseIsoDate(cells[0].date)))}</span>

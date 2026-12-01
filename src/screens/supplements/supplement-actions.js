@@ -5,12 +5,15 @@ import { renderHome } from "../home.js";
 import { rememberJustTaken } from "./supplement-cards.js";
 import { describeStreak, formatLitres } from "./supplement-labels.js";
 import { renderSupplements } from "./supplements-screen.js";
+import { keepingFocus } from "../../ui/focus.js";
 import { showToast } from "../../ui/toast.js";
 import { todayIso } from "../../utils/dates.js";
 
 function renderSupplementViews(options = {}) {
-  renderSupplements(options);
-  if (state.activeTab === "home") renderHome(options);
+  keepingFocus(() => {
+    renderSupplements(options);
+    if (state.activeTab === "home") renderHome(options);
+  });
 }
 
 /** Applies a change, saves it and rolls back if the browser refuses to store it. */

@@ -100,7 +100,7 @@ export function renderSupplements({ isStreakBumped = false, isWaterGoalJustReach
 }
 
 export function handleHeatmapPointer(event) {
-  const cell = event.target.closest?.(".heatmap li");
+  const cell = event.target.closest?.(".heatmap .heat-cell");
   const readout = event.target.closest?.(".heatmap-wrap")?.querySelector(".heat-readout");
   if (!readout) return;
   const label = event.type === "pointerover" && cell?.dataset.label;

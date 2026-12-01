@@ -181,7 +181,7 @@ export function renderAvatar(element) {
   if (element.dataset.content === content) return;
   element.dataset.content = content;
   if (photo) element.innerHTML = `<img src="${escapeHtml(photo)}" alt="">`;
-  else element.innerHTML = initials ? escapeHtml(initials) : ICONS.person;
+  else element.innerHTML = initials ? `<span class="avatar-initials" data-initials="${escapeHtml(initials)}"></span>` : ICONS.person;
 }
 
 function updateProfileSummary() {

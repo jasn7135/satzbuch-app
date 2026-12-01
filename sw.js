@@ -87,6 +87,7 @@ const APP_FILES = [
   "./src/ui/animation.js",
   "./src/ui/charts.js",
   "./src/ui/components.js",
+  "./src/ui/focus.js",
   "./src/ui/forms.js",
   "./src/ui/muscle-card.js",
   "./src/ui/muscle-figures.js",
