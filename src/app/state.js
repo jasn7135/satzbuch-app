@@ -1,10 +1,22 @@
 import { loadAppData } from "./persistence.js";
 import { LOCAL_STORAGE_KEY } from "../config/limits.js";
+import { SCHEMA_VERSION } from "../model/migrations.js";
 import { showToast } from "../ui/toast.js";
 import { todayWeekday, toIsoDate } from "../utils/dates.js";
 
 export function storedData() {
-  return { plan: state.plan, customExercises: state.customExercises, profile: state.profile, sessions: state.sessions, nutrition: state.nutrition, mealPlan: state.mealPlan, customFoods: state.customFoods };
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    plan: state.plan,
+    customExercises: state.customExercises,
+    profile: state.profile,
+    sessions: state.sessions,
+    nutrition: state.nutrition,
+    mealPlan: state.mealPlan,
+    customFoods: state.customFoods,
+    supplements: state.supplements,
+    hydration: state.hydration,
+  };
 }
 
 function describeStorageError(error) {
@@ -38,6 +50,7 @@ export const state = {
   customFoodDraft: null,
   weighInDraft: null,
   picker: null,
+  supplementDraft: null,
   onboarding: null,
   pendingReplacement: null,
   forecastExerciseId: null,
@@ -52,5 +65,7 @@ export function applyAppData(data) {
     nutrition: data.nutrition,
     mealPlan: data.mealPlan,
     customFoods: data.customFoods,
+    supplements: data.supplements,
+    hydration: data.hydration,
   });
 }

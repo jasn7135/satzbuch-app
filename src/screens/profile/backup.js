@@ -3,6 +3,7 @@ import { render } from "../../app/navigation.js";
 import { forgetUnreadableData } from "../../app/persistence.js";
 import { applyAppData, saveState, state, storedData } from "../../app/state.js";
 import { createEmptyData, normalizeAppData } from "../../model/app-data.js";
+import { migrateAppData, SCHEMA_VERSION } from "../../model/migrations.js";
 import { canonicalizeSessions } from "../../model/sessions.js";
 import { maybeStartOnboarding } from "../onboarding.js";
 import { profileElements } from "./profile-screen.js";
@@ -14,7 +15,8 @@ import { countLabel, csvDateFormat, formatInteger, formatNumber, fullDateFormat 
 import { escapeHtml } from "../../utils/text.js";
 
 const BACKUP_APP_NAMES = ["Formline", "Satzbuch"];
-const EXPORT_FORMAT_VERSION = 1;
+const EXPORT_FORMAT_VERSION = 2;
+const READABLE_FORMAT_VERSIONS = [1, 2];
 const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
 const MAX_IMPORT_SESSIONS = 1000;
 
@@ -22,6 +24,7 @@ export function buildJsonExport() {
   const content = {
     app: BACKUP_APP_NAMES[0],
     format: EXPORT_FORMAT_VERSION,
+    schemaVersion: SCHEMA_VERSION,
     exportedAt: new Date().toISOString(),
     profile: state.profile,
     plan: state.plan,
@@ -30,6 +33,8 @@ export function buildJsonExport() {
     nutrition: state.nutrition,
     mealPlan: state.mealPlan,
     customFoods: state.customFoods,
+    supplements: state.supplements,
+    hydration: state.hydration,
   };
   return { filename: `formline-sicherung-${toIsoDate(new Date())}.json`, data: JSON.stringify(content, null, 2) };
 }
@@ -109,14 +114,18 @@ function parseBackup(text) {
   } catch {
     return { error: "Die Datei ist keine gültige Sicherung. Wähle eine JSON-Datei, die Formline erstellt hat." };
   }
-  if (!BACKUP_APP_NAMES.includes(content?.app) || content.format !== EXPORT_FORMAT_VERSION || !Array.isArray(content.sessions)) {
+  if (!BACKUP_APP_NAMES.includes(content?.app) || !READABLE_FORMAT_VERSIONS.includes(content.format) || !Array.isArray(content.sessions)) {
     return { error: "Die Datei ist keine Formline-Sicherung. Wähle eine Datei, die du unter „Als Datei sichern“ erstellt hast." };
   }
   if (content.sessions.length > MAX_IMPORT_SESSIONS) {
     return { error: `Die Sicherung enthält mehr als ${formatInteger(MAX_IMPORT_SESSIONS)} Trainings und kann nicht geladen werden.` };
   }
+  const migration = migrateAppData(content);
+  if (migration.isFromNewerVersion) {
+    return { error: "Diese Sicherung stammt aus einer neueren Formline-Version. Lade die App neu und versuch es dann noch einmal." };
+  }
   const exportedAt = new Date(content.exportedAt);
-  const data = normalizeAppData(content);
+  const data = normalizeAppData(migration.data);
   return {
     backup: {
       ...data,
@@ -166,6 +175,7 @@ function renderDataSummary(label, data) {
       ${renderInfoRow("Eigene Lebensmittel", formatInteger(data.customFoods.length))}
       ${renderInfoRow("Trainings", formatInteger(data.sessions.length))}
       ${renderInfoRow("Ernährung", countLabel(data.nutrition.entries.length, "Eintrag", "Einträge"))}
+      ${renderInfoRow("Supplements", formatInteger(data.supplements.items.length))}
     </div>`;
 }
 
@@ -190,7 +200,7 @@ function renderImportSheet(backup) {
     title: "Daten wiederherstellen",
     context: `Sicherung vom ${backupDate}`,
     summaries: [renderDataSummary("In der Sicherung", backup), renderDataSummary("Wird ersetzt", state)],
-    warning: "Die Sicherung ersetzt Plan, eigene Übungen, Profil, Trainings und Ernährung. Das lässt sich nicht rückgängig machen.",
+    warning: "Die Sicherung ersetzt Plan, eigene Übungen, Profil, Trainings, Ernährung, Supplements und Wasser. Das lässt sich nicht rückgängig machen.",
     confirmLabel: "Alles überschreiben",
   });
 }
@@ -201,7 +211,7 @@ export function openResetSheet() {
     title: "Alle Daten löschen",
     context: "Formline startet danach wie beim ersten Öffnen.",
     summaries: [renderDataSummary("Wird gelöscht", state)],
-    warning: "Plan, eigene Übungen, Profil mit Gewichtsverlauf, Trainings und Ernährung werden gelöscht. Das lässt sich nicht rückgängig machen.",
+    warning: "Plan, eigene Übungen, Profil mit Gewichtsverlauf, Trainings, Ernährung, Supplements und Wasser werden gelöscht. Das lässt sich nicht rückgängig machen.",
     confirmLabel: "Alles löschen",
   });
   showSheet();
