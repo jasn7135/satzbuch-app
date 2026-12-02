@@ -1,4 +1,5 @@
 import { state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { isValidPhoto } from "../../model/profile.js";
 import { profileElements, saveProfile } from "./profile-screen.js";
 import { playAnimation } from "../../ui/animation.js";
@@ -68,12 +69,12 @@ export async function handlePhotoFile() {
   const file = profileElements.photoInput.files?.[0];
   if (!file) return;
   if (file.type === "image/svg+xml" || file.size > MAX_PHOTO_INPUT_BYTES) {
-    showToast("Wähle ein Foto im Format JPG, PNG oder HEIC bis 20 MB.");
+    showToast(t("photo.invalidFile"));
     return;
   }
   const photo = await photoFromFile(file);
   if (!photo) {
-    showToast("Das Foto konnte nicht geladen werden. Versuch ein anderes Bild.");
+    showToast(t("photo.loadFailed"));
     return;
   }
   saveProfile({ ...state.profile, photo });

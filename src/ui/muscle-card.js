@@ -1,15 +1,16 @@
+import { t } from "../i18n/i18n.js";
 import { describeMuscles } from "../model/muscles.js";
 import { renderCardMessage } from "./components.js";
 import { renderMuscleFigures } from "./muscle-figures.js";
 import { escapeHtml } from "../utils/text.js";
 
-export const MUSCLE_LEVEL_LABELS = { primary: "Hauptsächlich", secondary: "Unterstützend" };
+export const MUSCLE_LEVEL_LABELS = { primary: t("muscle.primary"), secondary: t("muscle.secondary") };
 
 function describeMuscleAria({ primary, secondary }) {
   const parts = [];
-  if (primary.length) parts.push(`Hauptsächlich beansprucht: ${describeMuscles(primary)}.`);
-  if (secondary.length) parts.push(`Unterstützend: ${describeMuscles(secondary)}.`);
-  return parts.length ? `Muskelkarte. ${parts.join(" ")}` : "Muskelkarte ohne markierte Muskeln.";
+  if (primary.length) parts.push(t("muscle.aria.primary", { muscles: describeMuscles(primary) }));
+  if (secondary.length) parts.push(t("muscle.aria.secondary", { muscles: describeMuscles(secondary) }));
+  return parts.length ? t("muscle.aria.map", { details: parts.join(" ") }) : t("muscle.aria.empty");
 }
 
 function renderMuscleLegend(info) {
@@ -21,7 +22,7 @@ function renderMuscleLegend(info) {
         <span class="muscle-legend-label">${MUSCLE_LEVEL_LABELS[level]}</span>
         <span class="muscle-legend-value">${escapeHtml(describeMuscles(info[level]))}</span>
       </li>`).join("");
-  return rows ? `<ul class="muscle-legend">${rows}</ul>` : renderCardMessage("Noch keine Muskeln markiert.");
+  return rows ? `<ul class="muscle-legend">${rows}</ul>` : renderCardMessage(t("muscle.none"));
 }
 
 export function renderMuscleCard(info) {
@@ -32,5 +33,5 @@ export function renderMuscleCard(info) {
 
 export function renderMuscleSection(info) {
   if (!info) return "";
-  return `<h3 class="section-title">Muskeln</h3><section class="group muscle-section">${renderMuscleCard(info)}</section>`;
+  return `<h3 class="section-title">${t("muscle.title")}</h3><section class="group muscle-section">${renderMuscleCard(info)}</section>`;
 }

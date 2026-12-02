@@ -2,6 +2,7 @@ import { sheet } from "../../app/dom.js";
 import { saveState, state } from "../../app/state.js";
 import { EXERCISE_NAME_MAX_LENGTH } from "../../config/limits.js";
 import { EQUIPMENT, MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
+import { t } from "../../i18n/i18n.js";
 import { allLibraryExercises, CUSTOM_GROUP_FILTER, customExerciseById, exerciseInfo, GROUP_LABELS, libraryExercise } from "../../model/exercise-lookup.js";
 import { describeMuscles } from "../../model/muscles.js";
 import { normalizePlan, planExerciseFrom } from "../../model/plan.js";
@@ -17,7 +18,7 @@ import { closeSheet, renderSheetHeader, showSheet } from "../../ui/sheet.js";
 import { showToast } from "../../ui/toast.js";
 import { escapeHtml, normalizeSearchText, sanitizeName } from "../../utils/text.js";
 
-const PICKER_FILTERS = [{ id: "all", label: "Alle" }, ...MUSCLE_GROUPS, { id: CUSTOM_GROUP_FILTER, label: "Eigene" }];
+const PICKER_FILTERS = [{ id: "all", label: t("picker.all") }, ...MUSCLE_GROUPS, { id: CUSTOM_GROUP_FILTER, label: t("picker.own") }];
 export const NEXT_MUSCLE_LEVEL = { none: "primary", primary: "secondary", secondary: "none" };
 
 function searchScore(exercise, query) {
@@ -51,7 +52,7 @@ function plannedLibraryIds() {
 }
 
 function describeLibraryExercise(exercise) {
-  return [exercise.isCustom ? "Eigene Übung" : EQUIPMENT[exercise.equipment], describeMuscles(exercise.primary)].filter(Boolean).join(" · ");
+  return [exercise.isCustom ? t("picker.ownExercise") : EQUIPMENT[exercise.equipment], describeMuscles(exercise.primary)].filter(Boolean).join(" · ");
 }
 
 function renderPickerMark(isPlanned, isSelected) {
@@ -64,7 +65,7 @@ function renderPickerRow(exercise, plannedIds) {
   const isSelected = state.picker.selected.includes(exercise.id);
   const id = escapeHtml(exercise.id);
   const name = escapeHtml(exercise.name);
-  const meta = isPlanned ? "Schon im Plan" : describeLibraryExercise(exercise);
+  const meta = isPlanned ? t("picker.inPlan") : describeLibraryExercise(exercise);
   return `
     <div class="picker-row">
       <button class="picker-select" type="button" data-action="toggle-picker-exercise" data-id="${id}" aria-pressed="${isSelected}"${isPlanned ? " disabled" : ""}>
@@ -75,7 +76,7 @@ function renderPickerRow(exercise, plannedIds) {
           <span class="exercise-meta">${escapeHtml(meta)}</span>
         </span>
       </button>
-      <button class="picker-info" type="button" data-action="show-picker-detail" data-id="${id}" aria-label="Muskeln und Details: ${name}">${ICONS.info}</button>
+      <button class="picker-info" type="button" data-action="show-picker-detail" data-id="${id}" aria-label="${escapeHtml(t("picker.details", { name: exercise.name }))}">${ICONS.info}</button>
     </div>`;
 }
 
@@ -94,8 +95,8 @@ function renderPickerSections() {
 function renderPickerResults() {
   const sections = renderPickerSections();
   const query = sanitizeName(state.picker.query, EXERCISE_NAME_MAX_LENGTH);
-  const createLabel = query ? `„${query}“ als eigene Übung anlegen` : "Eigene Übung erstellen";
-  const empty = sections ? "" : '<p class="picker-empty">Keine passende Übung gefunden.</p>';
+  const createLabel = query ? t("picker.createNamed", { name: query }) : t("picker.create");
+  const empty = sections ? "" : `<p class="picker-empty">${t("picker.empty")}</p>`;
   return `
     ${empty}${sections}
     <div class="group picker-create">
@@ -117,19 +118,19 @@ function renderPickerFilters() {
 }
 
 function describeAddButton(count) {
-  return count === 1 ? "1 Übung hinzufügen" : `${count} Übungen hinzufügen`;
+  return t("picker.addCount", { count });
 }
 
 function renderPickerListPage() {
   const count = state.picker.selected.length;
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: "Übung hinzufügen", confirmAction: "add-picked-exercises", confirmLabel: "Ausgewählte hinzufügen", isConfirmDisabled: count === 0 })}
+    ${renderSheetHeader({ title: t("picker.title"), confirmAction: "add-picked-exercises", confirmLabel: t("picker.addSelected"), isConfirmDisabled: count === 0 })}
     <div class="picker-toolbar">
       <label class="search-field">
         ${ICONS.search}
-        <input id="picker-search" type="search" value="${escapeHtml(state.picker.query)}" placeholder="Übung oder Muskel suchen" autocomplete="off" enterkeyhint="search" aria-label="Übungen suchen" data-picker-search>
+        <input id="picker-search" type="search" value="${escapeHtml(state.picker.query)}" placeholder="${t("picker.searchPlaceholder")}" autocomplete="off" enterkeyhint="search" aria-label="${t("picker.searchLabel")}" data-picker-search>
       </label>
-      <div class="chip-row" role="group" aria-label="Nach Muskelgruppe filtern">${renderPickerFilters()}</div>
+      <div class="chip-row" role="group" aria-label="${t("picker.filterLabel")}">${renderPickerFilters()}</div>
     </div>
     <div class="sheet-body picker-body" id="picker-body">
       <div id="picker-results">${renderPickerResults()}</div>
@@ -143,11 +144,11 @@ function renderPickerListPage() {
 function renderPickerDetailPage(exercise) {
   const isPlanned = plannedLibraryIds().has(exercise.id);
   const isSelected = state.picker.selected.includes(exercise.id);
-  const context = [GROUP_LABELS[exercise.group], exercise.isCustom ? "Eigene Übung" : EQUIPMENT[exercise.equipment]].join(" · ");
+  const context = [GROUP_LABELS[exercise.group], exercise.isCustom ? t("picker.ownExercise") : EQUIPMENT[exercise.equipment]].join(" · ");
   const selectButton = isPlanned
-    ? '<button class="button-tinted" type="button" disabled>Schon im Plan</button>'
-    : `<button class="${isSelected ? "button-tinted" : "button-filled"}" type="button" data-action="toggle-picker-detail" data-id="${escapeHtml(exercise.id)}">${isSelected ? "Auswahl aufheben" : "Auswählen"}</button>`;
-  const deleteButton = exercise.isCustom ? '<button class="button-destructive" type="button" data-action="delete-custom-exercise">Eigene Übung löschen</button>' : "";
+    ? `<button class="button-tinted" type="button" disabled>${t("picker.inPlan")}</button>`
+    : `<button class="${isSelected ? "button-tinted" : "button-filled"}" type="button" data-action="toggle-picker-detail" data-id="${escapeHtml(exercise.id)}">${isSelected ? t("picker.deselect") : t("common.select")}</button>`;
+  const deleteButton = exercise.isCustom ? `<button class="button-destructive" type="button" data-action="delete-custom-exercise">${t("picker.deleteOwn")}</button>` : "";
   sheet.innerHTML = `
     ${renderSheetHeader({ title: exercise.name, backAction: "picker-back" })}
     <div class="sheet-body">
@@ -231,7 +232,7 @@ export function addPickedExercises() {
   closeSheet();
   changeSelectedDay((day) => day.exercises.push(...exercises.map(planExerciseFrom)));
   renderDayPanel();
-  showToast(exercises.length === 1 ? `${exercises[0].name} hinzugefügt` : `${exercises.length} Übungen hinzugefügt`);
+  showToast(exercises.length === 1 ? t("picker.added", { name: exercises[0].name }) : t("picker.addedCount", { count: exercises.length }));
 }
 
 export function deleteCustomExercise(button) {
@@ -240,7 +241,7 @@ export function deleteCustomExercise(button) {
   if (!libraryId || !customExerciseById(libraryId)) return;
   if (!picker.isConfirmingDelete) {
     picker.isConfirmingDelete = true;
-    button.textContent = "Zum Löschen erneut tippen";
+    button.textContent = t("common.tapAgainToDelete");
     return;
   }
   state.customExercises = state.customExercises.filter((exercise) => exercise.id !== libraryId);
@@ -250,7 +251,7 @@ export function deleteCustomExercise(button) {
   renderDayPanel();
   const hasCustomLeft = state.customExercises.length > 0;
   goToPickerPage("list", { detailId: null, filter: hasCustomLeft || picker.filter !== CUSTOM_GROUP_FILTER ? picker.filter : "all" });
-  showToast("Eigene Übung gelöscht");
+  showToast(t("picker.ownDeleted"));
 }
 
 export function handlePickerSearch(input) {

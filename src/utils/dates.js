@@ -1,6 +1,16 @@
-export const WEEKDAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"];
-export const WEEKDAY_LABELS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+import { currentLocale } from "../i18n/i18n.js";
+
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
+const A_MONDAY = new Date(2024, 0, 1);
+
+function weekdayNames(style) {
+  const format = new Intl.DateTimeFormat(currentLocale(), { weekday: style });
+  return Array.from({ length: 7 }, (_, index) => format.format(addDays(A_MONDAY, index)).replace(/\.$/, ""));
+}
+
+/** Weekday names in the active language, Monday first. */
+export const WEEKDAYS = weekdayNames("long");
+export const WEEKDAY_LABELS = weekdayNames("short");
 
 export function weekdayIndex(date) {
   return (date.getDay() + 6) % 7;

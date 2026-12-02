@@ -1,3 +1,4 @@
+import { t } from "../i18n/i18n.js";
 import { ICONS } from "../svg/icons.js";
 import { parseIsoDate } from "../utils/dates.js";
 import { fullDateFormat } from "../utils/format.js";
@@ -9,7 +10,7 @@ export function renderMenuSelect(id, attributes, options, selectedValue, ariaLab
 }
 
 export function updateDateDisplay(element, isoDate) {
-  element.textContent = isoDate ? fullDateFormat.format(parseIsoDate(isoDate)) : "Auswählen";
+  element.textContent = isoDate ? fullDateFormat.format(parseIsoDate(isoDate)) : t("common.select");
   element.classList.toggle("is-empty", !isoDate);
 }
 

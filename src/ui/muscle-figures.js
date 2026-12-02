@@ -1,6 +1,7 @@
+import { t } from "../i18n/i18n.js";
 import { FIGURES, HEAD, MIRROR_TRANSFORM, SILHOUETTE_HALF, VIEW_HEIGHT, VIEW_WIDTH } from "../svg/muscle-regions.js";
 
-const VIEW_LABELS = { front: "Vorne", back: "Hinten" };
+const VIEW_LABELS = { front: t("muscle.front"), back: t("muscle.back") };
 
 function musclesShownIn(view) {
   return new Set(FIGURES[view].map((region) => region.muscle).filter(Boolean));

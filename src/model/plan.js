@@ -1,13 +1,14 @@
 import { EXERCISE_NAME_MAX_LENGTH, NAME_MAX_LENGTH } from "../config/limits.js";
 import { LIBRARY_BY_ID } from "./exercise-lookup.js";
+import { t } from "../i18n/i18n.js";
 import { WEEKDAYS } from "../utils/dates.js";
 import { createId, SAFE_ID_PATTERN } from "../utils/ids.js";
 import { sanitizeName } from "../utils/text.js";
 
 const SAMPLE_PLAN = {
-  0: { name: "Push", exercises: ["bench-press", "incline-dumbbell-press", "overhead-press", "lateral-raise", "triceps-pushdown"] },
-  2: { name: "Pull", exercises: ["pull-up", "barbell-row", "lat-pulldown", "face-pull", "dumbbell-curl"] },
-  4: { name: "Beine", exercises: ["squat", "romanian-deadlift", "leg-press", "leg-curl", "calf-raise"] },
+  0: { name: t("plan.push"), exercises: ["bench-press", "incline-dumbbell-press", "overhead-press", "lateral-raise", "triceps-pushdown"] },
+  2: { name: t("plan.pull"), exercises: ["pull-up", "barbell-row", "lat-pulldown", "face-pull", "dumbbell-curl"] },
+  4: { name: t("plan.legs"), exercises: ["squat", "romanian-deadlift", "leg-press", "leg-curl", "calf-raise"] },
 };
 
 export function createEmptyPlan() {

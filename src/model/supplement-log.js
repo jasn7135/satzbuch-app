@@ -1,3 +1,4 @@
+import { currentLocale, t } from "../i18n/i18n.js";
 import { doseUnit, INTAKE_TIMES, MAX_STOCK_AMOUNT } from "./supplements.js";
 import { addDays, isIsoDate, parseIsoDate, toIsoDate, weekdayIndex } from "../utils/dates.js";
 import { isSafeKey } from "../utils/ids.js";
@@ -56,7 +57,7 @@ export function dueIntakesOn(items, isoDate) {
   return items
     .filter((item) => isScheduledOn(item, isoDate))
     .flatMap((item) => item.times.map((time) => ({ item, time })))
-    .sort((first, second) => timeRank(first.time) - timeRank(second.time) || first.item.name.localeCompare(second.item.name, "de"));
+    .sort((first, second) => timeRank(first.time) - timeRank(second.time) || first.item.name.localeCompare(second.item.name, currentLocale()));
 }
 
 export function dayProgress(items, intakes, isoDate) {
@@ -72,7 +73,7 @@ function consumptionPerIntake(item) {
 /** The unit the stock is counted in: the dose unit for countable doses, otherwise servings. */
 export function stockUnitLabel(item) {
   const unit = doseUnit(item.dose.unit);
-  return unit.isCountable ? unit.label : "Portionen";
+  return unit.isCountable ? unit.label : t("supplement.servings");
 }
 
 function adjustedStock(stock, change) {

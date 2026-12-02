@@ -1,4 +1,5 @@
 import { saveState, state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { waterOn, withWaterAdded } from "../../model/hydration.js";
 import { dayProgress, overallStreak, toggleIntake, withoutSupplementHistory } from "../../model/supplement-log.js";
 import { MAX_SUPPLEMENTS } from "../../model/supplements.js";
@@ -41,7 +42,7 @@ export function toggleSupplementIntake(supplementId, time) {
   renderSupplementViews({ isStreakBumped: streakAfter > streakBefore });
   const progress = dayProgress(state.supplements.items, state.supplements.intakes, today);
   if (result.isTaken && progress.due > 0 && progress.taken === progress.due) {
-    showToast(`Alles für heute genommen. Serie: ${describeStreak(streakAfter)}.`);
+    showToast(t("supplement.allTaken", { streak: describeStreak(streakAfter) }));
   }
 }
 
@@ -53,8 +54,8 @@ export function addWater(ml) {
   const after = waterOn(state.hydration, today);
   const isGoalJustReached = Boolean(goal) && before < goal && after >= goal;
   renderSupplementViews({ isWaterGoalJustReached: isGoalJustReached });
-  announce(`Wasser heute: ${formatLitres(after)}${goal ? ` von ${formatLitres(goal)}` : ""}`);
-  if (isGoalJustReached) showToast(`Wasserziel erreicht: ${formatLitres(after)}.`);
+  announce(goal ? t("water.announceGoal", { amount: formatLitres(after), goal: formatLitres(goal) }) : t("water.announce", { amount: formatLitres(after) }));
+  if (isGoalJustReached) showToast(t("water.goalReached", { amount: formatLitres(after) }));
 }
 
 /** Deletes a supplement and its history; the toast offers to bring both back. */
@@ -65,9 +66,9 @@ export function deleteSupplementWithUndo(supplementId) {
   const next = { items: snapshot.items.filter((candidate) => candidate.id !== supplementId), intakes: withoutSupplementHistory(snapshot.intakes, supplementId) };
   if (!commitHealthData({ supplements: next })) return false;
   renderSupplementViews();
-  showToast(`„${item.name}“ gelöscht`, {
+  showToast(t("common.deleted", { name: item.name }), {
     action: {
-      label: "Rückgängig",
+      label: t("common.undo"),
       onSelect: () => restoreSupplement(item, snapshot.intakes),
     },
   });
@@ -78,7 +79,7 @@ export function deleteSupplementWithUndo(supplementId) {
 function restoreSupplement(item, previousIntakes) {
   if (state.supplements.items.some((candidate) => candidate.id === item.id)) return;
   if (state.supplements.items.length >= MAX_SUPPLEMENTS) {
-    showToast(`„${item.name}“ kann nicht zurückgeholt werden, weil schon ${MAX_SUPPLEMENTS} Supplements angelegt sind.`, { tone: "error" });
+    showToast(t("supplement.cannotRestore", { name: item.name, max: MAX_SUPPLEMENTS }), { tone: "error" });
     return;
   }
   const intakes = { ...state.supplements.intakes };

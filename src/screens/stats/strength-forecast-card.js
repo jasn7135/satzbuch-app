@@ -1,4 +1,5 @@
 import { state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { classifyLift, FORECAST_HISTORY_WEEKS, forecastCandidates, forecastStrength, MIN_FORECAST_POINTS, missingForecastInputs, NEAR_CEILING_SHARE } from "../../model/strength-forecast.js";
 import { repMaxFactor } from "../../model/strength.js";
 import { statsElements } from "./stats-screen.js";
@@ -6,7 +7,7 @@ import { renderProjectionChart } from "../../ui/charts.js";
 import { renderCardMessage, renderInfoRow } from "../../ui/components.js";
 import { renderMenuSelect } from "../../ui/forms.js";
 import { parseIsoDate } from "../../utils/dates.js";
-import { chartDateFormat, countLabel, formatInteger, formatKilograms, formatNumber, formatSigned } from "../../utils/format.js";
+import { chartDateFormat, formatInteger, formatKilograms, formatNumber, formatSigned } from "../../utils/format.js";
 import { roundToStep } from "../../utils/numbers.js";
 import { pointsWithin } from "../../utils/statistics.js";
 import { escapeHtml } from "../../utils/text.js";
@@ -17,13 +18,13 @@ function renderForecastChart(points, forecast) {
   return renderProjectionChart({
     history: pointsWithin(points, lastDate, FORECAST_HISTORY_WEEKS * 7),
     projection: forecast.projection,
-    reference: forecast.ceiling ? { value: forecast.ceiling, label: "Erfahrenes Niveau" } : null,
+    reference: forecast.ceiling ? { value: forecast.ceiling, label: t("forecast.experiencedLevel") } : null,
     formatTick: (tick) => formatNumber(Math.round(tick)),
     formatValue: formatKilograms,
-    ariaLabel: `Verlauf und Prognose, in 12 Wochen etwa ${formatKilograms(end.value)}`,
-    headline: `In 12 Wochen etwa ${formatKilograms(end.value)}`,
-    caption: "Geschätztes Maximum für eine Wiederholung",
-    historyReadout: (point) => `${chartDateFormat.format(parseIsoDate(point.date))}: ca. ${formatKilograms(point.value)}`,
+    ariaLabel: t("forecast.aria", { weight: formatKilograms(end.value) }),
+    headline: t("weight.projectionHeadline", { weight: formatKilograms(end.value) }),
+    caption: t("forecast.caption"),
+    historyReadout: (point) => `${chartDateFormat.format(parseIsoDate(point.date))}: ${t("common.approx", { value: formatKilograms(point.value) })}`,
   });
 }
 
@@ -32,13 +33,13 @@ function renderForecastDetails(forecast, lift) {
   const practicalWeight = roundToStep(end.value / repMaxFactor(forecast.typicalReps), 2.5);
   const rate = Math.round(forecast.observedRate * 10) / 10;
   const rows = [
-    ["Heute geschätzt", formatKilograms(forecast.current)],
-    ["Tempo zuletzt", rate === 0 ? "kein Zuwachs" : `${formatSigned(rate, "kg")} pro Woche`],
-    ["In 12 Wochen", `${formatKilograms(end.value)} (${formatInteger(end.low)}–${formatInteger(end.high)} kg)`],
-    ["Entspricht etwa", `${formatNumber(practicalWeight)} kg × ${forecast.typicalReps}`],
+    [t("forecast.todayEstimate"), formatKilograms(forecast.current)],
+    [t("forecast.recentPace"), rate === 0 ? t("forecast.noGain") : t("format.perWeek", { change: formatSigned(rate, "kg") })],
+    [t("forecast.in12Weeks"), `${formatKilograms(end.value)} (${formatInteger(end.low)}–${formatInteger(end.high)} kg)`],
+    [t("forecast.equivalent"), `${formatNumber(practicalWeight)} kg × ${forecast.typicalReps}`],
   ];
-  if (lift) rows.push(["Erkannt als", lift.label]);
-  if (forecast.ceiling) rows.push(["Erfahrenes Niveau", `ca. ${formatKilograms(forecast.ceiling)}`]);
+  if (lift) rows.push([t("forecast.recognisedAs"), lift.label]);
+  if (forecast.ceiling) rows.push([t("forecast.experiencedLevel"), t("common.approx", { value: formatKilograms(forecast.ceiling) })]);
   return `<div class="forecast-details">${rows.map(([label, value]) => renderInfoRow(label, value)).join("")}</div>`;
 }
 
@@ -47,20 +48,20 @@ function renderMissingInputsHint() {
   if (missing.length === 0) return "";
   return `
     <div class="forecast-hint">
-      <p>Für eine genauere Einordnung fehlen noch: ${escapeHtml(missing.join(", "))}.</p>
-      <button class="button-tinted" type="button" data-action="open-profile">Im Profil ergänzen</button>
+      <p>${escapeHtml(t("forecast.missing", { fields: missing.join(", ") }))}</p>
+      <button class="button-tinted" type="button" data-action="open-profile">${t("common.completeInProfile")}</button>
     </div>`;
 }
 
 function describeForecastNotes(forecast, lift) {
   if (!forecast.isReady) return "";
-  const notes = ["Die Prognose schätzt dein Maximum aus Gewicht und Wiederholungen (Mittel aus Epley- und Brzycki-Formel, nur Sätze bis 12 Wiederholungen) und geht davon aus, dass Fortschritt mit der Zeit langsamer wird."];
-  if (forecast.observedRate <= 0) notes.push("Zuletzt gab es keinen Zuwachs, deshalb rechnet sie mit gleichbleibendem Niveau.");
-  if (forecast.isCapped) notes.push("Dein bisheriges Tempo lässt sich erfahrungsgemäß nicht dauerhaft halten, deshalb rechnet sie vorsichtiger.");
-  if (forecast.ceiling && forecast.current >= forecast.ceiling * NEAR_CEILING_SHARE) notes.push("Du bist nah am Niveau erfahrener Trainierender mit deinem Körpergewicht, ab hier geht es deutlich langsamer.");
-  if (!lift) notes.push("Für diese Übung gibt es keinen Vergleichswert, sie nutzt nur deinen eigenen Verlauf.");
-  if (forecast.ceiling) notes.push("Das erfahrene Niveau ist ein grober Richtwert aus gängigen Kraftstandards für natürlich Trainierende, angepasst an Körpergewicht, Geschlecht und Alter.");
-  notes.push("Schlaf, Ernährung, Pausen und Verletzungen kann sie nicht vorhersehen.");
+  const notes = [t("forecast.note.base")];
+  if (forecast.observedRate <= 0) notes.push(t("forecast.note.flat"));
+  if (forecast.isCapped) notes.push(t("forecast.note.capped"));
+  if (forecast.ceiling && forecast.current >= forecast.ceiling * NEAR_CEILING_SHARE) notes.push(t("forecast.note.nearCeiling"));
+  if (!lift) notes.push(t("forecast.note.noReference"));
+  if (forecast.ceiling) notes.push(t("forecast.note.ceiling"));
+  notes.push(t("forecast.note.limits"));
   return notes.join(" ");
 }
 
@@ -72,7 +73,7 @@ function showForecastNotes(notes) {
 export function renderForecastCard() {
   const candidates = forecastCandidates();
   if (candidates.length === 0) {
-    statsElements.forecastCard.innerHTML = `${renderCardMessage("Sobald du Übungen mit Gewicht einträgst, siehst du hier, wie sie sich realistisch weiterentwickeln können.")}${renderMissingInputsHint()}`;
+    statsElements.forecastCard.innerHTML = `${renderCardMessage(t("forecast.empty"))}${renderMissingInputsHint()}`;
     showForecastNotes("");
     return;
   }
@@ -81,11 +82,11 @@ export function renderForecastCard() {
   const lift = classifyLift(selected.name);
   const forecast = forecastStrength(selected.points, lift);
   const options = candidates.map((candidate) => ({ value: candidate.id, label: candidate.name }));
-  const pending = `Für eine Prognose brauchst du mindestens ${MIN_FORECAST_POINTS} Trainings dieser Übung über drei Wochen. Bisher: ${countLabel(selected.points.length, "Training", "Trainings")}.`;
+  const pending = t("forecast.pending", { min: MIN_FORECAST_POINTS, workouts: t("count.workouts", { count: selected.points.length }) });
   statsElements.forecastCard.innerHTML = `
     <div class="form-row">
-      <span class="form-label">Übung</span>
-      ${renderMenuSelect("forecast-exercise", "data-forecast-select", options, selected.id, "Übung für die Prognose")}
+      <span class="form-label">${t("forecast.exercise")}</span>
+      ${renderMenuSelect("forecast-exercise", "data-forecast-select", options, selected.id, t("forecast.exerciseLabel"))}
     </div>
     <div class="forecast-body" id="forecast-body">${forecast.isReady ? renderForecastChart(selected.points, forecast) : `<p class="chart-empty">${escapeHtml(pending)}</p>`}</div>
     ${forecast.isReady ? renderForecastDetails(forecast, lift) : ""}

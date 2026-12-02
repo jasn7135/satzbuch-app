@@ -1,3 +1,4 @@
+import { t } from "../i18n/i18n.js";
 import { ageOn } from "./profile.js";
 
 const ADULT_AGE = 18;
@@ -6,19 +7,19 @@ const OBESITY_BMI = 30;
 const REFERENCE_BMI = 25;
 
 const BMI_CATEGORIES = [
-  { below: 18.5, label: "Untergewicht" },
-  { below: 25, label: "Normalgewicht" },
-  { below: 30, label: "Übergewicht" },
-  { below: 35, label: "Adipositas Grad I" },
-  { below: 40, label: "Adipositas Grad II" },
-  { below: Number.POSITIVE_INFINITY, label: "Adipositas Grad III" },
+  { below: 18.5, label: t("bmi.underweight") },
+  { below: 25, label: t("bmi.normal") },
+  { below: 30, label: t("bmi.overweight") },
+  { below: 35, label: t("bmi.obese1") },
+  { below: 40, label: t("bmi.obese2") },
+  { below: Number.POSITIVE_INFINITY, label: t("bmi.obese3") },
 ];
 
 const WAIST_TO_HEIGHT_CATEGORIES = [
-  { below: 0.4, label: "sehr schlank" },
-  { below: 0.5, label: "unbedenklich" },
-  { below: 0.6, label: "erhöht" },
-  { below: Number.POSITIVE_INFINITY, label: "deutlich erhöht" },
+  { below: 0.4, label: t("waist.verySlim") },
+  { below: 0.5, label: t("waist.fine") },
+  { below: 0.6, label: t("waist.raised") },
+  { below: Number.POSITIVE_INFINITY, label: t("waist.high") },
 ];
 
 const BODY_FAT_LIMITS = { min: 3, max: 60 };
@@ -45,7 +46,7 @@ export function describeBmi(profile) {
   const bmi = bodyMassIndex(profile);
   if (bmi === null) return null;
   const age = ageInYears(profile);
-  const category = age !== null && age < ADULT_AGE ? "für unter 18-Jährige nicht einzuordnen" : categoryFor(BMI_CATEGORIES, bmi);
+  const category = age !== null && age < ADULT_AGE ? t("bmi.underAdult") : categoryFor(BMI_CATEGORIES, bmi);
   return { value: bmi, category };
 }
 
@@ -114,18 +115,18 @@ export function waistToHeight(profile) {
 
 export const BODY_FAT_CATEGORIES = {
   male: [
-    { label: "Essenziell", min: 2, max: 6 },
-    { label: "Athletisch", min: 6, max: 14 },
-    { label: "Fit", min: 14, max: 18 },
-    { label: "Durchschnitt", min: 18, max: 25 },
-    { label: "Erhöht", min: 25, max: 40 },
+    { label: t("bodyFat.essential"), min: 2, max: 6 },
+    { label: t("bodyFat.athletic"), min: 6, max: 14 },
+    { label: t("bodyFat.fit"), min: 14, max: 18 },
+    { label: t("bodyFat.average"), min: 18, max: 25 },
+    { label: t("bodyFat.high"), min: 25, max: 40 },
   ],
   female: [
-    { label: "Essenziell", min: 10, max: 14 },
-    { label: "Athletisch", min: 14, max: 21 },
-    { label: "Fit", min: 21, max: 25 },
-    { label: "Durchschnitt", min: 25, max: 32 },
-    { label: "Erhöht", min: 32, max: 45 },
+    { label: t("bodyFat.essential"), min: 10, max: 14 },
+    { label: t("bodyFat.athletic"), min: 14, max: 21 },
+    { label: t("bodyFat.fit"), min: 21, max: 25 },
+    { label: t("bodyFat.average"), min: 25, max: 32 },
+    { label: t("bodyFat.high"), min: 32, max: 45 },
   ],
 };
 

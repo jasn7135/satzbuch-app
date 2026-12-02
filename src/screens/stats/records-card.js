@@ -1,22 +1,23 @@
+import { t } from "../../i18n/i18n.js";
 import { personalRecords } from "../../model/strength.js";
 import { renderCardMessage } from "../../ui/components.js";
 import { parseIsoDate } from "../../utils/dates.js";
-import { chartDateFormat, countLabel, formatKilograms, formatNumber } from "../../utils/format.js";
+import { chartDateFormat, formatKilograms, formatNumber } from "../../utils/format.js";
 import { escapeHtml } from "../../utils/text.js";
 
 const RECORD_LIST_LIMIT = 8;
 
 export function describeRecordSet(record) {
-  return record.kg > 0 ? `${formatNumber(record.kg)} kg × ${record.reps}` : `${countLabel(record.reps, "Wiederholung", "Wiederholungen")}`;
+  return record.kg > 0 ? `${formatNumber(record.kg)} kg × ${record.reps}` : t("count.reps", { count: record.reps });
 }
 
 function describeRecordDetail(record) {
-  const set = record.kg > 0 ? `${formatNumber(record.kg)} kg × ${record.reps}` : "Körpergewicht";
+  const set = record.kg > 0 ? `${formatNumber(record.kg)} kg × ${record.reps}` : t("records.bodyweight");
   return `${set} · ${chartDateFormat.format(parseIsoDate(record.date))}`;
 }
 
 function describeRecordValue(record) {
-  return record.oneRepMax === null ? `${record.reps} Wdh.` : `≈ ${formatKilograms(record.oneRepMax)}`;
+  return record.oneRepMax === null ? t("count.repsShort", { count: record.reps }) : `≈ ${formatKilograms(record.oneRepMax)}`;
 }
 
 function renderRecordRow(record) {
@@ -32,6 +33,6 @@ function renderRecordRow(record) {
 
 export function renderRecordsCard() {
   const records = personalRecords().slice(0, RECORD_LIST_LIMIT);
-  if (records.length === 0) return renderCardMessage("Deine besten Sätze pro Übung erscheinen hier, sobald du trainierst.");
+  if (records.length === 0) return renderCardMessage(t("records.empty"));
   return records.map(renderRecordRow).join("");
 }

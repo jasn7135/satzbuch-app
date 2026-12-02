@@ -1,12 +1,13 @@
 import { addDays, parseIsoDate, todayIso, toIsoDate, weekdayIndex, WEEKDAYS } from "./dates.js";
 import { roundToStep } from "./numbers.js";
+import { currentLocale, t } from "../i18n/i18n.js";
 
-const shortDateFormat = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "numeric", month: "short" });
-export const chartDateFormat = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "short" });
-export const longDateFormat = new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long" });
-export const fullDateFormat = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long", year: "numeric" });
-export const csvDateFormat = new Intl.DateTimeFormat("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
-const numberFormat = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
+const shortDateFormat = new Intl.DateTimeFormat(currentLocale(), { weekday: "short", day: "numeric", month: "short" });
+export const chartDateFormat = new Intl.DateTimeFormat(currentLocale(), { day: "numeric", month: "short" });
+export const longDateFormat = new Intl.DateTimeFormat(currentLocale(), { weekday: "long", day: "numeric", month: "long" });
+export const fullDateFormat = new Intl.DateTimeFormat(currentLocale(), { day: "numeric", month: "long", year: "numeric" });
+export const csvDateFormat = new Intl.DateTimeFormat(currentLocale(), { day: "2-digit", month: "2-digit", year: "numeric" });
+const numberFormat = new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 2 });
 
 export function formatShortDate(isoDate) {
   return shortDateFormat.format(parseIsoDate(isoDate));
@@ -18,10 +19,6 @@ export function formatNumber(value) {
 
 export function formatInteger(value) {
   return numberFormat.format(Math.round(value));
-}
-
-export function countLabel(count, singular, plural) {
-  return `${formatInteger(count)} ${count === 1 ? singular : plural}`;
 }
 
 export function formatKilograms(value) {
@@ -53,14 +50,19 @@ export function formatSignedNumber(value) {
 
 export function formatWeeklyChange(kg) {
   const rounded = Math.round(kg * 100) / 100;
-  if (Math.abs(rounded) < 0.01) return "±0 kg pro Woche";
-  return `${formatSigned(rounded, "kg")} pro Woche`;
+  const change = Math.abs(rounded) < 0.01 ? "±0 kg" : formatSigned(rounded, "kg");
+  return t("format.perWeek", { change });
 }
 
 export function describeRelativeDay(isoDate) {
-  if (isoDate === todayIso()) return "Heute";
-  if (isoDate === toIsoDate(addDays(new Date(), -1))) return "Gestern";
+  if (isoDate === todayIso()) return t("format.today");
+  if (isoDate === toIsoDate(addDays(new Date(), -1))) return t("format.yesterday");
   return WEEKDAYS[weekdayIndex(parseIsoDate(isoDate))];
+}
+
+/** A number for an input field: the active language's decimal mark, no thousands separators. */
+export function formatDecimalInput(value) {
+  return new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 3, useGrouping: false }).format(value);
 }
 
 export function formatOptionalGrams(grams) {
@@ -68,7 +70,7 @@ export function formatOptionalGrams(grams) {
 }
 
 export function describeDaysAgo(days) {
-  if (days === 0) return "heute";
-  if (days === 1) return "gestern";
-  return `vor ${days} Tagen`;
+  if (days === 0) return t("format.todayLower");
+  if (days === 1) return t("format.yesterdayLower");
+  return t("format.daysAgo", { count: days });
 }

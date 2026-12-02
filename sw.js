@@ -1,4 +1,4 @@
-const CACHE_NAME = "formline-1.3.2";
+const CACHE_NAME = "formline-1.4.0";
 const APP_FILES = [
   "./",
   "./assets/fonts/big-shoulders-700.woff2",
@@ -28,6 +28,13 @@ const APP_FILES = [
   "./src/data/foods.js",
   "./src/data/supplement-templates.js",
   "./src/data/upper-limits.js",
+  "./src/i18n/i18n.js",
+  "./src/i18n/library.js",
+  "./src/i18n/library/en.js",
+  "./src/i18n/library/nl.js",
+  "./src/i18n/messages/de.js",
+  "./src/i18n/messages/en.js",
+  "./src/i18n/messages/nl.js",
   "./src/main.js",
   "./src/model/app-data.js",
   "./src/model/body-metrics.js",

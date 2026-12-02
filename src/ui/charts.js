@@ -1,3 +1,4 @@
+import { t } from "../i18n/i18n.js";
 import { daysBetween, parseIsoDate } from "../utils/dates.js";
 import { chartDateFormat, formatNumber } from "../utils/format.js";
 import { roundToHundredths } from "../utils/numbers.js";
@@ -16,9 +17,9 @@ function chartRange(minimum, maximum) {
 export function describeProgress(points, unit) {
   const change = roundToHundredths(points.at(-1).value - points[0].value);
   const since = chartDateFormat.format(parseIsoDate(points[0].date));
-  if (change === 0) return `Gleich wie am ${since}`;
+  if (change === 0) return t("chart.same", { date: since });
   const sign = change > 0 ? "+" : "−";
-  return `${sign}${formatNumber(Math.abs(change))} ${unit} seit ${since}`;
+  return t("chart.since", { change: `${sign}${formatNumber(Math.abs(change))} ${unit}`, date: since });
 }
 
 export function niceCeiling(value) {
@@ -223,7 +224,7 @@ export function renderProjectionChart({ history, projection, reference = null, f
       ${renderGrid([low, (low + high) / 2, high], y, layout, formatTick)}
       ${referenceLine}
       <line class="divider-line" x1="${divideX.toFixed(1)}" x2="${divideX.toFixed(1)}" y1="${layout.top - 6}" y2="${baseline}"/>
-      <text class="chart-tag" x="${(divideX + 6).toFixed(1)}" y="${layout.top - 10}">Prognose</text>
+      <text class="chart-tag" x="${(divideX + 6).toFixed(1)}" y="${layout.top - 10}">${t("chart.forecast")}</text>
       ${renderScrubLine(layout)}
       <path class="forecast-band" d="${linePath([...upper, ...lower])} Z"/>
       ${historyLine}
@@ -238,7 +239,7 @@ export function renderProjectionChart({ history, projection, reference = null, f
   const forecastScrub = projection.slice(1).map((step, index) => ({
     x: Number(forecastPoints[index + 1].x.toFixed(1)),
     index: -1,
-    readout: `Prognose ${chartDateFormat.format(parseIsoDate(step.date))}: ca. ${formatValue(step.value)}`,
+    readout: t("chart.forecastReadout", { date: chartDateFormat.format(parseIsoDate(step.date)), value: formatValue(step.value) }),
   }));
   return renderChart({ headline, caption, svg, scrubPoints: [...historyScrub, ...forecastScrub] });
 }

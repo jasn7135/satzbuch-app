@@ -1,4 +1,5 @@
 import { homeScreen, navActions, navBack, navBar, navTitle, nutritionScreen, profileScreen, screens, statsScreen, supplementsScreen, tabTrack, trainingScreen } from "./dom.js";
+import { t } from "../i18n/i18n.js";
 import { state } from "./state.js";
 import { renderHome } from "../screens/home.js";
 import { renderNutrition } from "../screens/nutrition/nutrition-screen.js";
@@ -22,12 +23,12 @@ const TAB_SCREENS = {
 };
 
 const TABS = [
-  { id: "home", label: "Start", icon: ICONS.home },
-  { id: "training", label: "Training", icon: ICONS.training },
-  { id: "nutrition", label: "Ernährung", icon: ICONS.nutrition },
-  { id: "supplements", label: "Supplements", shortLabel: "Supps", icon: ICONS.capsule },
-  { id: "stats", label: "Statistik", icon: ICONS.stats },
-  { id: "profile", label: "Profil", icon: ICONS.person, isRailOnly: true },
+  { id: "home", label: t("tab.home"), icon: ICONS.home },
+  { id: "training", label: t("tab.training"), icon: ICONS.training },
+  { id: "nutrition", label: t("tab.nutrition"), icon: ICONS.nutrition },
+  { id: "supplements", label: t("tab.supplements"), shortLabel: t("tab.supplementsShort"), icon: ICONS.capsule },
+  { id: "stats", label: t("tab.stats"), icon: ICONS.stats },
+  { id: "profile", label: t("tab.profile"), icon: ICONS.person, isRailOnly: true },
 ];
 
 let tabLens = null;
@@ -35,21 +36,21 @@ let tabLens = null;
 let tabButtons = [];
 
 const TAB_TITLES = {
-  home: "Start",
-  nutrition: "Ernährung",
-  supplements: "Supplements",
-  stats: "Statistik",
-  profile: "Profil",
+  home: t("tab.home"),
+  nutrition: t("tab.nutrition"),
+  supplements: t("tab.supplements"),
+  stats: t("tab.stats"),
+  profile: t("tab.profile"),
 };
 
 const NAV_ACTION_BUTTONS = {
-  edit: '<button class="nav-button" type="button" data-action="start-editing">Bearbeiten</button>',
-  done: '<button class="nav-button is-prominent" type="button" data-action="stop-editing">Fertig</button>',
+  edit: `<button class="nav-button" type="button" data-action="start-editing">${t("nav.edit")}</button>`,
+  done: `<button class="nav-button is-prominent" type="button" data-action="stop-editing">${t("nav.done")}</button>`,
   none: "",
 };
 
 export function buildNavBack() {
-  navBack.innerHTML = `${ICONS.chevronLeft}<span>Start</span>`;
+  navBack.innerHTML = `${ICONS.chevronLeft}<span>${t("tab.home")}</span>`;
 }
 
 export function buildTabBar() {

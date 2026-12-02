@@ -5,6 +5,7 @@ import { buildNavBack, buildTabBar, render, renderTab, updateCompactNav, updateN
 import { isNewerVersionData, requestPersistentStorage, storageProblem } from "./app/persistence.js";
 import { handleSheetChange, handleSheetFocus, handleSheetInput } from "./app/sheet-events.js";
 import { state } from "./app/state.js";
+import { currentLanguage, t } from "./i18n/i18n.js";
 import { buildHomeView } from "./screens/home.js";
 import { buildNutritionView, handleNutritionChange } from "./screens/nutrition/nutrition-screen.js";
 import { handleOnboardingInput, handleOnboardingKeydown, maybeStartOnboarding, onboardingBack, onboardingPage } from "./screens/onboarding.js";
@@ -35,6 +36,11 @@ function letIosShowPressedStates() {}
 
 function handleVisibilityChange() {
   if (!document.hidden && !state.isEditing) render();
+}
+
+function localizeDocument() {
+  document.documentElement.lang = currentLanguage();
+  for (const element of document.querySelectorAll("[data-i18n-label]")) element.setAttribute("aria-label", t(element.dataset.i18nLabel));
 }
 
 function buildViews() {
@@ -99,6 +105,7 @@ function attachEventListeners() {
 }
 
 function startApp() {
+  localizeDocument();
   followSystemTheme();
   keepDocumentAtOrigin();
   buildViews();
@@ -108,7 +115,7 @@ function startApp() {
   renderTab(state.activeTab, { isEntering: true });
   updateNav();
   requestPersistentStorage();
-  if (storageProblem) showToast(storageProblem, { tone: "error", isPersistent: isNewerVersionData, action: isNewerVersionData ? { label: "Neu laden", onSelect: () => location.reload() } : null });
+  if (storageProblem) showToast(storageProblem, { tone: "error", isPersistent: isNewerVersionData, action: isNewerVersionData ? { label: t("storage.reload"), onSelect: () => location.reload() } : null });
   maybeStartOnboarding();
 }
 

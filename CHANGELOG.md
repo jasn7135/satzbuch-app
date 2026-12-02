@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 (2026-12-02)
+
+### Neu
+- Formline gibt es jetzt auf Englisch, Deutsch und Niederländisch. Die Sprache wählst du im Profil unter „Sprache“, jede Sprache steht dort in ihrem eigenen Namen (English, Deutsch, Nederlands). Ohne eigene Wahl richtet sich die App nach der Browsersprache, sonst Englisch.
+- Übungen, Muskeln, Geräte, Lebensmittel und Portionen sind übersetzt. Die Suche findet sie in allen drei Sprachen.
+- Daten, Wochentage, Zahlen und Pluralformen folgen der gewählten Sprache, auch im CSV-Export und in den Dateinamen der Sicherung.
+
+### Geändert
+- Zahlen werden passend zur Sprache gelesen: Im Englischen ist das Komma das Tausendertrennzeichen („1,250“), im Deutschen und Niederländischen der Punkt („1.250“). Dezimalwerte mit Komma oder Punkt funktionieren weiterhin.
+- Bereits eingegebene Plan- und Übungsnamen bleiben unverändert in der Sprache, in der sie angelegt wurden.
+
 ## 1.3.2 (2026-12-01)
 
 ### Behoben

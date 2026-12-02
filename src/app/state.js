@@ -1,3 +1,4 @@
+import { t } from "../i18n/i18n.js";
 import { isNewerVersionData, loadAppData } from "./persistence.js";
 import { LOCAL_STORAGE_KEY } from "../config/limits.js";
 import { SCHEMA_VERSION } from "../model/migrations.js";
@@ -20,13 +21,13 @@ export function storedData() {
 }
 
 function describeStorageError(error) {
-  if (error?.name === "QuotaExceededError") return "Der Speicher ist voll. Sichere deine Daten und entferne das Profilbild, um Platz zu schaffen.";
-  return "Nicht gespeichert. Dieser Browser blockiert das Speichern.";
+  if (error?.name === "QuotaExceededError") return t("storage.full");
+  return t("storage.notSaved");
 }
 
 export function saveState() {
   if (isNewerVersionData) {
-    showToast("Nicht gespeichert: Deine Daten stammen aus einer neueren Formline-Version. Lade die App neu.", { tone: "error", action: { label: "Neu laden", onSelect: () => location.reload() } });
+    showToast(t("storage.notSavedNewer"), { tone: "error", action: { label: t("storage.reload"), onSelect: () => location.reload() } });
     return false;
   }
   try {

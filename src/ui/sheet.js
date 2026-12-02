@@ -1,5 +1,6 @@
 import { appShell, sheet, sheetLayer } from "../app/dom.js";
 import { state } from "../app/state.js";
+import { t } from "../i18n/i18n.js";
 import { ICONS } from "../svg/icons.js";
 import { dismissToast } from "./toast.js";
 import { escapeHtml } from "../utils/text.js";
@@ -75,12 +76,12 @@ export function endSheetDrag() {
   if (shouldClose) closeSheet();
 }
 
-export function renderSheetHeader({ title, closeLabel = "Schließen", confirmAction = "", confirmLabel = "", isConfirmDisabled = false, backAction = "" }) {
+export function renderSheetHeader({ title, closeLabel = t("common.close"), confirmAction = "", confirmLabel = "", isConfirmDisabled = false, backAction = "" }) {
   const confirmButton = confirmAction
     ? `<button class="icon-button is-accent" id="sheet-confirm" type="button" data-action="${confirmAction}" aria-label="${confirmLabel}"${isConfirmDisabled ? " disabled" : ""}>${ICONS.check}</button>`
     : '<span aria-hidden="true"></span>';
   const leadingButton = backAction
-    ? `<button class="icon-button" type="button" data-action="${backAction}" aria-label="Zurück">${ICONS.chevronLeft}</button>`
+    ? `<button class="icon-button" type="button" data-action="${backAction}" aria-label="${t("common.back")}">${ICONS.chevronLeft}</button>`
     : `<button class="icon-button" type="button" data-action="close-sheet" aria-label="${closeLabel}">${ICONS.close}</button>`;
   return `
     <div class="sheet-handle" data-drag-handle>

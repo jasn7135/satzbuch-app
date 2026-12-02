@@ -2,6 +2,7 @@ import { sheet } from "../../app/dom.js";
 import { saveState, state } from "../../app/state.js";
 import { EXERCISE_NAME_MAX_LENGTH } from "../../config/limits.js";
 import { MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
+import { currentLocale, t } from "../../i18n/i18n.js";
 import { normalizeCustomExercises } from "../../model/custom-exercises.js";
 import { CUSTOM_ID_PREFIX, GROUP_LABELS, libraryExerciseByName, MAX_CUSTOM_EXERCISES } from "../../model/exercise-lookup.js";
 import { isMuscleId } from "../../model/muscles.js";
@@ -29,7 +30,7 @@ function defaultMusclesFor(groupId) {
 function renderMuscleChips(draft) {
   return Object.entries(MUSCLES).map(([muscle, { label }]) => {
     const level = draft.muscles[muscle] ?? "none";
-    const stateLabel = level === "none" ? "nicht beansprucht" : MUSCLE_LEVEL_LABELS[level].toLowerCase();
+    const stateLabel = level === "none" ? t("custom.notWorked") : MUSCLE_LEVEL_LABELS[level].toLocaleLowerCase(currentLocale());
     return `<button class="chip muscle-chip is-${level}" type="button" data-action="cycle-custom-muscle" data-muscle="${muscle}" aria-label="${escapeHtml(`${label}: ${stateLabel}`)}">${escapeHtml(label)}</button>`;
   }).join("");
 }
@@ -38,22 +39,22 @@ export function renderCustomExercisePage() {
   const draft = state.picker.custom;
   const options = MUSCLE_GROUPS.map(({ id, label }) => ({ value: id, label }));
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: "Eigene Übung", backAction: "picker-back", confirmAction: "save-custom-exercise", confirmLabel: "Übung sichern" })}
+    ${renderSheetHeader({ title: t("custom.title"), backAction: "picker-back", confirmAction: "save-custom-exercise", confirmLabel: t("custom.save") })}
     <div class="sheet-body">
       <div class="group">
         <label class="form-row" for="custom-name">
-          <span class="form-label">Name</span>
-          <input class="form-input" id="custom-name" data-custom-field="name" value="${escapeHtml(draft.name)}" placeholder="Pflichtfeld" maxlength="${EXERCISE_NAME_MAX_LENGTH}" autocomplete="off" enterkeyhint="done">
+          <span class="form-label">${t("common.name")}</span>
+          <input class="form-input" id="custom-name" data-custom-field="name" value="${escapeHtml(draft.name)}" placeholder="${t("common.required")}" maxlength="${EXERCISE_NAME_MAX_LENGTH}" autocomplete="off" enterkeyhint="done">
         </label>
         <div class="form-row">
-          <span class="form-label">Muskelgruppe</span>
-          ${renderMenuSelect("custom-group", 'data-custom-field="group"', options, draft.group, "Muskelgruppe")}
+          <span class="form-label">${t("custom.group")}</span>
+          ${renderMenuSelect("custom-group", 'data-custom-field="group"', options, draft.group, t("custom.group"))}
         </div>
       </div>
-      <h3 class="section-title">Beanspruchte Muskeln</h3>
+      <h3 class="section-title">${t("custom.musclesTitle")}</h3>
       <section class="group muscle-section" id="custom-preview">${renderMuscleCard(customDraftMuscles(draft))}</section>
-      <div class="chip-grid" role="group" aria-label="Muskeln markieren" id="custom-muscles">${renderMuscleChips(draft)}</div>
-      <p class="note">Einmal tippen: hauptsächlich beansprucht. Zweimal: unterstützend. Dreimal: wieder entfernen.</p>
+      <div class="chip-grid" role="group" aria-label="${t("custom.markMuscles")}" id="custom-muscles">${renderMuscleChips(draft)}</div>
+      <p class="note">${t("custom.note")}</p>
     </div>`;
 }
 
@@ -95,8 +96,8 @@ export function updateCustomField(input) {
 }
 
 function describeCustomExerciseError(name, primary) {
-  if (!name) return "Gib der Übung einen Namen.";
-  if (primary.length === 0) return "Markiere mindestens einen Muskel als hauptsächlich beansprucht.";
+  if (!name) return t("custom.error.name");
+  if (primary.length === 0) return t("custom.error.primary");
   return "";
 }
 
@@ -115,11 +116,11 @@ export function saveCustomExercise() {
   if (existing) {
     if (!picker.selected.includes(existing.id)) picker.selected.push(existing.id);
     goToPickerPage("list", { custom: null, query: "", filter: "all", listScroll: 0 });
-    showToast(`„${existing.name}“ gibt es schon und ist ausgewählt.`);
+    showToast(t("custom.exists", { name: existing.name }));
     return;
   }
   if (state.customExercises.length >= MAX_CUSTOM_EXERCISES) {
-    showToast(`Du kannst bis zu ${MAX_CUSTOM_EXERCISES} eigene Übungen anlegen.`);
+    showToast(t("custom.limit", { max: MAX_CUSTOM_EXERCISES }));
     return;
   }
   const exercise = { id: `${CUSTOM_ID_PREFIX}${createId()}`, name, group: draft.group, primary, secondary };
@@ -127,5 +128,5 @@ export function saveCustomExercise() {
   saveState();
   picker.selected.push(exercise.id);
   goToPickerPage("list", { custom: null, query: "", filter: "all", listScroll: 0 });
-  showToast(`„${name}“ angelegt und ausgewählt`);
+  showToast(t("custom.created", { name }));
 }

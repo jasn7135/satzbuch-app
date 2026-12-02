@@ -1,14 +1,15 @@
 import { FOOD_NAME_MAX_LENGTH } from "../config/limits.js";
+import { t } from "../i18n/i18n.js";
 import { WEEKDAYS } from "../utils/dates.js";
 import { createId, SAFE_ID_PATTERN } from "../utils/ids.js";
 import { sanitizeName } from "../utils/text.js";
 import { isValidEntryCalories, isValidEntryGrams, normalizeMacros, normalizeNutritionEntry } from "./nutrition.js";
 
 export const MEALS = [
-  { id: "breakfast", label: "Frühstück", time: "08:00" },
-  { id: "lunch", label: "Mittagessen", time: "12:30" },
-  { id: "snack", label: "Snack", time: "16:00" },
-  { id: "dinner", label: "Abendessen", time: "19:00" },
+  { id: "breakfast", label: t("meal.breakfast"), time: "08:00" },
+  { id: "lunch", label: t("meal.lunch"), time: "12:30" },
+  { id: "snack", label: t("meal.snack"), time: "16:00" },
+  { id: "dinner", label: t("meal.dinner"), time: "19:00" },
 ];
 
 export const MAX_PLANNED_ITEMS_PER_DAY = 40;

@@ -8,7 +8,7 @@ import { applyNutritionGuidance, shiftNutritionDate } from "../screens/nutrition
 import { advanceOnboarding, chooseOnboardingPlan, goToOnboardingStep, skipOnboardingStep } from "../screens/onboarding.js";
 import { buildCsvExport, buildJsonExport, chooseImportFile, confirmReplacement, exportFile, openResetSheet } from "../screens/profile/backup.js";
 import { choosePhoto, removePhoto } from "../screens/profile/profile-photo.js";
-import { chooseTheme } from "../screens/profile/profile-screen.js";
+import { chooseLanguage, chooseTheme } from "../screens/profile/profile-screen.js";
 import { selectStatsSegment } from "../screens/stats/stats-screen.js";
 import { cycleCustomMuscle, openCustomExercise, saveCustomExercise } from "../screens/training/custom-exercise-form.js";
 import { addPickedExercises, deleteCustomExercise, filterPicker, goToPickerPage, openExercisePicker, togglePickerDetail, togglePickerExercise } from "../screens/training/exercise-picker.js";
@@ -86,6 +86,7 @@ const CLICK_ACTIONS = {
   "choose-photo": () => choosePhoto(),
   "remove-photo": () => removePhoto(),
   "set-theme": (element) => chooseTheme(element.dataset.themeChoice),
+  "set-language": (element) => chooseLanguage(element.dataset.languageChoice),
   "open-training": () => selectTab("training"),
   "start-training": () => startTodaysTraining(),
   "start-plan": () => startPlanSetup(),

@@ -1,5 +1,6 @@
 import { state } from "../app/state.js";
 import { EXERCISES, MUSCLE_GROUPS } from "../data/exercises.js";
+import { t } from "../i18n/i18n.js";
 import { normalizeSearchText } from "../utils/text.js";
 
 export const LIBRARY_BY_ID = new Map(EXERCISES.map((exercise) => [exercise.id, exercise]));
@@ -10,7 +11,7 @@ export const CUSTOM_ID_PREFIX = "custom-";
 
 export function exerciseDisplayName(exerciseId, fallback) {
   const planned = state.plan.days.flatMap((day) => day.exercises).find((exercise) => exercise.id === exerciseId);
-  return planned?.name || fallback || "Übung";
+  return planned?.name || fallback || t("exercise.fallbackName");
 }
 
 const LIBRARY_BY_NAME = new Map([

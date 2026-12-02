@@ -1,5 +1,6 @@
 import { sheet } from "../../app/dom.js";
 import { saveState, state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { MAX_PLANNED_ITEMS_PER_DAY, MEALS, normalizeMealPlanItem } from "../../model/meal-plan.js";
 import { totalsOf } from "../../model/nutrition.js";
 import { openPlannedItem } from "./food-entry-sheet.js";
@@ -22,14 +23,14 @@ function renderDayChips(selectedDay) {
   return WEEKDAY_LABELS.map((label, day) => {
     const isSelected = day === selectedDay;
     const count = plannedItems(day).length;
-    return `<button class="chip${isSelected ? " is-selected" : ""}" type="button" data-action="select-meal-plan-day" data-day="${day}" aria-pressed="${isSelected}" aria-label="${WEEKDAYS[day]}, ${count} geplant">${label}</button>`;
+    return `<button class="chip${isSelected ? " is-selected" : ""}" type="button" data-action="select-meal-plan-day" data-day="${day}" aria-pressed="${isSelected}" aria-label="${escapeHtml(t("mealPlan.dayChip", { weekday: WEEKDAYS[day], count }))}">${label}</button>`;
   }).join("");
 }
 
 function describeDayTotals(items) {
-  if (items.length === 0) return "Noch nichts geplant";
+  if (items.length === 0) return t("mealPlan.dayEmpty");
   const totals = totalsOf(items);
-  return `Geplant: ${formatInteger(totals.kcal)} kcal · Protein ${formatInteger(totals.protein)} g`;
+  return t("mealPlan.dayTotals", { kcal: formatInteger(totals.kcal), protein: formatInteger(totals.protein) });
 }
 
 function renderPlannedRow(item) {
@@ -53,7 +54,7 @@ function renderMealSection(meal, items) {
       <div class="add-row">
         <button class="add-row-button" type="button" data-action="add-meal-plan-item" data-meal="${meal.id}">
           <span class="add-badge" aria-hidden="true">${ICONS.plus}</span>
-          <span>Hinzufügen</span>
+          <span>${t("common.add")}</span>
         </button>
       </div>
     </div>`;
@@ -62,15 +63,15 @@ function renderMealSection(meal, items) {
 function renderMealPlanSheet() {
   const { weekday } = state.mealPlanView;
   const items = plannedItems(weekday);
-  const copyButton = items.length ? '<button class="button-tinted" type="button" data-action="copy-meal-plan-day">Für alle Wochentage übernehmen</button>' : "";
+  const copyButton = items.length ? `<button class="button-tinted" type="button" data-action="copy-meal-plan-day">${t("mealPlan.copyToAll")}</button>` : "";
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: "Essensplan" })}
+    ${renderSheetHeader({ title: t("mealPlan.title") })}
     <div class="sheet-body">
-      <div class="chip-row meal-plan-days" role="group" aria-label="Wochentag">${renderDayChips(weekday)}</div>
+      <div class="chip-row meal-plan-days" role="group" aria-label="${t("common.weekday")}">${renderDayChips(weekday)}</div>
       <p class="sheet-context">${escapeHtml(`${WEEKDAYS[weekday]} · ${describeDayTotals(items)}`)}</p>
       ${MEALS.map((meal) => renderMealSection(meal, items)).join("")}
       <div class="sheet-actions">${copyButton}</div>
-      <p class="note">Unter Ernährung trägst du geplantes Essen mit einem Tipp ein. Was du davon wirklich isst, entscheidest du jeden Tag neu.</p>
+      <p class="note">${t("mealPlan.note")}</p>
     </div>`;
 }
 
@@ -97,7 +98,7 @@ export function backToMealPlan() {
 export function addPlannedItem(meal) {
   if (!state.mealPlanView || !MEALS.some((candidate) => candidate.id === meal)) return;
   if (plannedItems(state.mealPlanView.weekday).length >= MAX_PLANNED_ITEMS_PER_DAY) {
-    showToast(`Pro Tag kannst du bis zu ${MAX_PLANNED_ITEMS_PER_DAY} Essen planen.`);
+    showToast(t("mealPlan.limit", { max: MAX_PLANNED_ITEMS_PER_DAY }));
     return;
   }
   openPlannedItem({ weekday: state.mealPlanView.weekday, meal });
@@ -117,12 +118,12 @@ function replacePlannedDay(weekday, items) {
 /** Stores the item from the entry form in the meal plan and returns to the plan. */
 export function savePlannedItem(draft, fields) {
   if (!fields.name) {
-    showToast("Gib dem geplanten Essen einen Namen.");
+    showToast(t("mealPlan.error.name"));
     return;
   }
   const item = normalizeMealPlanItem({ ...fields, id: draft.id ?? createId() });
   if (!item) {
-    showToast("Das geplante Essen konnte nicht gespeichert werden.");
+    showToast(t("mealPlan.error.save"));
     return;
   }
   const current = plannedItems(draft.weekday);
@@ -135,7 +136,7 @@ export function savePlannedItem(draft, fields) {
 export function removePlannedItem(weekday, itemId) {
   replacePlannedDay(weekday, plannedItems(weekday).filter((item) => item.id !== itemId));
   backToMealPlan();
-  showToast("Aus dem Plan entfernt");
+  showToast(t("mealPlan.removed"));
 }
 
 export function copyMealPlanDayToAll(button) {
@@ -144,7 +145,7 @@ export function copyMealPlanDayToAll(button) {
   if (items.length === 0) return;
   if (!view.isConfirmingCopy) {
     view.isConfirmingCopy = true;
-    button.textContent = "Ersetzt die anderen Tage. Erneut tippen";
+    button.textContent = t("mealPlan.confirmCopy");
     return;
   }
   const days = WEEKDAYS.map((_, day) => (day === view.weekday ? items : items.map((item) => ({ ...item, id: createId() }))));
@@ -152,5 +153,5 @@ export function copyMealPlanDayToAll(button) {
   saveState();
   renderNutrition();
   renderMealPlanSheet();
-  showToast(`${WEEKDAYS[view.weekday]} gilt jetzt für alle Wochentage`);
+  showToast(t("mealPlan.copied", { weekday: WEEKDAYS[view.weekday] }));
 }

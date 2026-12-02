@@ -1,6 +1,7 @@
 import { statsView } from "../../app/dom.js";
 import { state } from "../../app/state.js";
 import { renderBodyPanel, renderBodyStats } from "./body-stats.js";
+import { t } from "../../i18n/i18n.js";
 import { renderNutritionPanel, renderNutritionStats } from "./nutrition-stats.js";
 import { renderForecastCard } from "./strength-forecast-card.js";
 import { renderTrainingPanel, renderTrainingStats } from "./training-stats.js";
@@ -8,9 +9,9 @@ import { playAnimation } from "../../ui/animation.js";
 import { elementsById } from "../../ui/components.js";
 
 const STATS_SEGMENTS = [
-  { id: "training", label: "Training" },
-  { id: "nutrition", label: "Ernährung" },
-  { id: "body", label: "Körper" },
+  { id: "training", label: t("tab.training") },
+  { id: "nutrition", label: t("tab.nutrition") },
+  { id: "body", label: t("stats.body") },
 ];
 
 export const statsElements = {};
@@ -18,12 +19,12 @@ export const statsElements = {};
 function renderSegmentedControl() {
   const buttons = STATS_SEGMENTS.map((segment) => `
     <button class="segment" type="button" role="tab" id="segment-${segment.id}" data-action="select-stats-segment" data-segment="${segment.id}" aria-controls="stats-panel-${segment.id}">${segment.label}</button>`).join("");
-  return `<div class="segmented" role="tablist" aria-label="Statistik-Bereich"><span class="segmented-lens" id="segmented-lens" aria-hidden="true"></span>${buttons}</div>`;
+  return `<div class="segmented" role="tablist" aria-label="${t("stats.segmentLabel")}"><span class="segmented-lens" id="segmented-lens" aria-hidden="true"></span>${buttons}</div>`;
 }
 
 export function buildStatsView() {
   statsView.innerHTML = `
-    <h1 class="large-title">Statistik</h1>
+    <h1 class="large-title">${t("tab.stats")}</h1>
     ${renderSegmentedControl()}
     ${renderTrainingPanel()}
     ${renderNutritionPanel()}

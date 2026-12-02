@@ -2,6 +2,7 @@ import { sheet } from "../../app/dom.js";
 import { render } from "../../app/navigation.js";
 import { forgetUnreadableData } from "../../app/persistence.js";
 import { applyAppData, saveState, state, storedData } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { createEmptyData, normalizeAppData } from "../../model/app-data.js";
 import { migrateAppData, SCHEMA_VERSION } from "../../model/migrations.js";
 import { canonicalizeSessions } from "../../model/sessions.js";
@@ -11,7 +12,7 @@ import { renderInfoRow } from "../../ui/components.js";
 import { closeSheet, renderSheetHeader, showSheet } from "../../ui/sheet.js";
 import { showToast } from "../../ui/toast.js";
 import { parseIsoDate, todayIso, toIsoDate, WEEKDAYS } from "../../utils/dates.js";
-import { countLabel, csvDateFormat, formatInteger, formatNumber, fullDateFormat } from "../../utils/format.js";
+import { csvDateFormat, formatInteger, formatNumber, fullDateFormat } from "../../utils/format.js";
 import { escapeHtml } from "../../utils/text.js";
 
 const BACKUP_APP_NAMES = ["Formline", "Satzbuch"];
@@ -36,7 +37,7 @@ export function buildJsonExport() {
     supplements: state.supplements,
     hydration: state.hydration,
   };
-  return { filename: `formline-sicherung-${toIsoDate(new Date())}.json`, data: JSON.stringify(content, null, 2) };
+  return { filename: t("backup.jsonFilename", { date: toIsoDate(new Date()) }), data: JSON.stringify(content, null, 2) };
 }
 
 function toCsvField(value) {
@@ -46,7 +47,7 @@ function toCsvField(value) {
 }
 
 export function buildCsvExport() {
-  const header = ["Datum", "Wochentag", "Training", "Übung", "Satz", "Gewicht (kg)", "Wiederholungen"];
+  const header = ["date", "weekday", "workout", "exercise", "set", "weight", "reps"].map((column) => t(`backup.csv.${column}`));
   const rows = [...state.sessions].reverse().flatMap((session) =>
     Object.values(session.exercises).flatMap((entry) =>
       entry.sets.map((set, index) => [
@@ -61,12 +62,12 @@ export function buildCsvExport() {
     )
   );
   const lines = [header, ...rows].map((row) => row.map(toCsvField).join(";"));
-  return { filename: `formline-saetze-${toIsoDate(new Date())}.csv`, data: `\uFEFF${lines.join("\r\n")}` };
+  return { filename: t("backup.csvFilename", { date: toIsoDate(new Date()) }), data: `\uFEFF${lines.join("\r\n")}` };
 }
 
 function describeDownloadError(error) {
   if (error?.name === "AbortError") return null;
-  return "Die Datei konnte nicht gespeichert werden.";
+  return t("backup.saveFailed");
 }
 
 function exportMimeType(filename) {
@@ -91,7 +92,7 @@ async function saveFileOnDevice({ filename, data }) {
 export async function exportFile(buildFile) {
   try {
     const result = await saveFileOnDevice(buildFile());
-    if (result.status === "saved") showToast("Datei gesichert");
+    if (result.status === "saved") showToast(t("backup.saved"));
   } catch (error) {
     const message = describeDownloadError(error);
     if (message) showToast(message);
@@ -100,7 +101,7 @@ export async function exportFile(buildFile) {
 
 function describePlanSize(plan) {
   const plannedDays = plan.days.filter((day) => day.exercises.length > 0).length;
-  return `${countLabel(plannedDays, "Tag", "Tage")}, ${countLabel(countPlannedExercises(plan), "Übung", "Übungen")}`;
+  return `${t("count.days", { count: plannedDays })}, ${t("count.exercises", { count: countPlannedExercises(plan) })}`;
 }
 
 function countPlannedExercises(plan) {
@@ -112,17 +113,17 @@ function parseBackup(text) {
   try {
     content = JSON.parse(text);
   } catch {
-    return { error: "Die Datei ist keine gültige Sicherung. Wähle eine JSON-Datei, die Formline erstellt hat." };
+    return { error: t("backup.error.notJson") };
   }
   if (!BACKUP_APP_NAMES.includes(content?.app) || !READABLE_FORMAT_VERSIONS.includes(content.format) || !Array.isArray(content.sessions)) {
-    return { error: "Die Datei ist keine Formline-Sicherung. Wähle eine Datei, die du unter „Als Datei sichern“ erstellt hast." };
+    return { error: t("backup.error.notFormline") };
   }
   if (content.sessions.length > MAX_IMPORT_SESSIONS) {
-    return { error: `Die Sicherung enthält mehr als ${formatInteger(MAX_IMPORT_SESSIONS)} Trainings und kann nicht geladen werden.` };
+    return { error: t("backup.error.tooManySessions", { max: formatInteger(MAX_IMPORT_SESSIONS) }) };
   }
   const migration = migrateAppData(content);
   if (migration.isFromNewerVersion) {
-    return { error: "Diese Sicherung stammt aus einer neueren Formline-Version. Lade die App neu und versuch es dann noch einmal." };
+    return { error: t("backup.error.newer") };
   }
   const exportedAt = new Date(content.exportedAt);
   const data = normalizeAppData(migration.data);
@@ -144,14 +145,14 @@ export async function handleImportFile() {
   const file = profileElements.importInput.files?.[0];
   if (!file) return;
   if (file.size > MAX_IMPORT_BYTES) {
-    showToast("Die Datei ist größer als 5 MB und kann nicht geladen werden.");
+    showToast(t("backup.error.tooLarge"));
     return;
   }
   let text;
   try {
     text = await file.text();
   } catch {
-    showToast("Die Datei konnte nicht gelesen werden.");
+    showToast(t("backup.error.unreadable"));
     return;
   }
   const result = parseBackup(text);
@@ -159,7 +160,7 @@ export async function handleImportFile() {
     showToast(result.error);
     return;
   }
-  state.pendingReplacement = { data: result.backup, successMessage: "Daten wiederhergestellt" };
+  state.pendingReplacement = { data: result.backup, successMessage: t("backup.restored") };
   renderImportSheet(result.backup);
   showSheet();
 }
@@ -168,51 +169,51 @@ function renderDataSummary(label, data) {
   return `
     <p class="group-label">${label}</p>
     <div class="group">
-      ${renderInfoRow("Name", data.profile.name || "Nicht angegeben")}
-      ${renderInfoRow("Trainingsplan", describePlanSize(data.plan))}
-      ${renderInfoRow("Eigene Übungen", formatInteger(data.customExercises.length))}
-      ${renderInfoRow("Essensplan", countLabel(data.mealPlan.days.flat().length, "geplantes Essen", "geplante Essen"))}
-      ${renderInfoRow("Eigene Lebensmittel", formatInteger(data.customFoods.length))}
-      ${renderInfoRow("Trainings", formatInteger(data.sessions.length))}
-      ${renderInfoRow("Ernährung", countLabel(data.nutrition.entries.length, "Eintrag", "Einträge"))}
-      ${renderInfoRow("Supplements", formatInteger(data.supplements.items.length))}
+      ${renderInfoRow(t("common.name"), data.profile.name || t("common.notSet"))}
+      ${renderInfoRow(t("backup.summary.plan"), describePlanSize(data.plan))}
+      ${renderInfoRow(t("backup.summary.customExercises"), formatInteger(data.customExercises.length))}
+      ${renderInfoRow(t("backup.summary.mealPlan"), t("backup.summary.plannedMeals", { count: data.mealPlan.days.flat().length }))}
+      ${renderInfoRow(t("backup.summary.customFoods"), formatInteger(data.customFoods.length))}
+      ${renderInfoRow(t("backup.summary.workouts"), formatInteger(data.sessions.length))}
+      ${renderInfoRow(t("tab.nutrition"), t("count.entries", { count: data.nutrition.entries.length }))}
+      ${renderInfoRow(t("tab.supplements"), formatInteger(data.supplements.items.length))}
     </div>`;
 }
 
 function renderReplaceSheet({ title, context, summaries, warning, confirmLabel }) {
   sheet.innerHTML = `
-    ${renderSheetHeader({ title, closeLabel: "Abbrechen" })}
+    ${renderSheetHeader({ title, closeLabel: t("common.cancel") })}
     <div class="sheet-body">
       <p class="sheet-context">${escapeHtml(context)}</p>
       ${summaries.join("")}
       <p class="sheet-warning">${warning}</p>
       <div class="sheet-actions">
-        <button class="button-tinted" type="button" data-action="export-json">Aktuelle Daten zuerst sichern</button>
+        <button class="button-tinted" type="button" data-action="export-json">${t("backup.backupFirst")}</button>
         <button class="button-filled" id="confirm-replace" type="button" data-action="confirm-replace">${confirmLabel}</button>
-        <button class="button-plain" type="button" data-action="close-sheet">Abbrechen</button>
+        <button class="button-plain" type="button" data-action="close-sheet">${t("common.cancel")}</button>
       </div>
     </div>`;
 }
 
 function renderImportSheet(backup) {
-  const backupDate = backup.exportedAt ? fullDateFormat.format(backup.exportedAt) : "unbekanntem Datum";
+  const backupDate = backup.exportedAt ? fullDateFormat.format(backup.exportedAt) : t("backup.unknownDate");
   renderReplaceSheet({
-    title: "Daten wiederherstellen",
-    context: `Sicherung vom ${backupDate}`,
-    summaries: [renderDataSummary("In der Sicherung", backup), renderDataSummary("Wird ersetzt", state)],
-    warning: "Die Sicherung ersetzt Plan, eigene Übungen, Profil, Trainings, Ernährung, Supplements und Wasser. Das lässt sich nicht rückgängig machen.",
-    confirmLabel: "Alles überschreiben",
+    title: t("backup.restoreTitle"),
+    context: t("backup.from", { date: backupDate }),
+    summaries: [renderDataSummary(t("backup.inBackup"), backup), renderDataSummary(t("backup.willReplace"), state)],
+    warning: t("backup.restoreWarning"),
+    confirmLabel: t("backup.overwrite"),
   });
 }
 
 export function openResetSheet() {
-  state.pendingReplacement = { data: createEmptyData(), successMessage: "Alle Daten gelöscht", isReset: true };
+  state.pendingReplacement = { data: createEmptyData(), successMessage: t("backup.allDeleted"), isReset: true };
   renderReplaceSheet({
-    title: "Alle Daten löschen",
-    context: "Formline startet danach wie beim ersten Öffnen.",
-    summaries: [renderDataSummary("Wird gelöscht", state)],
-    warning: "Plan, eigene Übungen, Profil mit Gewichtsverlauf, Trainings, Ernährung, Supplements und Wasser werden gelöscht. Das lässt sich nicht rückgängig machen.",
-    confirmLabel: "Alles löschen",
+    title: t("backup.resetTitle"),
+    context: t("backup.resetContext"),
+    summaries: [renderDataSummary(t("backup.willDelete"), state)],
+    warning: t("backup.resetWarning"),
+    confirmLabel: t("backup.deleteAll"),
   });
   showSheet();
 }
@@ -230,6 +231,6 @@ export function confirmReplacement() {
   const isFullyDeleted = !pending.isReset || forgetUnreadableData();
   closeSheet();
   render();
-  showToast(isFullyDeleted ? pending.successMessage : "Daten gelöscht, eine beschädigte Altkopie konnte aber nicht entfernt werden. Lösche die Websitedaten im Browser.");
+  showToast(isFullyDeleted ? pending.successMessage : t("backup.partialDelete"));
   maybeStartOnboarding();
 }

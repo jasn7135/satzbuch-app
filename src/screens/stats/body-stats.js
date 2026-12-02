@@ -1,4 +1,5 @@
 import { state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { describeBmi, healthyWeightRange, waistToHeight } from "../../model/body-metrics.js";
 import { expenditureEstimate, restingCalories } from "../../model/energy.js";
 import { weightTrend } from "../../model/weight.js";
@@ -13,33 +14,28 @@ import { roundToStep } from "../../utils/numbers.js";
 import { escapeHtml } from "../../utils/text.js";
 
 const BODY_TILES = [
-  { id: "stat-body-weight", label: "Gewicht (kg)" },
-  { id: "stat-weight-trend", label: "Trend pro Woche (kg)" },
+  { id: "stat-body-weight", label: t("body.tile.weight") },
+  { id: "stat-weight-trend", label: t("body.tile.trend") },
 ];
 
-const BODY_EXPLANATION = [
-  "Gewichtsprognose: Trend aus deinen Einträgen der letzten 8 Wochen. Sie flacht mit der Zeit ab, weil ein leichterer Körper weniger und ein schwererer mehr Energie verbraucht. Der Bereich zeigt, wo dein Gewicht mit etwa 80 % Wahrscheinlichkeit liegt.",
-  "BMI: Gewicht geteilt durch Größe zum Quadrat, eingeordnet nach WHO. Bei viel Muskelmasse nur bedingt aussagekräftig.",
-  "Körperfett: Mit Taille und Hals (Frauen zusätzlich Hüfte) nach der Navy-Methode, etwa ±3 bis 4 Prozentpunkte genau. Ohne Maße eine grobe Schätzung aus BMI, Alter und Geschlecht (Deurenberg), die bei Trainierten oft zu hoch liegt.",
-  "Grundumsatz nach Mifflin-St Jeor. Gesamtumsatz: Grundumsatz mal Alltagsfaktor plus deine Trainings. Sobald du einige Wochen wiegst und isst, was du einträgst, fließen deine echten Werte mit ein.",
-].join(" ");
+const BODY_EXPLANATION = t("body.explanation");
 
 export function renderBodyPanel() {
   return `
     <div class="stats-panel" id="stats-panel-body" role="tabpanel" aria-labelledby="segment-body" hidden>
-      <section class="group body-fat-card" aria-label="Körperfett">
+      <section class="group body-fat-card" aria-label="${t("bodyFat.label")}">
         <div class="body-fat-panel" id="body-fat-panel"></div>
       </section>
       ${renderTileGrid(BODY_TILES)}
-      <section class="group today-card" id="weigh-in-card" aria-label="Wöchentliches Wiegen"></section>
-      <h2 class="section-title">Verlauf und Prognose</h2>
+      <section class="group today-card" id="weigh-in-card" aria-label="${t("body.weighInLabel")}"></section>
+      <h2 class="section-title">${t("body.historyTitle")}</h2>
       <section class="group" id="weight-forecast-card"></section>
-      <h2 class="section-title">Körperwerte</h2>
+      <h2 class="section-title">${t("body.valuesTitle")}</h2>
       <section class="group" id="body-values-card"></section>
-      <h2 class="section-title">Gewichtseinträge</h2>
+      <h2 class="section-title">${t("body.weighInsTitle")}</h2>
       <section class="group" id="weigh-in-list"></section>
       <details class="explainer">
-        <summary>${ICONS.chevron}So wird gerechnet</summary>
+        <summary>${ICONS.chevron}${t("common.howCalculated")}</summary>
         <p class="note">${escapeHtml(BODY_EXPLANATION)}</p>
       </details>
     </div>`;
@@ -48,25 +44,25 @@ export function renderBodyPanel() {
 function bodyValueRows(profile) {
   const rows = [];
   const bmi = describeBmi(profile);
-  if (bmi) rows.push(["BMI", `${formatOneDecimal(bmi.value)} · ${bmi.category}`]);
+  if (bmi) rows.push([t("body.bmi"), `${formatOneDecimal(bmi.value)} · ${bmi.category}`]);
   const range = healthyWeightRange(profile);
-  if (range) rows.push(["Normalgewicht", `${formatInteger(range.low)}–${formatInteger(range.high)} kg`]);
+  if (range) rows.push([t("body.healthyWeight"), `${formatInteger(range.low)}–${formatInteger(range.high)} kg`]);
   const waistRatio = waistToHeight(profile);
-  if (waistRatio) rows.push(["Taille zu Größe", `${formatNumber(Math.round(waistRatio.value * 100) / 100)} · ${waistRatio.category}`]);
+  if (waistRatio) rows.push([t("body.waistToHeight"), `${formatNumber(Math.round(waistRatio.value * 100) / 100)} · ${waistRatio.category}`]);
   const resting = restingCalories(profile);
-  if (resting !== null) rows.push(["Grundumsatz", `ca. ${formatInteger(roundToStep(resting, 10))} kcal`]);
+  if (resting !== null) rows.push([t("body.restingEnergy"), t("common.approx", { value: `${formatInteger(roundToStep(resting, 10))} kcal` })]);
   const expenditure = expenditureEstimate(profile);
-  if (expenditure) rows.push(["Gesamtumsatz", `ca. ${formatInteger(roundToStep(expenditure.value, 10))} kcal`]);
+  if (expenditure) rows.push([t("body.totalEnergy"), t("common.approx", { value: `${formatInteger(roundToStep(expenditure.value, 10))} kcal` })]);
   return rows;
 }
 
 function missingBodyInputs(profile) {
   return [
-    profile.bodyWeight === null ? "Gewicht" : "",
-    profile.height === null ? "Größe" : "",
-    profile.birthDate ? "" : "Geburtsdatum",
-    profile.sex ? "" : "Geschlecht",
-    profile.measurements.waist === null ? "Taille und Hals" : "",
+    profile.bodyWeight === null ? t("bodyFat.missing.weight") : "",
+    profile.height === null ? t("bodyFat.missing.height") : "",
+    profile.birthDate ? "" : t("bodyFat.missing.birthDate"),
+    profile.sex ? "" : t("bodyFat.missing.sex"),
+    profile.measurements.waist === null ? t("body.missing.waistNeck") : "",
   ].filter(Boolean);
 }
 
@@ -75,8 +71,8 @@ function renderBodyValuesCard() {
   const missing = missingBodyInputs(state.profile);
   const hint = missing.length === 0 ? "" : `
     <div class="forecast-hint${rows ? " is-separated" : ""}">
-      <p>Für alle Werte fehlen noch: ${escapeHtml(missing.join(", "))}.</p>
-      <button class="button-tinted" type="button" data-action="open-profile">Im Profil ergänzen</button>
+      <p>${escapeHtml(t("body.missingAll", { fields: missing.join(", ") }))}</p>
+      <button class="button-tinted" type="button" data-action="open-profile">${t("common.completeInProfile")}</button>
     </div>`;
   return `${rows}${hint}`;
 }

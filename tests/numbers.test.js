@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import "./helpers/german.js";
 import { parseLocaleDecimal } from "../src/utils/numbers.js";
 
 test("decimals are read the way they are typed in German", () => {

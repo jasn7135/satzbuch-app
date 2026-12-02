@@ -1,4 +1,6 @@
+import { t } from "../i18n/i18n.js";
 import { addDays, isIsoDate, parseIsoDate, toIsoDate } from "../utils/dates.js";
+import { parseLocaleDecimal } from "../utils/numbers.js";
 
 export const WATER_GOAL_MIN_ML = 500;
 export const WATER_GOAL_MAX_ML = 6000;
@@ -45,9 +47,8 @@ export function withWaterAdded(hydration, isoDate, ml) {
 }
 
 export function parseWaterGoal(text) {
-  const trimmed = String(text ?? "").trim().replace(/\s|\./g, "");
-  if (trimmed === "") return { value: null };
-  const ml = /^\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
-  if (!isValidWaterGoal(ml)) return { error: `Gib ein Tagesziel zwischen ${WATER_GOAL_MIN_ML} und ${WATER_GOAL_MAX_ML.toLocaleString("de-DE")} ml ein.` };
+  const ml = parseLocaleDecimal(text);
+  if (ml === null) return { value: null };
+  if (!isValidWaterGoal(ml)) return { error: t("water.error.goal", { min: WATER_GOAL_MIN_ML, max: WATER_GOAL_MAX_ML }) };
   return { value: ml };
 }

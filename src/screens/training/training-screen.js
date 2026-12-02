@@ -1,6 +1,7 @@
 import { trainingView } from "../../app/dom.js";
 import { render, selectTab, updateNav } from "../../app/navigation.js";
 import { saveState, state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { createSamplePlan, isPlanEmpty } from "../../model/plan.js";
 import { describeSets, liftedVolume } from "../../model/sessions.js";
 import { renderEditor, setEditing } from "./plan-editor.js";
@@ -33,11 +34,11 @@ export function buildTrainingView() {
       <p class="eyebrow" id="day-eyebrow"></p>
       <h1 class="large-title" id="day-title"></h1>
     </div>
-    <div class="group week-strip" role="group" aria-label="Wochentag">
+    <div class="group week-strip" role="group" aria-label="${t("common.weekday")}">
       <span class="week-lens" id="week-lens" aria-hidden="true"></span>
       ${weekButtons}
     </div>
-    <section class="group summary-card" id="summary-card" aria-label="Heute" hidden>
+    <section class="group summary-card" id="summary-card" aria-label="${t("training.today")}" hidden>
       <div class="progress-ring" id="progress-ring" role="img">
         <svg viewBox="0 0 88 88" aria-hidden="true">
           <circle class="ring-track" cx="44" cy="44" r="${RING_RADIUS}"/>
@@ -45,12 +46,12 @@ export function buildTrainingView() {
         </svg>
         <span class="ring-center" aria-hidden="true">
           <span class="ring-count"><span id="ring-done">0</span><span class="ring-total" id="ring-total"></span></span>
-          <span class="ring-caption">Übungen</span>
+          <span class="ring-caption">${t("training.exercisesCaption")}</span>
         </span>
       </div>
       <dl class="summary-stats">
-        <div><dt>Sätze heute</dt><dd id="stat-sets">0</dd></div>
-        <div><dt>Heute bewegt</dt><dd><span id="stat-volume">0</span> <span class="unit">kg</span></dd></div>
+        <div><dt>${t("training.setsToday")}</dt><dd id="stat-sets">0</dd></div>
+        <div><dt>${t("training.volumeToday")}</dt><dd><span id="stat-volume">0</span> <span class="unit">kg</span></dd></div>
       </dl>
     </section>
     <div class="day-panel" id="day-panel"></div>`;
@@ -80,7 +81,7 @@ export function renderTraining() {
 
 function dayEyebrow() {
   const dateLabel = longDateFormat.format(dateOfWeekday(state.selectedDay));
-  return state.selectedDay === todayWeekday() ? `Heute, ${dateLabel}` : dateLabel;
+  return state.selectedDay === todayWeekday() ? t("supplementCards.todayDate", { date: dateLabel }) : dateLabel;
 }
 
 export function updateTitleBlock() {
@@ -117,7 +118,7 @@ function updateSummary() {
   trainingElements.ringValue.setAttribute("stroke-dashoffset", String(RING_CIRCUMFERENCE * (1 - done / total)));
   trainingElements.ringValue.classList.toggle("is-empty", done === 0);
   trainingElements.ringTotal.textContent = `/${total}`;
-  trainingElements.ring.setAttribute("aria-label", `${done} von ${total} Übungen erledigt`);
+  trainingElements.ring.setAttribute("aria-label", t("training.ringAria", { done, total }));
   trainingElements.ring.dataset.complete = String(isComplete);
   animateNumber(trainingElements.ringDone, done, formatInteger);
   animateNumber(trainingElements.statSets, sets.length, formatInteger);
@@ -137,7 +138,7 @@ function renderDayContent() {
   if (isPlanEmpty(state.plan)) return renderEmptyPlan();
   if (day.exercises.length === 0) return renderRestDay();
   return `
-    <h2 class="section-title">Übungen</h2>
+    <h2 class="section-title">${t("editor.exercises")}</h2>
     <div class="group exercise-list">${day.exercises.map(renderExerciseRow).join("")}</div>`;
 }
 
@@ -145,12 +146,12 @@ function renderExerciseRow(exercise) {
   const today = todaysSets(exercise.id);
   const previous = previousEntry(exercise.id);
   const meta = today
-    ? `Heute: ${describeSets(today)}`
-    : previous ? `Letztes Mal: ${describeSets(previous.sets)}` : "Noch kein Eintrag";
+    ? t("training.todaySets", { sets: describeSets(today) })
+    : previous ? t("training.lastTime", { sets: describeSets(previous.sets) }) : t("training.noEntry");
   const circleClasses = ["check-circle", today ? "is-done" : "", isRecentlyCompleted(exercise.id) ? "is-just-done" : ""].filter(Boolean).join(" ");
   return `
     <button class="exercise-row" type="button" data-action="open-exercise" data-id="${escapeHtml(exercise.id)}">
-      <span class="${circleClasses}" role="img" aria-label="${today ? "Heute erledigt" : "Offen"}">${ICONS.check}</span>
+      <span class="${circleClasses}" role="img" aria-label="${today ? t("training.doneToday") : t("training.open")}">${ICONS.check}</span>
       <span class="exercise-text">
         <span class="exercise-name">${escapeHtml(exercise.name)}</span>
         <span class="exercise-meta">${escapeHtml(meta)}</span>
@@ -162,11 +163,11 @@ function renderExerciseRow(exercise) {
 function renderEmptyPlan() {
   return `
     <div class="group empty-card">
-      <h2>Leg deinen Wochenplan an</h2>
-      <p>Trag einmal ein, was du an welchem Tag trainierst. Im Gym tippst du dann nur noch die Übung an.</p>
+      <h2>${t("training.emptyTitle")}</h2>
+      <p>${t("training.emptyText")}</p>
       <div class="empty-actions">
-        <button class="button-filled" type="button" data-action="start-editing">${escapeHtml(WEEKDAYS[state.selectedDay])} anlegen</button>
-        <button class="button-tinted" type="button" data-action="use-sample-plan">Beispielplan laden</button>
+        <button class="button-filled" type="button" data-action="start-editing">${escapeHtml(t("training.createDay", { weekday: WEEKDAYS[state.selectedDay] }))}</button>
+        <button class="button-tinted" type="button" data-action="use-sample-plan">${t("training.loadSample")}</button>
       </div>
     </div>`;
 }
@@ -174,10 +175,10 @@ function renderEmptyPlan() {
 function renderRestDay() {
   return `
     <div class="group empty-card">
-      <h2>Ruhetag</h2>
-      <p>Für ${escapeHtml(WEEKDAYS[state.selectedDay])} ist nichts geplant. Wähle oben einen anderen Tag oder wisch zur Seite.</p>
+      <h2>${t("training.restDay")}</h2>
+      <p>${escapeHtml(t("training.restText", { weekday: WEEKDAYS[state.selectedDay] }))}</p>
       <div class="empty-actions">
-        <button class="button-tinted" type="button" data-action="start-editing">Übungen hinzufügen</button>
+        <button class="button-tinted" type="button" data-action="start-editing">${t("training.addExercises")}</button>
       </div>
     </div>`;
 }

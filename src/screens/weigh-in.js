@@ -1,6 +1,7 @@
 import { sheet } from "../app/dom.js";
 import { render } from "../app/navigation.js";
 import { state } from "../app/state.js";
+import { t } from "../i18n/i18n.js";
 import { parseBodyWeight } from "../model/profile-input.js";
 import { normalizeProfile, withWeightEntry } from "../model/profile.js";
 import { daysSinceLastWeighIn, isWeighInDue, lastWeighIn, nextWeighInDate, WEIGH_IN_HISTORY_DAYS, WEIGH_IN_LIST_LIMIT } from "../model/weight.js";
@@ -18,20 +19,20 @@ import { escapeHtml } from "../utils/text.js";
 
 function describeWeighInStatus() {
   const last = lastWeighIn();
-  if (!last) return { title: "Noch kein Eintrag", text: "Einmal pro Woche wiegen reicht für Trend und Prognose." };
-  const lastText = `Zuletzt ${formatNumber(last.kg)} kg, ${describeDaysAgo(daysSinceLastWeighIn())}`;
-  if (isWeighInDue()) return { title: "Wiegen fällig", text: lastText };
-  return { title: `Nächstes Wiegen ${formatShortDate(nextWeighInDate())}`, text: lastText };
+  if (!last) return { title: t("weighIn.none"), text: t("weighIn.hint") };
+  const lastText = t("weighIn.last", { weight: formatNumber(last.kg), ago: describeDaysAgo(daysSinceLastWeighIn()) });
+  if (isWeighInDue()) return { title: t("weighIn.due"), text: lastText };
+  return { title: t("weighIn.next", { date: formatShortDate(nextWeighInDate()) }), text: lastText };
 }
 
 export function renderWeighInCard() {
   const status = describeWeighInStatus();
   return renderTodayCardContent({
-    label: "Wöchentliches Wiegen",
+    label: t("body.weighInLabel"),
     title: status.title,
     text: status.text,
     action: "open-weigh-in",
-    actionLabel: "Gewicht eintragen",
+    actionLabel: t("weighIn.log"),
     buttonClass: isWeighInDue() ? "button-filled" : "button-tinted",
   });
 }
@@ -43,25 +44,25 @@ function earliestWeighInDate() {
 function renderWeighInSheet(entry) {
   const kg = entry?.kg ?? lastWeighIn()?.kg ?? state.profile.bodyWeight;
   const date = entry?.date ?? todayIso();
-  const deleteButton = entry ? '<button class="button-destructive" id="delete-weigh-in" type="button" data-action="delete-weigh-in">Eintrag löschen</button>' : "";
+  const deleteButton = entry ? `<button class="button-destructive" id="delete-weigh-in" type="button" data-action="delete-weigh-in">${t("entry.delete")}</button>` : "";
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: entry ? "Wiegen bearbeiten" : "Gewicht eintragen", confirmAction: "save-weigh-in", confirmLabel: "Sichern" })}
+    ${renderSheetHeader({ title: entry ? t("weighIn.edit") : t("weighIn.log"), confirmAction: "save-weigh-in", confirmLabel: t("common.save") })}
     <div class="sheet-body">
       <div class="group">
         <label class="form-row" for="weigh-in-kg">
-          <span class="form-label">Gewicht</span>
+          <span class="form-label">${t("weighIn.weight")}</span>
           <span class="input-with-unit">
             <input class="form-input" id="weigh-in-kg" value="${kg === null ? "" : formatNumber(kg)}" inputmode="decimal" placeholder="0" autocomplete="off" enterkeyhint="done">
             <span class="input-unit">kg</span>
           </span>
         </label>
         <div class="form-row">
-          <span class="form-label" id="weigh-in-date-label">Datum</span>
+          <span class="form-label" id="weigh-in-date-label">${t("common.date")}</span>
           <span class="date-display" id="weigh-in-date-display" aria-hidden="true"></span>
           <input class="date-input" id="weigh-in-date" type="date" value="${escapeHtml(date)}" min="${earliestWeighInDate()}" max="${todayIso()}" aria-labelledby="weigh-in-date-label">
         </div>
       </div>
-      <p class="note">Am genauesten: einmal pro Woche am selben Tag, morgens nach dem Toilettengang und vor dem Frühstück. Schwankungen von bis zu einem Kilo durch Wasser sind normal.</p>
+      <p class="note">${t("weighIn.note")}</p>
       <div class="sheet-actions">${deleteButton}</div>
     </div>`;
   updateDateDisplay(document.getElementById("weigh-in-date-display"), date);
@@ -78,9 +79,9 @@ function readWeighInForm() {
   const kgText = document.getElementById("weigh-in-kg").value;
   const parsed = parseBodyWeight(kgText);
   if (parsed.error) return { error: parsed.error, field: "weigh-in-kg" };
-  if (parsed.value === null) return { error: "Trag dein Gewicht ein.", field: "weigh-in-kg" };
+  if (parsed.value === null) return { error: t("weighIn.error.empty"), field: "weigh-in-kg" };
   const date = document.getElementById("weigh-in-date").value;
-  if (!isIsoDate(date) || date > todayIso() || date < earliestWeighInDate()) return { error: "Wähle ein Datum aus dem letzten Jahr, nicht in der Zukunft.", field: "weigh-in-date" };
+  if (!isIsoDate(date) || date > todayIso() || date < earliestWeighInDate()) return { error: t("weighIn.error.date"), field: "weigh-in-date" };
   return { kg: parsed.value, date };
 }
 
@@ -106,7 +107,7 @@ export function saveWeighIn() {
   const remaining = state.profile.weightLog.filter((entry) => entry.date !== draft.originalDate);
   saveWeightLog(withWeightEntry(remaining, form.date, form.kg));
   renderAfterWeighIn();
-  showToast(`${formatNumber(form.kg)} kg gespeichert. Nächstes Wiegen: ${formatShortDate(nextWeighInDate())}`);
+  showToast(t("weighIn.saved", { weight: formatNumber(form.kg), date: formatShortDate(nextWeighInDate()) }));
 }
 
 export function deleteWeighIn(button) {
@@ -114,12 +115,12 @@ export function deleteWeighIn(button) {
   if (!draft?.originalDate) return;
   if (!draft.isConfirmingDelete) {
     draft.isConfirmingDelete = true;
-    button.textContent = "Zum Löschen erneut tippen";
+    button.textContent = t("common.tapAgainToDelete");
     return;
   }
   saveWeightLog(state.profile.weightLog.filter((entry) => entry.date !== draft.originalDate));
   renderAfterWeighIn();
-  showToast("Eintrag gelöscht");
+  showToast(t("common.entryDeleted"));
 }
 
 export function handleWeighInChange(event) {
@@ -128,14 +129,14 @@ export function handleWeighInChange(event) {
 }
 
 function describeWeightDifference(entry, previous) {
-  if (!previous) return "Erster Eintrag";
+  if (!previous) return t("weighIn.first");
   const difference = Math.round((entry.kg - previous.kg) * 10) / 10;
-  return difference === 0 ? "unverändert" : `${formatSigned(difference, "kg")} zum ${formatShortDate(previous.date)}`;
+  return difference === 0 ? t("weighIn.unchanged") : t("weighIn.since", { change: formatSigned(difference, "kg"), date: formatShortDate(previous.date) });
 }
 
 export function renderWeighInList() {
   const log = state.profile.weightLog;
-  if (log.length === 0) return renderCardMessage("Noch keine Einträge.");
+  if (log.length === 0) return renderCardMessage(t("weighIn.listEmpty"));
   return log.map((entry, index) => ({ entry, previous: log[index - 1] }))
     .slice(-WEIGH_IN_LIST_LIMIT)
     .reverse()

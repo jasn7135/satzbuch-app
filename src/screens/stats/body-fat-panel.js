@@ -1,15 +1,16 @@
 import { state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { BODY_FAT_CATEGORIES, bodyFatCategoryIndex, estimateBodyFat, fatFreeMassIndex, leanBodyMass } from "../../model/body-metrics.js";
 import { formatInteger, formatOneDecimal } from "../../utils/format.js";
 import { escapeHtml } from "../../utils/text.js";
 
 function describeBodyFatMethod(bodyFat) {
-  return bodyFat.method === "navy" ? "Navy-Methode, aus Körpermaßen" : "Grobe Schätzung aus BMI und Alter";
+  return bodyFat.method === "navy" ? t("bodyFat.methodNavy") : t("bodyFat.methodBmi");
 }
 
 function describeCategoryRange(categories, index) {
   const category = categories[index];
-  return index === categories.length - 1 ? `ab ${category.min} %` : `${category.min}–${category.max - 1} %`;
+  return index === categories.length - 1 ? t("bodyFat.rangeFrom", { min: category.min }) : `${category.min}–${category.max - 1} %`;
 }
 
 function renderBodyFatGauge(percent, categories, activeIndex) {
@@ -33,8 +34,8 @@ function renderBodyFatFacts(profile, bodyFat) {
   const leanMass = leanBodyMass(profile, bodyFat);
   if (leanMass === null) return "";
   const facts = [
-    renderBodyFact("Fettmasse", `${formatOneDecimal(profile.bodyWeight - leanMass)} kg`),
-    renderBodyFact("Fettfreie Masse", `${formatOneDecimal(leanMass)} kg`),
+    renderBodyFact(t("bodyFat.fatMass"), `${formatOneDecimal(profile.bodyWeight - leanMass)} kg`),
+    renderBodyFact(t("bodyFat.leanMass"), `${formatOneDecimal(leanMass)} kg`),
   ];
   if (bodyFat.method === "navy") facts.push(renderBodyFact("FFMI", formatOneDecimal(fatFreeMassIndex(profile, bodyFat))));
   return `<dl class="body-facts">${facts.join("")}</dl>`;
@@ -42,21 +43,21 @@ function renderBodyFatFacts(profile, bodyFat) {
 
 function missingBodyFatInputs(profile) {
   return [
-    profile.bodyWeight === null ? "Gewicht" : "",
-    profile.height === null ? "Größe" : "",
-    profile.birthDate ? "" : "Geburtsdatum",
-    profile.sex ? "" : "Geschlecht",
+    profile.bodyWeight === null ? t("bodyFat.missing.weight") : "",
+    profile.height === null ? t("bodyFat.missing.height") : "",
+    profile.birthDate ? "" : t("bodyFat.missing.birthDate"),
+    profile.sex ? "" : t("bodyFat.missing.sex"),
   ].filter(Boolean);
 }
 
 function renderMissingBodyFat(profile) {
   const missing = missingBodyFatInputs(profile);
-  const reason = missing.length ? `Dafür fehlen noch: ${missing.join(", ")}.` : "Mit deinen Angaben ist keine verlässliche Schätzung möglich.";
+  const reason = missing.length ? t("bodyFat.missing", { fields: missing.join(", ") }) : t("bodyFat.unreliable");
   return `
-    <p class="body-fat-label">Körperfett</p>
-    <p class="body-fat-title">Noch nicht geschätzt</p>
+    <p class="body-fat-label">${t("bodyFat.label")}</p>
+    <p class="body-fat-title">${t("bodyFat.notEstimated")}</p>
     <p class="body-fat-text">${escapeHtml(reason)}</p>
-    <button class="button-tinted" type="button" data-action="open-profile">Im Profil ergänzen</button>`;
+    <button class="button-tinted" type="button" data-action="open-profile">${t("common.completeInProfile")}</button>`;
 }
 
 export function renderBodyFatPanel() {
@@ -69,7 +70,7 @@ export function renderBodyFatPanel() {
   return `
     <div class="body-fat-head">
       <div>
-        <p class="body-fat-label">Körperfett</p>
+        <p class="body-fat-label">${t("bodyFat.label")}</p>
         <p class="body-fat-value">${formatInteger(percent)}<span class="unit"> %</span></p>
       </div>
       <div class="body-fat-category">
@@ -79,5 +80,5 @@ export function renderBodyFatPanel() {
     </div>
     ${renderBodyFatGauge(percent, categories, index)}
     ${renderBodyFatFacts(profile, bodyFat)}
-    <p class="body-fat-method">${escapeHtml(describeBodyFatMethod(bodyFat))}. Einteilung nach ACE-Richtwerten.</p>`;
+    <p class="body-fat-method">${escapeHtml(t("bodyFat.source", { method: describeBodyFatMethod(bodyFat) }))}</p>`;
 }

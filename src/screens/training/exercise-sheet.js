@@ -1,5 +1,6 @@
 import { sheet } from "../../app/dom.js";
 import { saveState, state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { exerciseDisplayName, exerciseInfo } from "../../model/exercise-lookup.js";
 import { describeSets, normalizeSessions } from "../../model/sessions.js";
 import { isBetterRecord, recordsByExercise } from "../../model/strength.js";
@@ -43,28 +44,28 @@ export function openExercise(exerciseId) {
 }
 
 function describeSheetContext(exerciseId) {
-  if (todaysSets(exerciseId)) return "Heute schon eingetragen. Deine Änderungen ersetzen den Eintrag.";
+  if (todaysSets(exerciseId)) return t("exerciseSheet.alreadyLogged");
   const previous = previousEntry(exerciseId);
-  if (previous) return `Werte vom letzten Training (${formatShortDate(previous.date)}) übernommen. Ändere nur, was heute anders war.`;
-  return "Erster Eintrag für diese Übung.";
+  if (previous) return t("exerciseSheet.fromLast", { date: formatShortDate(previous.date) });
+  return t("exerciseSheet.first");
 }
 
 function renderExerciseSheet(exercise) {
   const history = exerciseHistory(exercise.id);
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: exercise.name, confirmAction: "save-exercise", confirmLabel: "Sichern" })}
+    ${renderSheetHeader({ title: exercise.name, confirmAction: "save-exercise", confirmLabel: t("common.save") })}
     <div class="sheet-body">
       <p class="sheet-context">${escapeHtml(describeSheetContext(exercise.id))}</p>
-      <section class="group" aria-label="Sätze">
-        <div class="sets-head" aria-hidden="true"><span></span><span>Gewicht (kg)</span><span>Wdh.</span></div>
+      <section class="group" aria-label="${t("exerciseSheet.sets")}">
+        <div class="sets-head" aria-hidden="true"><span></span><span>${t("exerciseSheet.weightKg")}</span><span>${t("exerciseSheet.repsShort")}</span></div>
         <div id="set-rows">${renderSetRows()}</div>
         <div class="sets-actions">
-          <button type="button" data-action="add-set">Satz hinzufügen</button>
-          <button type="button" data-action="remove-set">Letzten entfernen</button>
+          <button type="button" data-action="add-set">${t("exerciseSheet.addSet")}</button>
+          <button type="button" data-action="remove-set">${t("exerciseSheet.removeSet")}</button>
         </div>
       </section>
       ${renderMuscleSection(exerciseInfo(exercise))}
-      <h3 class="section-title">Verlauf</h3>
+      <h3 class="section-title">${t("exerciseSheet.history")}</h3>
       <section class="group chart-card">${renderProgressChart(history)}</section>
       ${renderHistoryList(history)}
     </div>`;
@@ -74,19 +75,19 @@ function renderSetRows(insertedIndex = -1) {
   return state.draftSets.map((set, index) => `
     <div class="set-row${index === insertedIndex ? " is-inserted" : ""}">
       <span class="set-index">${index + 1}</span>
-      ${renderStepper(index, "kg", set.kg, "Gewicht", "decimal")}
-      ${renderStepper(index, "reps", set.reps, "Wiederholungen", "numeric")}
+      ${renderStepper(index, "kg", set.kg, t("exerciseSheet.weight"), "decimal")}
+      ${renderStepper(index, "reps", set.reps, t("exerciseSheet.reps"), "numeric")}
     </div>`).join("");
 }
 
 function renderStepper(index, setField, value, label, inputMode) {
-  const setLabel = `${label} in Satz ${index + 1}`;
+  const setLabel = t("exerciseSheet.inSet", { label, set: index + 1 });
   const displayValue = value === null ? "" : formatNumber(value);
   return `
     <div class="stepper">
-      <button type="button" data-action="step" data-index="${index}" data-set-field="${setField}" data-direction="-1" aria-label="${setLabel} verringern">${ICONS.minus}</button>
+      <button type="button" data-action="step" data-index="${index}" data-set-field="${setField}" data-direction="-1" aria-label="${t("exerciseSheet.decrease", { label: setLabel })}">${ICONS.minus}</button>
       <input id="set-${index}-${setField}" data-index="${index}" data-set-field="${setField}" inputmode="${inputMode}" value="${displayValue}" placeholder="0" autocomplete="off" aria-label="${setLabel}">
-      <button type="button" data-action="step" data-index="${index}" data-set-field="${setField}" data-direction="1" aria-label="${setLabel} erhöhen">${ICONS.plus}</button>
+      <button type="button" data-action="step" data-index="${index}" data-set-field="${setField}" data-direction="1" aria-label="${t("exerciseSheet.increase", { label: setLabel })}">${ICONS.plus}</button>
     </div>`;
 }
 
@@ -168,22 +169,22 @@ function sessionsWith(sessionId, session) {
 function renderProgressChart(history) {
   const entries = history.slice(0, CHART_SESSION_LIMIT).reverse();
   if (entries.length < 2) {
-    return '<p class="chart-empty">Ab dem zweiten Training siehst du hier, wie sich die Übung entwickelt.</p>';
+    return `<p class="chart-empty">${t("exerciseSheet.chartEmpty")}</p>`;
   }
   const usesWeight = entries.some((entry) => entry.sets.some((set) => set.kg > 0));
   const points = entries.map((entry) => ({
     date: entry.date,
     value: Math.max(...entry.sets.map((set) => (usesWeight ? set.kg : set.reps))),
   }));
-  const unit = usesWeight ? "kg" : "Wdh.";
+  const unit = usesWeight ? "kg" : t("exerciseSheet.repsShort");
   const chart = renderTimeLineChart({
     points,
     readout: (point) => `${chartDateFormat.format(parseIsoDate(point.date))}: ${formatNumber(point.value)} ${unit}`,
-    ariaLabel: `Verlauf über ${points.length} Trainings, zuletzt ${formatNumber(points.at(-1).value)} ${unit}`,
+    ariaLabel: t("exerciseSheet.chartAria", { count: points.length, value: `${formatNumber(points.at(-1).value)} ${unit}` }),
   });
   return renderChart({
     headline: describeProgress(points, unit),
-    caption: usesWeight ? "Schwerster Satz pro Training in kg" : "Meiste Wiederholungen pro Training",
+    caption: usesWeight ? t("exerciseSheet.captionWeight") : t("exerciseSheet.captionReps"),
     ...chart,
   });
 }
@@ -208,6 +209,6 @@ function newRecordAfterSave(exerciseId, previousSessions) {
 function announceNewRecord(exerciseId, previousSessions) {
   const record = newRecordAfterSave(exerciseId, previousSessions);
   if (!record) return;
-  const detail = record.oneRepMax === null ? describeRecordSet(record) : `≈ ${formatKilograms(record.oneRepMax)} Maximum`;
-  showToast(`Neue Bestleistung: ${exerciseDisplayName(exerciseId, record.name)}, ${detail}`);
+  const detail = record.oneRepMax === null ? describeRecordSet(record) : t("exerciseSheet.maxDetail", { weight: formatKilograms(record.oneRepMax) });
+  showToast(t("exerciseSheet.newRecord", { name: exerciseDisplayName(exerciseId, record.name), detail }));
 }

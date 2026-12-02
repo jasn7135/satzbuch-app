@@ -1,5 +1,6 @@
 import { state } from "../../app/state.js";
 import { MUSCLES } from "../../data/exercises.js";
+import { t } from "../../i18n/i18n.js";
 import { exerciseInfoForSession } from "../../model/exercise-lookup.js";
 import { renderCardMessage } from "../../ui/components.js";
 import { renderMuscleLevels } from "../../ui/muscle-figures.js";
@@ -9,9 +10,9 @@ import { roundToStep } from "../../utils/numbers.js";
 import { escapeHtml } from "../../utils/text.js";
 
 const WEEKLY_SET_LEVELS = [
-  { below: 4, level: "low", label: "1–3 Sätze" },
-  { below: 10, level: "mid", label: "4–9 Sätze" },
-  { below: Number.POSITIVE_INFINITY, level: "high", label: "10+ Sätze" },
+  { below: 4, level: "low", label: t("weeklyMuscles.low") },
+  { below: 10, level: "mid", label: t("weeklyMuscles.mid") },
+  { below: Number.POSITIVE_INFINITY, level: "high", label: t("weeklyMuscles.high") },
 ];
 
 function weeklyMuscleSets() {
@@ -35,12 +36,12 @@ function describeWeeklyMuscles(totals) {
 
 export function renderWeeklyMuscleCard() {
   const totals = weeklyMuscleSets();
-  if (totals.length === 0) return renderCardMessage("Sobald du diese Woche trainierst, siehst du hier, welche Muskeln wie viel gearbeitet haben.");
+  if (totals.length === 0) return renderCardMessage(t("weeklyMuscles.empty"));
   const levels = Object.fromEntries(totals.map(([muscle, sets]) => [muscle, WEEKLY_SET_LEVELS.find((level) => sets < level.below).level]));
   const legend = WEEKLY_SET_LEVELS.map((level) => `
     <li class="level-legend-item"><span class="muscle-swatch is-${level.level}" aria-hidden="true"></span>${level.label}</li>`).join("");
   return `
-    <div class="muscle-figures" role="img" aria-label="${escapeHtml(`Sätze pro Muskel diese Woche: ${describeWeeklyMuscles(totals)}`)}">${renderMuscleLevels(levels)}</div>
+    <div class="muscle-figures" role="img" aria-label="${escapeHtml(t("weeklyMuscles.aria", { summary: describeWeeklyMuscles(totals) }))}">${renderMuscleLevels(levels)}</div>
     <ul class="level-legend">${legend}</ul>
-    <p class="card-footnote">Meiste Sätze: ${escapeHtml(describeWeeklyMuscles(totals.slice(0, 4)))}</p>`;
+    <p class="card-footnote">${escapeHtml(t("weeklyMuscles.most", { summary: describeWeeklyMuscles(totals.slice(0, 4)) }))}</p>`;
 }

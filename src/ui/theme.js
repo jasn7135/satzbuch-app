@@ -1,10 +1,12 @@
+import { t } from "../i18n/i18n.js";
+
 const THEME_STORAGE_KEY = "formline-theme";
 const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
 
 export const THEME_OPTIONS = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Hell" },
-  { value: "dark", label: "Dunkel" },
+  { value: "system", label: t("theme.system") },
+  { value: "light", label: t("theme.light") },
+  { value: "dark", label: t("theme.dark") },
 ];
 
 function isThemePreference(value) {

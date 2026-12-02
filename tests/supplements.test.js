@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import "./helpers/german.js";
 import { normalizeSupplement, normalizeSupplements, validateSupplementDraft } from "../src/model/supplements.js";
 
 const validDraft = {

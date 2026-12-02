@@ -1,4 +1,5 @@
 import { state } from "../../app/state.js";
+import { t } from "../../i18n/i18n.js";
 import { allSets, liftedVolume } from "../../model/sessions.js";
 import { renderRecordsCard } from "./records-card.js";
 import { statsElements } from "./stats-screen.js";
@@ -8,17 +9,17 @@ import { ICONS } from "../../svg/icons.js";
 import { evenCeiling, niceCeiling, renderBarChart, renderChart } from "../../ui/charts.js";
 import { renderCardMessage, renderTileGrid, setCardHtml, setTileValue } from "../../ui/components.js";
 import { addDays, daysBetween, parseIsoDate, startOfWeek, toIsoDate } from "../../utils/dates.js";
-import { chartDateFormat, countLabel, formatInteger, formatNumber, formatSigned, formatTonnes, fullDateFormat } from "../../utils/format.js";
+import { chartDateFormat, formatInteger, formatSigned, formatTonnes, fullDateFormat } from "../../utils/format.js";
 import { sum } from "../../utils/numbers.js";
 
 const CHART_WEEKS = 12;
 const COMPARISON_WEEKS = 4;
 
 const TRAINING_TILES = [
-  { id: "stat-total", label: "Trainings" },
-  { id: "stat-week", label: "Diese Woche" },
-  { id: "stat-all-sets", label: "Sätze" },
-  { id: "stat-all-volume", label: "Bewegt (kg)" },
+  { id: "stat-total", label: t("training.tile.total") },
+  { id: "stat-week", label: t("training.tile.week") },
+  { id: "stat-all-sets", label: t("training.tile.sets") },
+  { id: "stat-all-volume", label: t("training.tile.volume") },
 ];
 
 function trainingStats() {
@@ -50,50 +51,50 @@ function weeklyTotals() {
 }
 
 function weekName(week, isCurrent) {
-  return isCurrent ? "Diese Woche" : `Woche ab ${chartDateFormat.format(week.start)}`;
+  return isCurrent ? t("training.tile.week") : t("training.weekFrom", { date: chartDateFormat.format(week.start) });
 }
 
 function weekLabels(weeks) {
-  return weeks.map((week, index) => (index === weeks.length - 1 ? "Jetzt" : chartDateFormat.format(week.start)));
+  return weeks.map((week, index) => (index === weeks.length - 1 ? t("training.now") : chartDateFormat.format(week.start)));
 }
 
 function renderFrequencyCard(weeks) {
   const values = weeks.map((week) => week.trainings);
-  if (sum(values) === 0) return renderCardMessage("Sobald du trainierst, siehst du hier, wie regelmäßig du in den letzten 12 Wochen dabei warst.");
+  if (sum(values) === 0) return renderCardMessage(t("training.frequencyEmpty"));
   const average = Math.round((sum(values) / values.length) * 10) / 10;
   const chart = renderBarChart({
     values,
     labels: weekLabels(weeks),
-    readouts: weeks.map((week, index) => `${weekName(week, index === weeks.length - 1)}: ${countLabel(week.trainings, "Training", "Trainings")}`),
+    readouts: weeks.map((week, index) => `${weekName(week, index === weeks.length - 1)}: ${t("count.workouts", { count: week.trainings })}`),
     scale: evenCeiling,
     formatTick: formatInteger,
-    ariaLabel: `Trainings pro Woche, im Schnitt ${formatNumber(average)}`,
+    ariaLabel: t("training.frequencyAria", { average }),
   });
-  return renderChart({ headline: `Ø ${formatNumber(average)} Trainings pro Woche`, caption: "Trainings pro Woche, letzte 12 Wochen", ...chart });
+  return renderChart({ headline: t("training.frequencyHeadline", { average }), caption: t("training.frequencyCaption"), ...chart });
 }
 
 function describeVolumeTrend(values) {
   const completed = values.slice(0, -1);
   const recent = sum(completed.slice(-COMPARISON_WEEKS));
   const before = sum(completed.slice(-2 * COMPARISON_WEEKS, -COMPARISON_WEEKS));
-  if (before === 0) return `${formatTonnes(recent)} in den letzten 4 Wochen`;
+  if (before === 0) return t("training.volumeRecent", { volume: formatTonnes(recent) });
   const change = Math.round(((recent - before) / before) * 100);
-  if (change === 0) return "Gleich viel wie in den 4 Wochen davor";
-  return `${formatSigned(change, "%")} zu den 4 Wochen davor`;
+  if (change === 0) return t("training.volumeSame");
+  return t("training.volumeChange", { change: formatSigned(change, "%") });
 }
 
 function renderVolumeCard(weeks) {
   const values = weeks.map((week) => week.volume);
-  if (sum(values) === 0) return renderCardMessage("Hier erscheint, wie viel Gewicht du pro Woche bewegst, sobald du Sätze mit Gewicht einträgst.");
+  if (sum(values) === 0) return renderCardMessage(t("training.volumeEmpty"));
   const chart = renderBarChart({
     values,
     labels: weekLabels(weeks),
     readouts: weeks.map((week, index) => `${weekName(week, index === weeks.length - 1)}: ${formatTonnes(week.volume)}`),
     scale: niceCeiling,
     formatTick: formatTonnes,
-    ariaLabel: "Bewegtes Gewicht pro Woche, letzte 12 Wochen",
+    ariaLabel: t("training.volumeAria"),
   });
-  return renderChart({ headline: describeVolumeTrend(values), caption: "Bewegtes Gewicht pro Woche (Gewicht × Wiederholungen)", ...chart });
+  return renderChart({ headline: describeVolumeTrend(values), caption: t("training.volumeCaption"), ...chart });
 }
 
 export function renderTrainingPanel() {
@@ -101,20 +102,20 @@ export function renderTrainingPanel() {
     <div class="stats-panel" id="stats-panel-training" role="tabpanel" aria-labelledby="segment-training">
       ${renderTileGrid(TRAINING_TILES)}
       <p class="note" id="since-note"></p>
-      <h2 class="section-title">Muskeln diese Woche</h2>
+      <h2 class="section-title">${t("training.musclesThisWeek")}</h2>
       <section class="group muscle-section" id="weekly-muscle-card"></section>
-      <h2 class="section-title">Letzte 12 Wochen</h2>
+      <h2 class="section-title">${t("training.last12Weeks")}</h2>
       <div class="card-stack">
         <section class="group chart-card" id="frequency-card"></section>
         <section class="group chart-card" id="volume-card"></section>
       </div>
-      <h2 class="section-title">Bestleistungen</h2>
+      <h2 class="section-title">${t("training.records")}</h2>
       <section class="group" id="records-card"></section>
-      <p class="note">Rechts steht dein geschätztes Maximum für eine Wiederholung, darunter der Satz, aus dem es stammt.</p>
-      <h2 class="section-title">Kraftprognose</h2>
+      <p class="note">${t("training.recordsNote")}</p>
+      <h2 class="section-title">${t("training.forecast")}</h2>
       <section class="group" id="forecast-card"></section>
       <details class="explainer" id="forecast-explainer" hidden>
-        <summary>${ICONS.chevron}So rechnet die Prognose</summary>
+        <summary>${ICONS.chevron}${t("training.forecastExplainer")}</summary>
         <p class="note" id="forecast-note"></p>
       </details>
     </div>`;
@@ -128,8 +129,8 @@ export function renderTrainingStats() {
   setTileValue("stat-all-sets", totals.sets);
   setTileValue("stat-all-volume", totals.volume);
   statsElements.sinceNote.textContent = totals.firstDate
-    ? `Dabei seit ${fullDateFormat.format(parseIsoDate(totals.firstDate))}.`
-    : "Deine Statistik füllt sich mit dem ersten Training.";
+    ? t("training.since", { date: fullDateFormat.format(parseIsoDate(totals.firstDate)) })
+    : t("training.statsEmpty");
   setCardHtml(statsElements.weeklyMuscleCard, renderWeeklyMuscleCard());
   setCardHtml(statsElements.frequencyCard, renderFrequencyCard(weeks));
   setCardHtml(statsElements.volumeCard, renderVolumeCard(weeks));

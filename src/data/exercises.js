@@ -1,48 +1,56 @@
+import { libraryName, libraryNamesInAllLanguages } from "../i18n/library.js";
+
+function muscle(id, germanLabel) {
+  return { label: libraryName("muscles", id, germanLabel) };
+}
+
 export const MUSCLES = Object.freeze({
-  chest: { label: "Brust" },
-  frontDelts: { label: "Vordere Schulter" },
-  sideDelts: { label: "Seitliche Schulter" },
-  rearDelts: { label: "Hintere Schulter" },
-  traps: { label: "Trapez" },
-  upperBack: { label: "Oberer Rücken" },
-  lats: { label: "Latissimus" },
-  lowerBack: { label: "Unterer Rücken" },
-  biceps: { label: "Bizeps" },
-  triceps: { label: "Trizeps" },
-  forearms: { label: "Unterarme" },
-  abs: { label: "Gerader Bauch" },
-  obliques: { label: "Schräge Bauchmuskeln" },
-  glutes: { label: "Gesäß" },
-  quads: { label: "Quadrizeps" },
-  hamstrings: { label: "Beinbeuger" },
-  adductors: { label: "Adduktoren" },
-  calves: { label: "Waden" },
+  chest: muscle("chest", "Brust"),
+  frontDelts: muscle("frontDelts", "Vordere Schulter"),
+  sideDelts: muscle("sideDelts", "Seitliche Schulter"),
+  rearDelts: muscle("rearDelts", "Hintere Schulter"),
+  traps: muscle("traps", "Trapez"),
+  upperBack: muscle("upperBack", "Oberer Rücken"),
+  lats: muscle("lats", "Latissimus"),
+  lowerBack: muscle("lowerBack", "Unterer Rücken"),
+  biceps: muscle("biceps", "Bizeps"),
+  triceps: muscle("triceps", "Trizeps"),
+  forearms: muscle("forearms", "Unterarme"),
+  abs: muscle("abs", "Gerader Bauch"),
+  obliques: muscle("obliques", "Schräge Bauchmuskeln"),
+  glutes: muscle("glutes", "Gesäß"),
+  quads: muscle("quads", "Quadrizeps"),
+  hamstrings: muscle("hamstrings", "Beinbeuger"),
+  adductors: muscle("adductors", "Adduktoren"),
+  calves: muscle("calves", "Waden"),
 });
 
 export const MUSCLE_GROUPS = Object.freeze([
-  { id: "chest", label: "Brust", defaultMuscles: ["chest"] },
-  { id: "back", label: "Rücken", defaultMuscles: ["lats", "upperBack"] },
-  { id: "legs", label: "Beine", defaultMuscles: ["quads", "glutes"] },
-  { id: "shoulders", label: "Schultern", defaultMuscles: ["frontDelts", "sideDelts"] },
-  { id: "arms", label: "Arme", defaultMuscles: ["biceps"] },
-  { id: "core", label: "Bauch", defaultMuscles: ["abs"] },
-  { id: "fullbody", label: "Ganzkörper", defaultMuscles: ["quads", "glutes", "frontDelts"] },
+  { id: "chest", label: libraryName("groups", "chest", "Brust"), defaultMuscles: ["chest"] },
+  { id: "back", label: libraryName("groups", "back", "Rücken"), defaultMuscles: ["lats", "upperBack"] },
+  { id: "legs", label: libraryName("groups", "legs", "Beine"), defaultMuscles: ["quads", "glutes"] },
+  { id: "shoulders", label: libraryName("groups", "shoulders", "Schultern"), defaultMuscles: ["frontDelts", "sideDelts"] },
+  { id: "arms", label: libraryName("groups", "arms", "Arme"), defaultMuscles: ["biceps"] },
+  { id: "core", label: libraryName("groups", "core", "Bauch"), defaultMuscles: ["abs"] },
+  { id: "fullbody", label: libraryName("groups", "fullbody", "Ganzkörper"), defaultMuscles: ["quads", "glutes", "frontDelts"] },
 ]);
 
 export const EQUIPMENT = Object.freeze({
-  barbell: "Langhantel",
-  dumbbell: "Kurzhantel",
-  cable: "Kabelzug",
-  machine: "Maschine",
-  bodyweight: "Körpergewicht",
-  ezbar: "SZ-Stange",
-  smith: "Multipresse",
-  kettlebell: "Kettlebell",
-  band: "Widerstandsband",
+  barbell: libraryName("equipment", "barbell", "Langhantel"),
+  dumbbell: libraryName("equipment", "dumbbell", "Kurzhantel"),
+  cable: libraryName("equipment", "cable", "Kabelzug"),
+  machine: libraryName("equipment", "machine", "Maschine"),
+  bodyweight: libraryName("equipment", "bodyweight", "Körpergewicht"),
+  ezbar: libraryName("equipment", "ezbar", "SZ-Stange"),
+  smith: libraryName("equipment", "smith", "Multipresse"),
+  kettlebell: libraryName("equipment", "kettlebell", "Kettlebell"),
+  band: libraryName("equipment", "band", "Widerstandsband"),
 });
 
-function exercise(id, name, group, equipment, primary, secondary = [], aliases = []) {
-  return Object.freeze({ id, name, group, equipment, primary: Object.freeze(primary), secondary: Object.freeze(secondary), aliases: Object.freeze(aliases) });
+function exercise(id, germanName, group, equipment, primary, secondary = [], aliases = []) {
+  const name = libraryName("exercises", id, germanName);
+  const otherNames = libraryNamesInAllLanguages("exercises", id, germanName).filter((candidate) => candidate !== name);
+  return Object.freeze({ id, name, group, equipment, primary: Object.freeze(primary), secondary: Object.freeze(secondary), aliases: Object.freeze([...aliases, ...otherNames]) });
 }
 
 export const EXERCISES = Object.freeze([

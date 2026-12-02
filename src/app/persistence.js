@@ -1,4 +1,5 @@
 import { LOCAL_STORAGE_KEY } from "../config/limits.js";
+import { t } from "../i18n/i18n.js";
 import { normalizeAppData } from "../model/app-data.js";
 import { migrateAppData } from "../model/migrations.js";
 
@@ -23,7 +24,7 @@ function readStoredData() {
   try {
     rawText = localStorage.getItem(LOCAL_STORAGE_KEY);
   } catch {
-    storageProblem = "Dieser Browser blockiert das Speichern. Einträge gehen beim Schließen verloren.";
+    storageProblem = t("storage.blocked");
     return {};
   }
   if (!rawText) return {};
@@ -32,8 +33,8 @@ function readStoredData() {
     return parsed && typeof parsed === "object" ? parsed : {};
   } catch {
     storageProblem = preserveCopy(UNREADABLE_STORAGE_KEY, rawText)
-      ? "Gespeicherte Daten waren beschädigt und wurden beiseitegelegt. Stell bei Bedarf eine Sicherung wieder her."
-      : "Gespeicherte Daten waren beschädigt. Stell bei Bedarf eine Sicherung wieder her.";
+      ? t("storage.corruptPreserved")
+      : t("storage.corrupt");
     return {};
   }
 }
@@ -55,7 +56,7 @@ export function loadAppData() {
   if (migration.isFromNewerVersion) {
     isNewerVersionData = true;
     preserveCopy(NEWER_VERSION_STORAGE_KEY, JSON.stringify(raw));
-    storageProblem = "Deine Daten stammen aus einer neueren Formline-Version. Damit nichts verloren geht, speichert diese Version nichts. Lade die App neu.";
+    storageProblem = t("storage.newerVersion");
   }
   return normalizeAppData(migration.data);
 }

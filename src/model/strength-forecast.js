@@ -1,5 +1,6 @@
 import { state } from "../app/state.js";
 import { ageInYears } from "./body-metrics.js";
+import { t } from "../i18n/i18n.js";
 import { estimateOneRepMax } from "./strength.js";
 import { addDays, daysBetween, parseIsoDate, toIsoDate } from "../utils/dates.js";
 import { linearTrend } from "../utils/statistics.js";
@@ -25,10 +26,10 @@ const STRENGTH_RATIOS = {
 };
 
 const LIFT_TYPES = [
-  { type: "bench", label: "Bankdrücken (Langhantel)", include: /bankdr|bench/, exclude: /schräg|schraeg|negativ|kurzhantel|\bkh\b|incline|decline|dumbbell|maschine|machine|multipresse|eng/ },
-  { type: "squat", label: "Kniebeuge (Langhantel)", include: /kniebeug|squat/, exclude: /front|goblet|bulgar|hack|split|smith|multipresse|maschine|einbein|pendel|belt|zercher|pistol|sissy/ },
-  { type: "deadlift", label: "Kreuzheben", include: /kreuzheb|deadlift/, exclude: /rumän|rumaen|romanian|\brdl\b|gestreckt|stiff|einbein|trap|hex/ },
-  { type: "press", label: "Schulterdrücken (Langhantel)", include: /schulterdr|military|overhead|\bohp\b/, exclude: /kurzhantel|\bkh\b|maschine|machine|multipresse|dumbbell|arnold/ },
+  { type: "bench", label: t("lift.bench"), include: /bankdr|bench/, exclude: /schräg|schraeg|schuin|negativ|kurzhantel|\bkh\b|incline|decline|dumbbell|maschine|machine|multipresse|smith|eng|close|smal/ },
+  { type: "squat", label: t("lift.squat"), include: /kniebeug|squat/, exclude: /front|goblet|bulgar|hack|split|smith|multipresse|maschine|einbein|pendel|belt|zercher|pistol|sissy/ },
+  { type: "deadlift", label: t("lift.deadlift"), include: /kreuzheb|deadlift/, exclude: /rumän|rumaen|romanian|roemeen|\brdl\b|gestreckt|stiff|einbein|trap|hex/ },
+  { type: "press", label: t("lift.press"), include: /schulterdr|schouderdr|military|overhead|\bohp\b/, exclude: /kurzhantel|\bkh\b|maschine|machine|multipresse|smith|dumbbell|arnold|triceps/ },
 ];
 
 function bestEstimate(sets) {
@@ -57,7 +58,7 @@ export function forecastCandidates() {
     }
   }
   return [...byId.values()]
-    .map((candidate) => ({ ...candidate, name: planNames.get(candidate.id) || candidate.name || "Übung" }))
+    .map((candidate) => ({ ...candidate, name: planNames.get(candidate.id) || candidate.name || t("exercise.fallbackName") }))
     .sort((first, second) => second.points.length - first.points.length);
 }
 
@@ -134,9 +135,9 @@ export function forecastStrength(points, lift) {
 export function missingForecastInputs() {
   const { bodyWeight, sex, experience, birthDate } = state.profile;
   return [
-    bodyWeight === null ? "Körpergewicht" : "",
-    sex ? "" : "Geschlecht",
-    experience ? "" : "Trainingserfahrung",
-    birthDate ? "" : "Geburtsdatum",
+    bodyWeight === null ? t("body.weight") : "",
+    sex ? "" : t("body.sex"),
+    experience ? "" : t("body.experience"),
+    birthDate ? "" : t("bodyFat.missing.birthDate"),
   ].filter(Boolean);
 }

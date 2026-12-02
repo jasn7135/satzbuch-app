@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
+import "./helpers/german.js";
 import { normalizeHydration, parseWaterGoal, waterOn, withWaterAdded } from "../src/model/hydration.js";
 import { upperLimitCheck } from "../src/model/upper-limit.js";
 

@@ -1,5 +1,28 @@
+import { currentLocale } from "../i18n/i18n.js";
+
+function numberSeparators() {
+  const parts = new Intl.NumberFormat(currentLocale()).formatToParts(10000.5);
+  const valueOf = (type) => parts.find((part) => part.type === type).value;
+  return { group: valueOf("group"), decimal: valueOf("decimal") };
+}
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+/**
+ * Removes thousands separators of the active language ("1.000" in German, "1,000" in English),
+ * then accepts either "," or "." as the decimal mark.
+ */
+function normalizeDecimalText(compact) {
+  const { group, decimal } = numberSeparators();
+  const grouped = new RegExp(`^\\d{1,3}(${escapeRegExp(group)}\\d{3})+(${escapeRegExp(decimal)}\\d+)?$`);
+  const ungrouped = grouped.test(compact) ? compact.split(group).join("") : compact;
+  return ungrouped.replace(",", ".");
+}
+
 export function parseNumber(text) {
-  const value = Number.parseFloat(String(text).replace(",", "."));
+  const value = Number.parseFloat(normalizeDecimalText(String(text).replace(/\s/g, "")));
   return Number.isFinite(value) && value >= 0 ? value : null;
 }
 
@@ -16,20 +39,18 @@ export function roundToStep(value, step) {
 }
 
 /**
- * Reads a positive decimal as people type it in German: "2,5", "2.5" and the
- * grouped "1.000" or "1.000,5". Returns null for an empty field and NaN for anything else.
+ * Reads a positive decimal as people type it in the active language: "2,5", "2.5" and
+ * grouped numbers such as "1.000,5" (German) or "1,000.5" (English).
+ * Returns null for an empty field and NaN for anything else.
  */
 export function parseLocaleDecimal(text) {
   const compact = String(text ?? "").replace(/\s/g, "");
   if (compact === "") return null;
-  const ungrouped = /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(compact) ? compact.replace(/\./g, "") : compact;
-  const normalized = ungrouped.replace(",", ".");
+  const normalized = normalizeDecimalText(compact);
   return /^\d+(\.\d+)?$/.test(normalized) ? Number(normalized) : Number.NaN;
 }
 
 export function parseWholeNumber(text) {
-  const compact = String(text).replace(/\s/g, "");
-  const withoutGrouping = /^\d{1,3}(\.\d{3})+$/.test(compact) ? compact.replace(/\./g, "") : compact;
-  const value = parseNumber(withoutGrouping);
+  const value = parseNumber(text);
   return value === null ? Number.NaN : Math.round(value);
 }

@@ -3,6 +3,7 @@ import { state } from "../../app/state.js";
 import { FOOD_NAME_MAX_LENGTH, MAX_ENTRY_GRAMS, MAX_ENTRY_KCAL, MAX_ENTRY_MACRO_GRAMS } from "../../config/limits.js";
 import { MACROS } from "../../config/options.js";
 import { FOODS } from "../../data/foods.js";
+import { t } from "../../i18n/i18n.js";
 import { MEALS } from "../../model/meal-plan.js";
 import { caloriesFromMacros, isValidClockTime, isValidEntryCalories, isValidEntryGrams, isValidMacroGrams, normalizeNutritionEntry } from "../../model/nutrition.js";
 import { openCustomFoodForm } from "./custom-food-sheet.js";
@@ -37,7 +38,7 @@ function renderEntryField(id, label, unit, value, inputMode) {
 function renderTimeField(time) {
   return `
     <label class="form-row" for="entry-time">
-      <span class="form-label">Uhrzeit</span>
+      <span class="form-label">${t("entry.time")}</span>
       <input class="form-input" id="entry-time" type="time" value="${escapeHtml(time)}">
     </label>`;
 }
@@ -45,8 +46,8 @@ function renderTimeField(time) {
 function renderMealField(meal) {
   return `
     <div class="form-row">
-      <span class="form-label">Mahlzeit</span>
-      ${renderMenuSelect("entry-meal", "data-entry-meal", MEAL_OPTIONS, meal, "Mahlzeit")}
+      <span class="form-label">${t("entry.meal")}</span>
+      ${renderMenuSelect("entry-meal", "data-entry-meal", MEAL_OPTIONS, meal, t("entry.meal"))}
     </div>`;
 }
 
@@ -55,12 +56,12 @@ function isPlanning(draft) {
 }
 
 function describeSheetTitle(draft) {
-  if (isPlanning(draft)) return draft.id ? "Geplantes Essen" : "Zum Essensplan";
-  return draft.id ? "Eintrag bearbeiten" : "Neuer Eintrag";
+  if (isPlanning(draft)) return draft.id ? t("entry.title.plannedItem") : t("entry.title.addToPlan");
+  return draft.id ? t("entry.title.edit") : t("entry.title.new");
 }
 
 function describeSheetContext(draft) {
-  if (isPlanning(draft)) return `${WEEKDAYS[draft.weekday]} · Essensplan`;
+  if (isPlanning(draft)) return t("entry.context.plan", { weekday: WEEKDAYS[draft.weekday] });
   return `${describeRelativeDay(state.nutritionDate)}, ${fullDateFormat.format(parseIsoDate(state.nutritionDate))}`;
 }
 
@@ -89,25 +90,25 @@ function readFormSnapshot() {
 function renderNutritionEntrySheet(values, { showSuggestions }) {
   const draft = state.nutritionDraft;
   const macroFields = MACROS.map((macro) => renderEntryField(`entry-${macro.key}`, macro.label, "g", values[macro.key], "decimal")).join("");
-  const deleteLabel = isPlanning(draft) ? "Aus dem Plan entfernen" : "Eintrag löschen";
+  const deleteLabel = isPlanning(draft) ? t("entry.removeFromPlan") : t("entry.delete");
   const deleteButton = draft.id ? `<button class="button-destructive" id="delete-entry" type="button" data-action="delete-nutrition-entry">${deleteLabel}</button>` : "";
-  const placeholder = isPlanning(draft) ? "Was möchtest du essen?" : "Was hast du gegessen?";
+  const placeholder = isPlanning(draft) ? t("entry.placeholder.plan") : t("entry.placeholder.log");
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: describeSheetTitle(draft), confirmAction: "save-nutrition-entry", confirmLabel: "Sichern", backAction: isPlanning(draft) ? "back-to-meal-plan" : "" })}
+    ${renderSheetHeader({ title: describeSheetTitle(draft), confirmAction: "save-nutrition-entry", confirmLabel: t("common.save"), backAction: isPlanning(draft) ? "back-to-meal-plan" : "" })}
     <div class="sheet-body">
       <p class="sheet-context">${escapeHtml(describeSheetContext(draft))}</p>
       <label class="search-field food-field">
         ${ICONS.search}
-        <input id="entry-name" type="search" value="${escapeHtml(values.name)}" placeholder="${placeholder}" maxlength="${FOOD_NAME_MAX_LENGTH}" autocomplete="off" enterkeyhint="done" aria-label="Lebensmittel oder Gericht">
+        <input id="entry-name" type="search" value="${escapeHtml(values.name)}" placeholder="${placeholder}" maxlength="${FOOD_NAME_MAX_LENGTH}" autocomplete="off" enterkeyhint="done" aria-label="${t("entry.nameLabel")}">
       </label>
       <div id="food-suggestions">${showSuggestions ? renderFoodSuggestions(values.name) : ""}</div>
       <div class="group">
-        ${renderEntryField("entry-grams", "Menge", "g", values.grams, "numeric")}
-        ${renderEntryField("entry-kcal", "Kalorien", "kcal", values.kcal, "numeric")}
+        ${renderEntryField("entry-grams", t("entry.amount"), "g", values.grams, "numeric")}
+        ${renderEntryField("entry-kcal", t("entry.calories"), "kcal", values.kcal, "numeric")}
         ${macroFields}
         ${isPlanning(draft) ? renderMealField(values.meal) : renderTimeField(values.time)}
       </div>
-      <p class="note">Wählst du einen Vorschlag, rechnet Formline Kalorien und Makros passend zur Menge. Die Nährwerte der Liste sind Durchschnittswerte, genauer ist die Packungsangabe. Lässt du Kalorien leer, werden sie aus den Makros berechnet.</p>
+      <p class="note">${t("entry.note")}</p>
       <div class="sheet-actions">${deleteButton}</div>
     </div>`;
 }
@@ -228,16 +229,16 @@ function readGrams(id, label) {
   const text = document.getElementById(id).value.trim();
   if (text === "") return { value: 0 };
   const grams = parseNumber(text);
-  return isValidMacroGrams(grams) ? { value: Math.round(grams * 10) / 10 } : { error: `${label}: Gib einen Wert zwischen 0 und ${MAX_ENTRY_MACRO_GRAMS} g ein.` };
+  return isValidMacroGrams(grams) ? { value: Math.round(grams * 10) / 10 } : { error: t("entry.error.macroRange", { label, max: MAX_ENTRY_MACRO_GRAMS }) };
 }
 
 function readWhenField(draft) {
   if (isPlanning(draft)) {
     const meal = document.getElementById("entry-meal").value;
-    return MEALS.some((candidate) => candidate.id === meal) ? { meal } : { error: "Wähle eine Mahlzeit aus." };
+    return MEALS.some((candidate) => candidate.id === meal) ? { meal } : { error: t("entry.error.meal") };
   }
   const time = document.getElementById("entry-time").value;
-  return isValidClockTime(time) ? { time } : { error: "Wähle eine Uhrzeit aus." };
+  return isValidClockTime(time) ? { time } : { error: t("entry.error.time") };
 }
 
 function readNutritionForm(draft) {
@@ -249,14 +250,14 @@ function readNutritionForm(draft) {
   }
   const kcalText = document.getElementById("entry-kcal").value.trim();
   fields.kcal = kcalText === "" ? caloriesFromMacros(fields) : parseWholeNumber(kcalText);
-  if (!isValidEntryCalories(fields.kcal)) return { error: `Gib zwischen 0 und ${formatInteger(MAX_ENTRY_KCAL)} kcal ein.` };
-  if (fields.kcal === 0 && caloriesFromMacros(fields) === 0) return { error: "Trag Kalorien oder mindestens einen Makro-Wert ein." };
+  if (!isValidEntryCalories(fields.kcal)) return { error: t("entry.error.kcalRange", { max: formatInteger(MAX_ENTRY_KCAL) }) };
+  if (fields.kcal === 0 && caloriesFromMacros(fields) === 0) return { error: t("entry.error.empty") };
   const when = readWhenField(draft);
   if (when.error) return { error: when.error };
   Object.assign(fields, when);
   const gramsText = document.getElementById("entry-grams").value.trim();
   fields.grams = gramsText === "" ? null : parseWholeNumber(gramsText);
-  if (fields.grams !== null && !isValidEntryGrams(fields.grams)) return { error: `Menge: Gib zwischen 1 und ${formatInteger(MAX_ENTRY_GRAMS)} g ein.` };
+  if (fields.grams !== null && !isValidEntryGrams(fields.grams)) return { error: t("entry.error.gramsRange", { max: formatInteger(MAX_ENTRY_GRAMS) }) };
   fields.name = sanitizeName(document.getElementById("entry-name").value, FOOD_NAME_MAX_LENGTH);
   return { fields };
 }
@@ -264,7 +265,7 @@ function readNutritionForm(draft) {
 function saveLoggedEntry(draft, fields) {
   const entry = normalizeNutritionEntry({ id: draft.id ?? createId(), date: state.nutritionDate, ...fields });
   if (!entry) {
-    showToast("Der Eintrag konnte nicht gespeichert werden.");
+    showToast(t("entry.error.save"));
     return;
   }
   const previous = state.nutrition.entries.find((existing) => existing.id === entry.id);
@@ -293,7 +294,7 @@ export function deleteNutritionEntry(button) {
   if (!draft?.id) return;
   if (!draft.isConfirmingDelete) {
     draft.isConfirmingDelete = true;
-    button.textContent = "Zum Löschen erneut tippen";
+    button.textContent = t("common.tapAgainToDelete");
     return;
   }
   if (isPlanning(draft)) {
@@ -303,5 +304,5 @@ export function deleteNutritionEntry(button) {
   replaceNutritionEntries(state.nutrition.entries.filter((entry) => entry.id !== draft.id));
   closeSheet();
   renderAfterNutritionChange();
-  showToast("Eintrag gelöscht");
+  showToast(t("common.entryDeleted"));
 }

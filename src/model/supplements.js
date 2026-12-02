@@ -1,4 +1,5 @@
 import { ADULT_UPPER_LIMITS } from "../data/upper-limits.js";
+import { currentLocale, t } from "../i18n/i18n.js";
 import { isIsoDate } from "../utils/dates.js";
 import { isSafeKey } from "../utils/ids.js";
 import { parseLocaleDecimal as parseDecimal } from "../utils/numbers.js";
@@ -12,34 +13,34 @@ export const MAX_STOCK_AMOUNT = 100000;
 export const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
 
 export const SUPPLEMENT_CATEGORIES = [
-  { value: "vitamin", label: "Vitamin" },
-  { value: "mineral", label: "Mineralstoff" },
-  { value: "protein", label: "Protein" },
-  { value: "creatine", label: "Kreatin" },
-  { value: "omega3", label: "Omega-3" },
-  { value: "electrolytes", label: "Elektrolyte" },
-  { value: "stimulant", label: "Koffein/Pre-Workout" },
-  { value: "other", label: "Sonstiges" },
+  { value: "vitamin", label: t("supplementCategory.vitamin") },
+  { value: "mineral", label: t("supplementCategory.mineral") },
+  { value: "protein", label: t("supplementCategory.protein") },
+  { value: "creatine", label: t("supplementCategory.creatine") },
+  { value: "omega3", label: t("supplementCategory.omega3") },
+  { value: "electrolytes", label: t("supplementCategory.electrolytes") },
+  { value: "stimulant", label: t("supplementCategory.stimulant") },
+  { value: "other", label: t("supplementCategory.other") },
 ];
 
 export const DOSE_UNITS = [
   { value: "mg", label: "mg", max: 20000, isCountable: false },
   { value: "ug", label: "µg", max: 100000, isCountable: false },
-  { value: "iu", label: "IE", max: 100000, isCountable: false },
+  { value: "iu", label: t("doseUnit.iu"), max: 100000, isCountable: false },
   { value: "g", label: "g", max: 200, isCountable: true },
   { value: "ml", label: "ml", max: 1000, isCountable: true },
-  { value: "capsule", label: "Kapseln", singular: "Kapsel", max: 20, isCountable: true },
-  { value: "tablet", label: "Tabletten", singular: "Tablette", max: 20, isCountable: true },
-  { value: "scoop", label: "Messlöffel", max: 10, isCountable: true },
+  { value: "capsule", label: t("doseUnit.capsule"), singular: t("doseUnit.capsule.one"), max: 20, isCountable: true },
+  { value: "tablet", label: t("doseUnit.tablet"), singular: t("doseUnit.tablet.one"), max: 20, isCountable: true },
+  { value: "scoop", label: t("doseUnit.scoop"), max: 10, isCountable: true },
 ];
 
 export const INTAKE_TIMES = [
-  { value: "morning", label: "Morgens" },
-  { value: "noon", label: "Mittags" },
-  { value: "evening", label: "Abends" },
-  { value: "preWorkout", label: "Vor dem Training" },
-  { value: "postWorkout", label: "Nach dem Training" },
-  { value: "bedtime", label: "Vor dem Schlafen" },
+  { value: "morning", label: t("intakeTime.morning") },
+  { value: "noon", label: t("intakeTime.noon") },
+  { value: "evening", label: t("intakeTime.evening") },
+  { value: "preWorkout", label: t("intakeTime.preWorkout") },
+  { value: "postWorkout", label: t("intakeTime.postWorkout") },
+  { value: "bedtime", label: t("intakeTime.bedtime") },
 ];
 
 const DOSE_DECIMALS = 1000;
@@ -125,16 +126,16 @@ export function normalizeSupplements(rawItems) {
 }
 
 function formatLimit(value) {
-  return new Intl.NumberFormat("de-DE", { maximumFractionDigits: 3 }).format(value);
+  return new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 3 }).format(value);
 }
 
 function validateDoseInput(amountText, unitValue) {
   const unit = doseUnit(unitValue);
-  if (!unit) return { error: "Wähle eine Einheit aus der Liste." };
+  if (!unit) return { error: t("supplementForm.error.unit") };
   const amount = parseDecimal(amountText);
-  if (amount === null) return { error: "Trag die Dosis ein, die du pro Einnahme nimmst." };
-  if (!Number.isFinite(amount) || amount <= 0) return { error: "Die Dosis muss eine Zahl größer als 0 sein, zum Beispiel 2,5." };
-  if (amount > unit.max) return { error: `Das wirkt zu hoch. Erlaubt sind höchstens ${formatLimit(unit.max)} ${unit.label} pro Einnahme.` };
+  if (amount === null) return { error: t("supplementForm.error.doseEmpty") };
+  if (!Number.isFinite(amount) || amount <= 0) return { error: t("supplementForm.error.doseInvalid") };
+  if (amount > unit.max) return { error: t("supplementForm.error.doseTooHigh", { max: formatLimit(unit.max), unit: unit.label }) };
   return { value: { amount: roundDose(amount), unit: unitValue } };
 }
 
@@ -145,10 +146,10 @@ function validateStockInput(draft) {
   const remaining = remainingText === "" ? packageSize : parseDecimal(remainingText);
   const errors = {};
   if (!Number.isFinite(packageSize) || packageSize <= 0 || packageSize > MAX_STOCK_AMOUNT) {
-    errors.packageSize = `Gib die Packungsgröße als Zahl zwischen 0 und ${formatLimit(MAX_STOCK_AMOUNT)} an.`;
+    errors.packageSize = t("supplementForm.error.packageSize", { max: formatLimit(MAX_STOCK_AMOUNT) });
   }
   if (remainingText !== "" && (!Number.isFinite(remaining) || remaining < 0 || remaining > MAX_STOCK_AMOUNT)) {
-    errors.remaining = "Der Restbestand muss eine Zahl ab 0 sein.";
+    errors.remaining = t("supplementForm.error.remaining");
   }
   if (Object.keys(errors).length) return { errors };
   return { value: { packageSize: roundDose(packageSize), remaining: roundDose(remaining) } };
@@ -161,16 +162,16 @@ function validateStockInput(draft) {
 export function validateSupplementDraft(draft) {
   const errors = {};
   const name = sanitizeName(String(draft.name ?? ""), SUPPLEMENT_NAME_MAX_LENGTH);
-  if (!name) errors.name = "Gib dem Supplement einen Namen.";
-  if (!isOneOf(SUPPLEMENT_CATEGORIES, draft.category)) errors.category = "Wähle eine Kategorie aus der Liste.";
+  if (!name) errors.name = t("supplementForm.error.name");
+  if (!isOneOf(SUPPLEMENT_CATEGORIES, draft.category)) errors.category = t("supplementForm.error.category");
   const dose = validateDoseInput(draft.amount, draft.unit);
   if (dose.error) errors.amount = dose.error;
   const times = normalizeTimes(draft.times);
-  if (times.length === 0) errors.times = "Wähle mindestens einen Einnahmezeitpunkt.";
+  if (times.length === 0) errors.times = t("supplementForm.error.times");
   const weekdays = normalizeWeekdays(draft.weekdays);
-  if (weekdays.length === 0) errors.weekdays = "Wähle mindestens einen Wochentag.";
+  if (weekdays.length === 0) errors.weekdays = t("supplementForm.error.weekdays");
   const note = String(draft.note ?? "").trim();
-  if (note.length > SUPPLEMENT_NOTE_MAX_LENGTH) errors.note = `Die Notiz darf höchstens ${SUPPLEMENT_NOTE_MAX_LENGTH} Zeichen lang sein.`;
+  if (note.length > SUPPLEMENT_NOTE_MAX_LENGTH) errors.note = t("supplementForm.error.note", { max: SUPPLEMENT_NOTE_MAX_LENGTH });
   const stock = validateStockInput(draft);
   Object.assign(errors, stock.errors);
   if (Object.keys(errors).length) return { errors };

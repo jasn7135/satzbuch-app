@@ -3,6 +3,7 @@ import { render, selectTab } from "../app/navigation.js";
 import { state } from "../app/state.js";
 import { EARLIEST_BIRTH_DATE, NAME_MAX_LENGTH } from "../config/limits.js";
 import { ACTIVITY_OPTIONS, EXPERIENCE_OPTIONS, isOptionValue, SEX_OPTIONS } from "../config/options.js";
+import { t } from "../i18n/i18n.js";
 import { isPlanEmpty } from "../model/plan.js";
 import { parseBodyWeight, parseHeight } from "../model/profile-input.js";
 import { isValidBirthDate, normalizeProfile } from "../model/profile.js";
@@ -78,61 +79,61 @@ const ONBOARDING_TEMPLATES = {
     <div class="ob-body">
       <div class="app-glyph" aria-hidden="true">${ICONS.training}</div>
       <p class="ob-greeting">${greeting(new Date())}.</p>
-      <h1 class="ob-title">Willkommen bei Formline</h1>
+      <h1 class="ob-title">${t("onboarding.welcome")}</h1>
       <ul class="feature-list">
-        ${renderFeature(ICONS.calendar, "Plan für jeden Wochentag", "Übungen wählst du aus einer Liste, samt Muskelkarte.", 0)}
-        ${renderFeature(ICONS.repeat, "Werte vom letzten Mal", "Gewicht und Wiederholungen sind vorausgefüllt. Du änderst nur, was anders ist.", 1)}
-        ${renderFeature(ICONS.nutrition, "Mahlzeiten und Makros", "Trag ein, was du isst. Vorschläge rechnen Kalorien und Makros mit.", 2)}
-        ${renderFeature(ICONS.chart, "Fortschritt im Blick", "Statistik und Prognose zeigen deine Entwicklung.", 3)}
+        ${renderFeature(ICONS.calendar, t("onboarding.feature.plan"), t("onboarding.feature.planText"), 0)}
+        ${renderFeature(ICONS.repeat, t("onboarding.feature.repeat"), t("onboarding.feature.repeatText"), 1)}
+        ${renderFeature(ICONS.nutrition, t("onboarding.feature.food"), t("onboarding.feature.foodText"), 2)}
+        ${renderFeature(ICONS.chart, t("onboarding.feature.progress"), t("onboarding.feature.progressText"), 3)}
       </ul>
     </div>
-    ${renderOnboardingFooter("Weiter")}`,
+    ${renderOnboardingFooter(t("onboarding.next"))}`,
   name: () => `
     <div class="ob-body">
-      <h1 class="ob-title">Wie heißt du?</h1>
-      <p class="ob-text">Dein Name erscheint in der Begrüßung und in deinem Profil.</p>
+      <h1 class="ob-title">${t("onboarding.nameTitle")}</h1>
+      <p class="ob-text">${t("onboarding.nameText")}</p>
       <div class="group">
-        <input class="ob-input" id="onboarding-name" value="${escapeHtml(state.onboarding.name)}" placeholder="Vor- und Nachname" maxlength="${NAME_MAX_LENGTH}" autocomplete="name" enterkeyhint="next" aria-label="Name">
+        <input class="ob-input" id="onboarding-name" value="${escapeHtml(state.onboarding.name)}" placeholder="${t("onboarding.namePlaceholder")}" maxlength="${NAME_MAX_LENGTH}" autocomplete="name" enterkeyhint="next" aria-label="${t("common.name")}">
       </div>
     </div>
-    ${renderOnboardingFooter("Weiter", { isDisabled: !state.onboarding.name })}`,
+    ${renderOnboardingFooter(t("onboarding.next"), { isDisabled: !state.onboarding.name })}`,
   birth: () => `
     <div class="ob-body">
-      <h1 class="ob-title">Wann hast du Geburtstag?</h1>
-      <p class="ob-text">Daraus berechnet dein Profil dein Alter. Du kannst das auch später eintragen.</p>
+      <h1 class="ob-title">${t("onboarding.birthTitle")}</h1>
+      <p class="ob-text">${t("onboarding.birthText")}</p>
       <div class="group">
         <div class="form-row">
-          <span class="form-label" id="onboarding-birth-label">Geburtsdatum</span>
-          <span class="date-display${state.onboarding.birthDate ? "" : " is-empty"}" id="onboarding-birth-display" aria-hidden="true">${state.onboarding.birthDate ? fullDateFormat.format(parseIsoDate(state.onboarding.birthDate)) : "Auswählen"}</span>
+          <span class="form-label" id="onboarding-birth-label">${t("profile.birthDate")}</span>
+          <span class="date-display${state.onboarding.birthDate ? "" : " is-empty"}" id="onboarding-birth-display" aria-hidden="true">${state.onboarding.birthDate ? fullDateFormat.format(parseIsoDate(state.onboarding.birthDate)) : t("common.select")}</span>
           <input class="date-input" id="onboarding-birth" type="date" value="${state.onboarding.birthDate}" min="${EARLIEST_BIRTH_DATE}" max="${toIsoDate(new Date())}" aria-labelledby="onboarding-birth-label">
         </div>
       </div>
     </div>
-    ${renderOnboardingFooter("Weiter", { isDisabled: !state.onboarding.birthDate, secondary: '<button class="button-plain" type="button" data-action="onboarding-skip">Später eintragen</button>' })}`,
+    ${renderOnboardingFooter(t("onboarding.next"), { isDisabled: !state.onboarding.birthDate, secondary: `<button class="button-plain" type="button" data-action="onboarding-skip">${t("onboarding.later")}</button>` })}`,
   body: () => `
     <div class="ob-body">
-      <h1 class="ob-title">Ein paar Eckdaten</h1>
-      <p class="ob-text">Damit schätzt Formline deine Entwicklung und deinen Kalorienbedarf realistisch ein. Alles ist freiwillig und im Profil änderbar.</p>
+      <h1 class="ob-title">${t("onboarding.bodyTitle")}</h1>
+      <p class="ob-text">${t("onboarding.bodyText")}</p>
       <div class="group">${renderWeightInput("onboarding", "data-onboarding-field", state.onboarding.bodyWeight)}${renderBodyFields("onboarding", "data-onboarding-field", state.onboarding)}</div>
     </div>
-    ${renderOnboardingFooter("Weiter", { secondary: '<button class="button-plain" type="button" data-action="onboarding-skip">Später eintragen</button>' })}`,
+    ${renderOnboardingFooter(t("onboarding.next"), { secondary: `<button class="button-plain" type="button" data-action="onboarding-skip">${t("onboarding.later")}</button>` })}`,
   plan: () => `
     <div class="ob-body">
-      <h1 class="ob-title">Wie möchtest du starten?</h1>
-      <p class="ob-text">Du kannst deinen Plan jederzeit unter „Bearbeiten“ ändern.</p>
-      <div class="choice-list" role="radiogroup" aria-label="Start">
-        ${renderPlanChoice("sample", "Beispielplan", "Push, Pull und Beine am Montag, Mittwoch und Freitag.")}
-        ${renderPlanChoice("own", "Eigener Plan", "Du trägst deine Übungen selbst ein.")}
+      <h1 class="ob-title">${t("onboarding.planTitle")}</h1>
+      <p class="ob-text">${t("onboarding.planText")}</p>
+      <div class="choice-list" role="radiogroup" aria-label="${t("onboarding.start")}">
+        ${renderPlanChoice("sample", t("onboarding.sample"), t("onboarding.sampleText"))}
+        ${renderPlanChoice("own", t("onboarding.own"), t("onboarding.ownText"))}
       </div>
     </div>
-    ${renderOnboardingFooter("Weiter")}`,
+    ${renderOnboardingFooter(t("onboarding.next"))}`,
   ready: () => `
     <div class="ob-body ob-centered">
       <div class="ready-mark" aria-hidden="true">${ICONS.check}</div>
-      <h1 class="ob-title">Alles bereit, ${escapeHtml(state.onboarding.name.split(" ")[0])}.</h1>
-      <p class="ob-text">Deine Startseite begrüßt dich ab jetzt passend zur Tageszeit und zeigt dir, was heute ansteht.</p>
+      <h1 class="ob-title">${escapeHtml(t("onboarding.readyTitle", { name: state.onboarding.name.split(" ")[0] }))}</h1>
+      <p class="ob-text">${t("onboarding.readyText")}</p>
     </div>
-    ${renderOnboardingFooter(wantsOwnPlan(state.onboarding) ? "Plan anlegen" : "Zur Startseite")}`,
+    ${renderOnboardingFooter(wantsOwnPlan(state.onboarding) ? t("onboarding.createPlan") : t("onboarding.toHome"))}`,
 };
 
 function wantsOwnPlan(onboarding) {

@@ -1,4 +1,5 @@
 import { EXERCISE_NAME_MAX_LENGTH } from "../config/limits.js";
+import { t } from "../i18n/i18n.js";
 import { isIsoDate, WEEKDAYS } from "../utils/dates.js";
 import { formatNumber } from "../utils/format.js";
 import { SAFE_ID_PATTERN } from "../utils/ids.js";
@@ -40,7 +41,7 @@ export function liftedVolume(sets) {
 }
 
 function describeWeight(kg) {
-  return kg > 0 ? `${formatNumber(kg)} kg` : "Körpergewicht";
+  return kg > 0 ? `${formatNumber(kg)} kg` : t("records.bodyweight");
 }
 
 export function describeSets(sets) {

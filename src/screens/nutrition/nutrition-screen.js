@@ -2,6 +2,7 @@ import { nutritionView } from "../../app/dom.js";
 import { saveState, state } from "../../app/state.js";
 import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN, MAX_NUTRITION_ENTRIES, PROTEIN_GOAL_MAX, PROTEIN_GOAL_MIN } from "../../config/limits.js";
 import { GOAL_OPTIONS, MACROS } from "../../config/options.js";
+import { t } from "../../i18n/i18n.js";
 import { describeExpenditureSource, nutritionRecommendation } from "../../model/energy.js";
 import { nutritionEntriesOn } from "../../model/nutrition-log.js";
 import { compareEntriesByTime, isValidCalorieGoal, isValidProteinGoal, totalsOf } from "../../model/nutrition.js";
@@ -14,7 +15,7 @@ import { renderCardMessage, renderInfoRow, renderMiniRing, renderProgressBar, se
 import { clearFieldError, showFieldError } from "../../ui/field-errors.js";
 import { showToast } from "../../ui/toast.js";
 import { addDays, parseIsoDate, todayIso, toIsoDate } from "../../utils/dates.js";
-import { countLabel, describeRelativeDay, formatInteger, formatNumber, formatWeeklyChange, fullDateFormat } from "../../utils/format.js";
+import { describeRelativeDay, formatInteger, formatNumber, formatWeeklyChange, fullDateFormat } from "../../utils/format.js";
 import { parseWholeNumber, roundToStep } from "../../utils/numbers.js";
 import { escapeHtml } from "../../utils/text.js";
 
@@ -22,8 +23,8 @@ const NUTRITION_HISTORY_DAYS = 365;
 export const nutritionElements = {};
 
 const GOAL_FIELDS = {
-  kcal: { isValid: isValidCalorieGoal, error: `Gib ein Kalorienziel zwischen ${formatInteger(CALORIE_GOAL_MIN)} und ${formatInteger(CALORIE_GOAL_MAX)} kcal ein.` },
-  protein: { isValid: isValidProteinGoal, error: `Gib ein Proteinziel zwischen ${PROTEIN_GOAL_MIN} und ${PROTEIN_GOAL_MAX} g ein.` },
+  kcal: { isValid: isValidCalorieGoal, error: t("nutrition.error.kcalGoal", { min: formatInteger(CALORIE_GOAL_MIN), max: formatInteger(CALORIE_GOAL_MAX) }) },
+  protein: { isValid: isValidProteinGoal, error: t("nutrition.error.proteinGoal", { min: PROTEIN_GOAL_MIN, max: PROTEIN_GOAL_MAX }) },
 };
 
 function earliestNutritionDate() {
@@ -32,40 +33,40 @@ function earliestNutritionDate() {
 
 export function buildNutritionView() {
   nutritionView.innerHTML = `
-    <h1 class="large-title">Ernährung</h1>
-    <div class="group date-switcher" role="group" aria-label="Tag auswählen">
-      <button class="date-switcher-button" type="button" data-action="nutrition-previous-day" id="nutrition-previous-day" aria-label="Vorheriger Tag">${ICONS.chevronLeft}</button>
+    <h1 class="large-title">${t("tab.nutrition")}</h1>
+    <div class="group date-switcher" role="group" aria-label="${t("nutrition.chooseDay")}">
+      <button class="date-switcher-button" type="button" data-action="nutrition-previous-day" id="nutrition-previous-day" aria-label="${t("nutrition.previousDay")}">${ICONS.chevronLeft}</button>
       <p class="date-switcher-label" aria-live="polite">
         <span class="date-switcher-title" id="nutrition-day-title"></span>
         <span class="date-switcher-sub" id="nutrition-day-date"></span>
       </p>
-      <button class="date-switcher-button" type="button" data-action="nutrition-next-day" id="nutrition-next-day" aria-label="Nächster Tag">${ICONS.chevron}</button>
+      <button class="date-switcher-button" type="button" data-action="nutrition-next-day" id="nutrition-next-day" aria-label="${t("nutrition.nextDay")}">${ICONS.chevron}</button>
     </div>
-    <section class="group nutrition-summary" id="nutrition-summary" aria-label="Tagesübersicht"></section>
-    <h2 class="section-title">Einträge</h2>
-    <section class="group has-leads" id="nutrition-entries" aria-label="Einträge"></section>
-    <h2 class="section-title">Essensplan</h2>
-    <section class="group has-leads" id="meal-plan-card" aria-label="Essensplan"></section>
+    <section class="group nutrition-summary" id="nutrition-summary" aria-label="${t("nutrition.daySummary")}"></section>
+    <h2 class="section-title">${t("nutrition.entries")}</h2>
+    <section class="group has-leads" id="nutrition-entries" aria-label="${t("nutrition.entries")}"></section>
+    <h2 class="section-title">${t("mealPlan.title")}</h2>
+    <section class="group has-leads" id="meal-plan-card" aria-label="${t("mealPlan.title")}"></section>
     <div class="group food-library-link">
       <button class="action-row" type="button" data-action="open-custom-foods">
         <span class="action-icon" aria-hidden="true">${ICONS.nutrition}</span>
-        <span class="action-text"><span class="action-title">Eigene Lebensmittel</span><span class="action-sub" id="custom-food-count"></span></span>
+        <span class="action-text"><span class="action-title">${t("customFood.listTitle")}</span><span class="action-sub" id="custom-food-count"></span></span>
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
     </div>
-    <h2 class="section-title">Tagesziele</h2>
+    <h2 class="section-title">${t("nutrition.dailyGoals")}</h2>
     <div class="group">
       <label class="form-row" for="goal-kcal">
-        <span class="form-label">Kalorien</span>
+        <span class="form-label">${t("entry.calories")}</span>
         <span class="input-with-unit">
-          <input class="form-input" id="goal-kcal" data-goal-field="kcal" inputmode="numeric" placeholder="Kein Ziel" autocomplete="off" enterkeyhint="done">
+          <input class="form-input" id="goal-kcal" data-goal-field="kcal" inputmode="numeric" placeholder="${t("nutrition.noGoal")}" autocomplete="off" enterkeyhint="done">
           <span class="input-unit">kcal</span>
         </span>
       </label>
       <label class="form-row" for="goal-protein">
-        <span class="form-label">Protein</span>
+        <span class="form-label">${t("macro.protein")}</span>
         <span class="input-with-unit">
-          <input class="form-input" id="goal-protein" data-goal-field="protein" inputmode="numeric" placeholder="Kein Ziel" autocomplete="off" enterkeyhint="done">
+          <input class="form-input" id="goal-protein" data-goal-field="protein" inputmode="numeric" placeholder="${t("nutrition.noGoal")}" autocomplete="off" enterkeyhint="done">
           <span class="input-unit">g</span>
         </span>
       </label>
@@ -86,9 +87,9 @@ export function buildNutritionView() {
 }
 
 export function renderCalorieRing(kcal, goal) {
-  if (!goal) return renderMiniRing({ fraction: 0, label: "kcal", ariaLabel: "Kein Kalorienziel gesetzt" });
+  if (!goal) return renderMiniRing({ fraction: 0, label: "kcal", ariaLabel: t("nutrition.noCalorieGoal") });
   const percent = Math.round((kcal / goal) * 100);
-  return renderMiniRing({ fraction: kcal / goal, label: `${percent} %`, ariaLabel: `${percent} Prozent des Kalorienziels` });
+  return renderMiniRing({ fraction: kcal / goal, label: `${percent} %`, ariaLabel: t("nutrition.ringAria", { percent }) });
 }
 
 function renderMacroRow(macro, grams) {
@@ -109,11 +110,11 @@ function renderNutritionSummary(totals) {
       ${renderCalorieRing(totals.kcal, goal)}
       <div class="today-text">
         <p class="today-title">${formatInteger(totals.kcal)} kcal</p>
-        <p class="today-meta">${escapeHtml(goal ? describeCalorieBalance(totals.kcal, goal) : "Kein Kalorienziel gesetzt")}</p>
+        <p class="today-meta">${escapeHtml(goal ? describeCalorieBalance(totals.kcal, goal) : t("nutrition.noCalorieGoal"))}</p>
       </div>
     </div>
     <ul class="macro-list">${MACROS.map((macro) => renderMacroRow(macro, totals[macro.key])).join("")}</ul>
-    <button class="button-filled" type="button" data-action="add-nutrition-entry">Eintrag hinzufügen</button>`;
+    <button class="button-filled" type="button" data-action="add-nutrition-entry">${t("home.addEntry")}</button>`;
 }
 
 function renderEntryRow(entry) {
@@ -131,15 +132,15 @@ function renderEntryRow(entry) {
 
 function renderNutritionEntries(entries) {
   if (entries.length === 0) {
-    return renderCardMessage(state.nutritionDate === todayIso() ? "Heute ist noch nichts eingetragen." : "An diesem Tag ist nichts eingetragen.");
+    return renderCardMessage(state.nutritionDate === todayIso() ? t("nutrition.emptyToday") : t("nutrition.emptyDay"));
   }
   return entries.map(renderEntryRow).join("");
 }
 
 function describeGoalForGuidance(recommendation) {
   const goalType = state.profile.goal.type;
-  if (!goalType) return "Kein Ziel, Gewicht halten";
-  if (recommendation.goalType === "maintain" && goalType !== "maintain") return "Zielgewicht erreicht, halten";
+  if (!goalType) return t("nutrition.guidance.noGoal");
+  if (recommendation.goalType === "maintain" && goalType !== "maintain") return t("nutrition.guidance.reached");
   const label = GOAL_OPTIONS.find((option) => option.value === goalType).label;
   return recommendation.weeklyChange === 0 ? label : `${label}, ${formatWeeklyChange(recommendation.weeklyChange)}`;
 }
@@ -148,37 +149,37 @@ function renderGuidanceRows(recommendation) {
   const rows = [];
   const { expenditure, protein } = recommendation;
   if (expenditure) {
-    rows.push(renderInfoRow("Gesamtumsatz", `ca. ${formatInteger(roundToStep(expenditure.value, 10))} kcal`));
-    rows.push(renderInfoRow("Ziel", describeGoalForGuidance(recommendation)));
-    rows.push(renderInfoRow("Kalorien", `${formatInteger(recommendation.kcal)} kcal`));
+    rows.push(renderInfoRow(t("body.totalEnergy"), t("common.approx", { value: `${formatInteger(roundToStep(expenditure.value, 10))} kcal` })));
+    rows.push(renderInfoRow(t("profile.goal"), describeGoalForGuidance(recommendation)));
+    rows.push(renderInfoRow(t("entry.calories"), `${formatInteger(recommendation.kcal)} kcal`));
   }
   if (protein) {
-    rows.push(renderInfoRow("Protein", `${formatInteger(protein.suggested)} g (${protein.low}–${protein.high} g)`));
-    rows.push(renderInfoRow("Fett", `mindestens ${formatInteger(recommendation.fat)} g`));
+    rows.push(renderInfoRow(t("macro.protein"), `${formatInteger(protein.suggested)} g (${protein.low}–${protein.high} g)`));
+    rows.push(renderInfoRow(t("macro.fat"), t("nutrition.guidance.atLeast", { value: `${formatInteger(recommendation.fat)} g` })));
   }
-  if (recommendation.carbs !== null) rows.push(renderInfoRow("Kohlenhydrate", `ca. ${formatInteger(recommendation.carbs)} g`));
+  if (recommendation.carbs !== null) rows.push(renderInfoRow(t("macro.carbs"), t("common.approx", { value: `${formatInteger(recommendation.carbs)} g` })));
   return rows.join("");
 }
 
 function describeGuidanceNotes(recommendation) {
   const notes = [];
   if (recommendation.expenditure) notes.push(`${describeExpenditureSource(recommendation.expenditure)}.`);
-  else notes.push("Für Kalorien fehlen noch Größe oder Geburtsdatum im Profil.");
-  if (recommendation.isFloored) notes.push("Das Kalorienziel liegt bewusst nicht unter deinem Grundumsatz, auch wenn das Tempo dadurch langsamer wird.");
-  notes.push("Ziel und Tempo legst du im Profil fest. Übernommen werden Kalorien und Protein.");
+  else notes.push(t("nutrition.guidance.missing"));
+  if (recommendation.isFloored) notes.push(t("nutrition.guidance.floored"));
+  notes.push(t("nutrition.guidance.where"));
   return notes.join(" ");
 }
 
 function renderNutritionGuidance() {
   const recommendation = nutritionRecommendation();
   if (!recommendation) {
-    return '<p class="note">Mit Gewicht, Größe und Geburtsdatum im Profil schlägt dir Formline passende Tagesziele vor.</p>';
+    return `<p class="note">${t("nutrition.guidance.empty")}</p>`;
   }
   return `
-    <h2 class="section-title">Empfehlung</h2>
+    <h2 class="section-title">${t("nutrition.guidance.title")}</h2>
     <div class="group">
       ${renderGuidanceRows(recommendation)}
-      <div class="card-actions"><button class="button-tinted" type="button" data-action="apply-nutrition-guidance">Als Tagesziele übernehmen</button></div>
+      <div class="card-actions"><button class="button-tinted" type="button" data-action="apply-nutrition-guidance">${t("nutrition.guidance.apply")}</button></div>
     </div>
     <p class="note">${escapeHtml(describeGuidanceNotes(recommendation))}</p>`;
 }
@@ -200,7 +201,7 @@ function updateDateSwitcher() {
 
 function describeCustomFoodCount() {
   const count = state.customFoods.length;
-  return count === 0 ? "Produkte mit Nährwerten von der Packung" : countLabel(count, "Lebensmittel gespeichert", "Lebensmittel gespeichert");
+  return count === 0 ? t("nutrition.customFoodsHint") : t("nutrition.customFoodsCount", { count });
 }
 
 export function renderNutrition() {
@@ -253,7 +254,7 @@ export function applyNutritionGuidance() {
   if (isValidProteinGoal(recommendation?.protein?.suggested)) goals.protein = recommendation.protein.suggested;
   if (Object.keys(goals).length === 0) return;
   setNutritionGoals(goals);
-  showToast("Richtwerte übernommen");
+  showToast(t("nutrition.guidanceApplied"));
 }
 
 export function replaceNutritionEntries(entries) {

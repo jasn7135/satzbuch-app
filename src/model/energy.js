@@ -2,6 +2,7 @@ import { state } from "../app/state.js";
 import { ENERGY_PER_KG_BODY_WEIGHT } from "../config/limits.js";
 import { ACTIVITY_OPTIONS, optionOf, PACE_OPTIONS } from "../config/options.js";
 import { ageInYears, proteinReferenceWeight } from "./body-metrics.js";
+import { t } from "../i18n/i18n.js";
 import { dailyNutritionTotalsBetween } from "./nutrition-log.js";
 import { MIN_WEIGHT_NOISE, weighInPoints } from "./weight.js";
 import { addDays, daysBetween, parseIsoDate, todayIso, toIsoDate } from "../utils/dates.js";
@@ -95,9 +96,9 @@ export function expenditureEstimate(profile = state.profile) {
 }
 
 export function describeExpenditureSource(estimate) {
-  if (estimate.source === "combined") return "Aus Formel und deinen Gewichts- und Ernährungsdaten der letzten Wochen";
-  if (estimate.source === "measured") return "Aus deinen Gewichts- und Ernährungsdaten der letzten Wochen";
-  return "Aus Formel, Alltag und deinen Trainings";
+  if (estimate.source === "combined") return t("energy.source.combined");
+  if (estimate.source === "measured") return t("energy.source.measured");
+  return t("energy.source.formula");
 }
 
 function activeGoalType(profile) {

@@ -1,5 +1,13 @@
-function food(id, name, kcal, protein, carbs, fat, portion = null) {
-  return Object.freeze({ id, name, per100: Object.freeze({ kcal, protein, carbs, fat }), portion: portion && Object.freeze(portion) });
+import { libraryName, libraryNamesInAllLanguages } from "../i18n/library.js";
+
+function localizedPortion(portion) {
+  return portion && Object.freeze({ ...portion, label: libraryName("portions", portion.label, portion.label) });
+}
+
+function food(id, germanName, kcal, protein, carbs, fat, portion = null) {
+  const name = libraryName("foods", id, germanName);
+  const searchNames = libraryNamesInAllLanguages("foods", id, germanName).filter((candidate) => candidate !== name);
+  return Object.freeze({ id, name, searchNames: Object.freeze(searchNames), per100: Object.freeze({ kcal, protein, carbs, fat }), portion: localizedPortion(portion) });
 }
 
 export const FOODS = Object.freeze([

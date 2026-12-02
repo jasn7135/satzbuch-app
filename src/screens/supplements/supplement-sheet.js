@@ -1,6 +1,7 @@
 import { sheet } from "../../app/dom.js";
 import { state } from "../../app/state.js";
 import { SUPPLEMENT_TEMPLATES } from "../../data/supplement-templates.js";
+import { t } from "../../i18n/i18n.js";
 import { parseWaterGoal, WATER_GOAL_MAX_ML, WATER_GOAL_MIN_ML } from "../../model/hydration.js";
 import { stockStatus, supplementStreak } from "../../model/supplement-log.js";
 import { ALL_WEEKDAYS, doseUnit, MAX_SUPPLEMENTS, normalizeSupplement, validateSupplementDraft } from "../../model/supplements.js";
@@ -12,6 +13,7 @@ import { ICONS } from "../../svg/icons.js";
 import { closeSheet, renderSheetHeader, showSheet } from "../../ui/sheet.js";
 import { showToast } from "../../ui/toast.js";
 import { todayIso } from "../../utils/dates.js";
+import { formatDecimalInput } from "../../utils/format.js";
 import { createId } from "../../utils/ids.js";
 import { escapeHtml } from "../../utils/text.js";
 
@@ -26,13 +28,13 @@ function formValuesFromItem(item) {
     name: item.name,
     brand: item.brand,
     category: item.category,
-    amount: String(item.dose.amount).replace(".", ","),
+    amount: formatDecimalInput(item.dose.amount),
     unit: item.dose.unit,
     times: item.times,
     weekdays: item.weekdays,
     tracksStock: Boolean(item.stock),
-    packageSize: item.stock ? String(item.stock.packageSize).replace(".", ",") : "",
-    remaining: item.stock ? String(item.stock.remaining).replace(".", ",") : "",
+    packageSize: item.stock ? formatDecimalInput(item.stock.packageSize) : "",
+    remaining: item.stock ? formatDecimalInput(item.stock.remaining) : "",
     nutrient: item.nutrient,
     note: item.note,
   };
@@ -43,11 +45,11 @@ function renderItemOverview(item) {
   const streak = supplementStreak(item, state.supplements.intakes, today);
   const { status } = stockStatus(item);
   return `
-    <section class="panel-card item-overview" aria-label="Überblick">
+    <section class="panel-card item-overview" aria-label="${t("supplementSheet.overview")}">
       <dl class="item-facts">
-        <div><dt>Serie</dt><dd>${escapeHtml(describeStreak(streak.current))}</dd></div>
-        <div><dt>Bester Lauf</dt><dd>${escapeHtml(describeStreak(streak.best))}</dd></div>
-        <div class="${status === "low" || status === "empty" ? "is-alert" : ""}"><dt>Vorrat</dt><dd>${escapeHtml(describeStock(item))}</dd></div>
+        <div><dt>${t("supplementSheet.streak")}</dt><dd>${escapeHtml(describeStreak(streak.current))}</dd></div>
+        <div><dt>${t("supplementSheet.best")}</dt><dd>${escapeHtml(describeStreak(streak.best))}</dd></div>
+        <div class="${status === "low" || status === "empty" ? "is-alert" : ""}"><dt>${t("supplementSheet.stock")}</dt><dd>${escapeHtml(describeStock(item))}</dd></div>
       </dl>
       ${renderIntakeHeatmap(today, ITEM_HISTORY_WEEKS, item)}
     </section>`;
@@ -55,7 +57,7 @@ function renderItemOverview(item) {
 
 function renderFormSheet({ title, values, item = null, backAction = "" }) {
   sheet.innerHTML = `
-    ${renderSheetHeader({ title, confirmAction: "save-supplement", confirmLabel: "Sichern", backAction })}
+    ${renderSheetHeader({ title, confirmAction: "save-supplement", confirmLabel: t("common.save"), backAction })}
     <div class="sheet-body supplement-form">
       ${item ? renderItemOverview(item) : ""}
       ${renderSupplementForm(values, { isEditing: Boolean(item) })}
@@ -67,7 +69,7 @@ export function openNewSupplement(template = null) {
     ? { ...emptyFormValues(), name: template.name, category: template.category, unit: template.unit, times: template.times, nutrient: template.nutrient }
     : emptyFormValues();
   state.supplementDraft = { id: null };
-  renderFormSheet({ title: template ? template.name : "Neues Supplement", values, backAction: template ? "open-supplement-templates" : "" });
+  renderFormSheet({ title: template ? template.name : t("supplementSheet.new"), values, backAction: template ? "open-supplement-templates" : "" });
   showSheet();
   if (template) document.getElementById("supplement-amount")?.focus();
 }
@@ -87,14 +89,14 @@ export function openSupplementTemplates() {
       <span class="action-icon category-icon" aria-hidden="true">${categoryIcon(template.category)}</span>
       <span class="action-text">
         <span class="action-title">${escapeHtml(template.name)}</span>
-        <span class="action-sub">${escapeHtml(`${categoryLabel(template.category)} · Einheit ${doseUnit(template.unit).label}`)}</span>
+        <span class="action-sub">${escapeHtml(t("supplementSheet.templateUnit", { category: categoryLabel(template.category), unit: doseUnit(template.unit).label }))}</span>
       </span>
       <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
     </button>`).join("");
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: "Vorlagen" })}
+    ${renderSheetHeader({ title: t("supplementSheet.templates") })}
     <div class="sheet-body">
-      <p class="sheet-context">Vorlagen füllen Name, Kategorie, Einheit und eine übliche Uhrzeit aus. Die Dosis trägst du selbst ein.</p>
+      <p class="sheet-context">${t("supplementSheet.templatesIntro")}</p>
       <div class="group">${rows}</div>
     </div>`;
   showSheet();
@@ -120,18 +122,18 @@ export function saveSupplement() {
   }
   const isNew = !state.supplementDraft.id;
   if (isNew && state.supplements.items.length >= MAX_SUPPLEMENTS) {
-    showToast(`Du kannst höchstens ${MAX_SUPPLEMENTS} Supplements anlegen. Lösch eines, das du nicht mehr nimmst.`, { tone: "error" });
+    showToast(t("supplementSheet.limit", { max: MAX_SUPPLEMENTS }), { tone: "error" });
     return;
   }
   const item = itemFromForm(result.value);
   if (!item) {
-    showToast("Das Supplement konnte nicht gesichert werden. Prüf deine Angaben.", { tone: "error" });
+    showToast(t("supplementSheet.saveFailed"), { tone: "error" });
     return;
   }
   const items = isNew ? [...state.supplements.items, item] : state.supplements.items.map((candidate) => (candidate.id === item.id ? item : candidate));
   if (!saveSupplementItems(items)) return;
   closeSheet();
-  showToast(isNew ? `„${item.name}“ angelegt` : `„${item.name}“ gesichert`);
+  showToast(isNew ? t("common.created", { name: item.name }) : t("common.saved", { name: item.name }));
 }
 
 export function deleteOpenSupplement() {
@@ -162,21 +164,21 @@ export function openWaterGoal() {
   state.supplementDraft = null;
   const goal = state.hydration.goalMl;
   sheet.innerHTML = `
-    ${renderSheetHeader({ title: "Wasserziel", confirmAction: "save-water-goal", confirmLabel: "Sichern" })}
+    ${renderSheetHeader({ title: t("water.goalTitle"), confirmAction: "save-water-goal", confirmLabel: t("common.save") })}
     <div class="sheet-body">
-      <p class="sheet-context">Leg fest, wie viel du an einem Tag trinken möchtest. Das Ziel bestimmst du selbst.</p>
+      <p class="sheet-context">${t("water.goalIntro")}</p>
       <div class="group">
         <label class="form-row" for="water-goal-input" data-field="goal">
-          <span class="form-label">Tagesziel</span>
+          <span class="form-label">${t("water.dailyGoal")}</span>
           <span class="input-with-unit">
-            <input class="form-input" id="water-goal-input" value="${goal ?? ""}" inputmode="numeric" placeholder="z. B. 2000" autocomplete="off" enterkeyhint="done" aria-describedby="water-goal-error">
+            <input class="form-input" id="water-goal-input" value="${goal ?? ""}" inputmode="numeric" placeholder="${t("water.goalPlaceholder")}" autocomplete="off" enterkeyhint="done" aria-describedby="water-goal-error">
             <span class="input-unit">ml</span>
           </span>
         </label>
         <p class="field-error" id="water-goal-error" hidden></p>
       </div>
-      <p class="note">Erlaubt sind ${WATER_GOAL_MIN_ML} bis ${WATER_GOAL_MAX_ML.toLocaleString("de-DE")} ml. Lass das Feld leer, um kein Ziel anzuzeigen.</p>
-      <div class="sheet-actions"><button class="button-filled" type="button" data-action="save-water-goal">Ziel sichern</button></div>
+      <p class="note">${t("water.goalRange", { min: WATER_GOAL_MIN_ML, max: WATER_GOAL_MAX_ML })}</p>
+      <div class="sheet-actions"><button class="button-filled" type="button" data-action="save-water-goal">${t("water.saveGoal")}</button></div>
     </div>`;
   showSheet();
   document.getElementById("water-goal-input").focus();
@@ -197,5 +199,5 @@ export function saveWaterGoalFromSheet() {
   }
   if (!saveWaterGoal(parsed.value)) return;
   closeSheet();
-  showToast(parsed.value ? "Wasserziel gesichert" : "Wasserziel entfernt");
+  showToast(parsed.value ? t("water.goalSaved") : t("water.goalRemoved"));
 }

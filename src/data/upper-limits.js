@@ -1,3 +1,5 @@
+import { t } from "../i18n/i18n.js";
+
 /**
  * Tolerable Upper Intake Levels (UL) for adults, copied unchanged from
  * EFSA, "Overview on Tolerable Upper Intake Levels as derived by the Scientific
@@ -16,15 +18,15 @@ export const UPPER_LIMIT_SOURCE = {
 };
 
 export const ADULT_UPPER_LIMITS = {
-  vitaminD: { label: "Vitamin D", amount: 100, unit: "ug", iuPerUnit: 40, scope: "all" },
-  vitaminA: { label: "Vitamin A (Retinol)", amount: 3000, unit: "ug", scope: "all" },
-  vitaminE: { label: "Vitamin E", amount: 300, unit: "mg", scope: "all" },
-  vitaminB6: { label: "Vitamin B6", amount: 12, unit: "mg", scope: "all" },
-  folicAcid: { label: "Folsäure", amount: 1000, unit: "ug", scope: "supplements" },
-  calcium: { label: "Calcium", amount: 2500, unit: "mg", scope: "all" },
-  magnesium: { label: "Magnesium", amount: 250, unit: "mg", scope: "supplements" },
-  zinc: { label: "Zink", amount: 25, unit: "mg", scope: "all" },
-  selenium: { label: "Selen", amount: 255, unit: "ug", scope: "all" },
-  iodine: { label: "Jod", amount: 600, unit: "ug", scope: "all" },
-  copper: { label: "Kupfer", amount: 5, unit: "mg", scope: "all" },
+  vitaminD: { label: t("nutrient.vitaminD"), amount: 100, unit: "ug", iuPerUnit: 40, scope: "all" },
+  vitaminA: { label: t("nutrient.vitaminA"), amount: 3000, unit: "ug", scope: "all" },
+  vitaminE: { label: t("nutrient.vitaminE"), amount: 300, unit: "mg", scope: "all" },
+  vitaminB6: { label: t("nutrient.vitaminB6"), amount: 12, unit: "mg", scope: "all" },
+  folicAcid: { label: t("nutrient.folicAcid"), amount: 1000, unit: "ug", scope: "supplements" },
+  calcium: { label: t("nutrient.calcium"), amount: 2500, unit: "mg", scope: "all" },
+  magnesium: { label: t("nutrient.magnesium"), amount: 250, unit: "mg", scope: "supplements" },
+  zinc: { label: t("nutrient.zinc"), amount: 25, unit: "mg", scope: "all" },
+  selenium: { label: t("nutrient.selenium"), amount: 255, unit: "ug", scope: "all" },
+  iodine: { label: t("nutrient.iodine"), amount: 600, unit: "ug", scope: "all" },
+  copper: { label: t("nutrient.copper"), amount: 5, unit: "mg", scope: "all" },
 };

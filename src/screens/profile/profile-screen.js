@@ -3,6 +3,7 @@ import { saveState, state } from "../../app/state.js";
 import { EARLIEST_BIRTH_DATE, NAME_MAX_LENGTH } from "../../config/limits.js";
 import { ACTIVITY_OPTIONS, EXPERIENCE_OPTIONS, GOAL_OPTIONS, isOptionValue, MEASUREMENT_FIELDS, PACE_OPTIONS, SEX_OPTIONS } from "../../config/options.js";
 import { APP_VERSION } from "../../config/version.js";
+import { LANGUAGES, currentLanguage, storeLanguage, t } from "../../i18n/i18n.js";
 import { plannedWeeklyChange } from "../../model/energy.js";
 import { parseHeight, parseMeasurement, parseTargetWeight } from "../../model/profile-input.js";
 import { ageOn, isBirthday, isValidBirthDate, normalizeProfile } from "../../model/profile.js";
@@ -41,86 +42,90 @@ function renderMeasurementFields() {
 function renderGoalFields() {
   return `
     <div class="form-row">
-      <span class="form-label">Ziel</span>
-      ${renderMenuSelect("profile-goal", 'data-profile-field="goalType"', GOAL_OPTIONS, state.profile.goal.type, "Ziel")}
+      <span class="form-label">${t("profile.goal")}</span>
+      ${renderMenuSelect("profile-goal", 'data-profile-field="goalType"', GOAL_OPTIONS, state.profile.goal.type, t("profile.goal"))}
     </div>
-    ${renderUnitInput({ id: "profile-target-weight", label: "Zielgewicht", attributes: 'data-profile-field="targetWeight"', value: "", unit: "kg", placeholder: "–" })}
+    ${renderUnitInput({ id: "profile-target-weight", label: t("profile.targetWeight"), attributes: 'data-profile-field="targetWeight"', value: "", unit: "kg", placeholder: "–" })}
     <div class="form-row" id="profile-pace-row">
-      <span class="form-label">Tempo</span>
-      ${renderMenuSelect("profile-pace", 'data-profile-field="pace"', PACE_OPTIONS, state.profile.goal.pace, "Tempo")}
+      <span class="form-label">${t("profile.pace")}</span>
+      ${renderMenuSelect("profile-pace", 'data-profile-field="pace"', PACE_OPTIONS, state.profile.goal.pace, t("profile.pace"))}
     </div>`;
 }
 
 export function buildProfileView() {
   profileView.innerHTML = `
-    <h1 class="large-title">Profil</h1>
+    <h1 class="large-title">${t("tab.profile")}</h1>
     <div class="group profile-card">
-      <button class="avatar-button" type="button" data-action="choose-photo" aria-label="Profilbild ändern">
+      <button class="avatar-button" type="button" data-action="choose-photo" aria-label="${t("profile.changePhoto")}">
         <span class="avatar" id="profile-avatar" aria-hidden="true"></span>
         <span class="avatar-badge" aria-hidden="true">${ICONS.camera}</span>
       </button>
       <div class="profile-text">
         <p class="profile-name" id="profile-heading"></p>
         <p class="profile-sub" id="profile-sub"></p>
-        <button class="text-button" id="remove-photo" type="button" data-action="remove-photo" hidden>Foto entfernen</button>
+        <button class="text-button" id="remove-photo" type="button" data-action="remove-photo" hidden>${t("profile.removePhoto")}</button>
       </div>
     </div>
     <input class="visually-hidden" id="photo-input" type="file" accept="image/*" tabindex="-1" aria-hidden="true">
-    <p class="group-label">Persönlich</p>
+    <p class="group-label">${t("profile.personal")}</p>
     <div class="group">
       <label class="form-row" for="profile-name">
-        <span class="form-label">Name</span>
-        <input class="form-input" id="profile-name" data-profile-field="name" placeholder="Dein Name" maxlength="${NAME_MAX_LENGTH}" autocomplete="name" enterkeyhint="done">
+        <span class="form-label">${t("common.name")}</span>
+        <input class="form-input" id="profile-name" data-profile-field="name" placeholder="${t("profile.namePlaceholder")}" maxlength="${NAME_MAX_LENGTH}" autocomplete="name" enterkeyhint="done">
       </label>
       <div class="form-row">
-        <span class="form-label" id="birth-label">Geburtsdatum</span>
+        <span class="form-label" id="birth-label">${t("profile.birthDate")}</span>
         <span class="date-display" id="birth-display" aria-hidden="true"></span>
         <input class="date-input" id="profile-birth" type="date" data-profile-field="birthDate" min="${EARLIEST_BIRTH_DATE}" aria-labelledby="birth-label">
       </div>
     </div>
-    <p class="group-label">Körper</p>
+    <p class="group-label">${t("profile.body")}</p>
     <div class="group">
       <button class="form-row row-button" type="button" data-action="open-weigh-in">
-        <span class="form-label">Körpergewicht</span>
+        <span class="form-label">${t("body.weight")}</span>
         <span class="info-value" id="profile-weight-value"></span>
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
       ${renderBodyFields("profile", "data-profile-field", state.profile)}
     </div>
-    <p class="note">Alltag meint deinen Tag ohne Training, die Trainings rechnet Formline selbst dazu. Gewicht trägst du am besten einmal pro Woche ein.</p>
-    <p class="group-label">Körpermaße</p>
+    <p class="note">${t("profile.bodyNote")}</p>
+    <p class="group-label">${t("profile.measurements")}</p>
     <div class="group">${renderMeasurementFields()}</div>
-    <p class="note">Freiwillig, für eine genauere Körperfett-Schätzung. Taille auf Höhe des Bauchnabels messen, Hals direkt unter dem Kehlkopf, Hüfte an der breitesten Stelle.</p>
-    <p class="group-label">Ziel</p>
+    <p class="note">${t("profile.measurementsNote")}</p>
+    <p class="group-label">${t("profile.goal")}</p>
     <div class="group">${renderGoalFields()}</div>
     <p class="note" id="goal-note"></p>
-    <p class="group-label" id="theme-label">Darstellung</p>
+    <p class="group-label" id="theme-label">${t("profile.appearance")}</p>
     <div class="chip-grid theme-switch" role="group" aria-labelledby="theme-label">
       ${THEME_OPTIONS.map((option) => `<button class="chip" type="button" data-action="set-theme" data-theme-choice="${option.value}" aria-pressed="false">${option.label}</button>`).join("")}
     </div>
-    <p class="group-label">Sicherung</p>
+    <p class="group-label" id="language-label">${t("profile.language")}</p>
+    <div class="chip-grid language-switch" role="group" aria-labelledby="language-label">
+      ${LANGUAGES.map((language) => `<button class="chip" type="button" lang="${language.code}" data-action="set-language" data-language-choice="${language.code}" aria-pressed="${language.code === currentLanguage()}">${language.nativeName}</button>`).join("")}
+    </div>
+    <p class="group-label">${t("profile.backup")}</p>
     <div class="group">
       <button class="action-row" type="button" data-action="export-json">
         <span class="action-icon" aria-hidden="true">${ICONS.document}</span>
-        <span class="action-text"><span class="action-title">Als Datei sichern</span><span class="action-sub">Alle Daten, zum Wiederherstellen</span></span>
+        <span class="action-text"><span class="action-title">${t("profile.exportJson")}</span><span class="action-sub">${t("profile.exportJsonSub")}</span></span>
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
       <button class="action-row" type="button" data-action="export-csv">
         <span class="action-icon" aria-hidden="true">${ICONS.table}</span>
-        <span class="action-text"><span class="action-title">Als Tabelle exportieren</span><span class="action-sub">Alle Sätze für Numbers oder Excel</span></span>
+        <span class="action-text"><span class="action-title">${t("profile.exportCsv")}</span><span class="action-sub">${t("profile.exportCsvSub")}</span></span>
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
       <button class="action-row" type="button" data-action="choose-import-file">
         <span class="action-icon" aria-hidden="true">${ICONS.restore}</span>
-        <span class="action-text"><span class="action-title">Aus Datei wiederherstellen</span><span class="action-sub">Ersetzt alle aktuellen Daten</span></span>
+        <span class="action-text"><span class="action-title">${t("profile.import")}</span><span class="action-sub">${t("profile.importSub")}</span></span>
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
     </div>
-    <p class="note">Deine Daten liegen nur in diesem Browser auf diesem Gerät. Formline schickt nichts an einen Server. Sichere sie regelmäßig, damit nichts verloren geht.</p>
+    <p class="note">${t("profile.privacyNote")}</p>
     <div class="group danger-group">
       <button class="action-row is-destructive" type="button" data-action="open-reset">
         <span class="action-icon" aria-hidden="true">${ICONS.trash}</span>
-        <span class="action-text"><span class="action-title">Alle Daten löschen</span><span class="action-sub">Plan, Trainings, Ernährung, Supplements und Profil</span></span>
+        <span class="action-text"><span class="action-title">${t("backup.resetTitle")}</span><span class="action-sub">${t("profile.resetSub")}</span></span>
         <span class="chevron" aria-hidden="true">${ICONS.chevron}</span>
       </button>
     </div>
@@ -157,8 +162,18 @@ function syncThemeButtons() {
 }
 
 export function chooseTheme(preference) {
-  if (!setThemePreference(preference)) showToast("Die Darstellung gilt nur bis zum Schließen, weil der Browser das Speichern blockiert.", { tone: "error" });
+  if (!setThemePreference(preference)) showToast(t("profile.themeNotStored"), { tone: "error" });
   syncThemeButtons();
+}
+
+/** Stores the language and reloads, because texts are built once when the app starts. */
+export function chooseLanguage(code) {
+  if (code === currentLanguage()) return;
+  if (!storeLanguage(code)) {
+    showToast(t("profile.languageNotStored"), { tone: "error" });
+    return;
+  }
+  location.reload();
 }
 
 export function renderProfile() {
@@ -169,10 +184,10 @@ export function renderProfile() {
 
 function describeProfileSubline() {
   const { name, birthDate, bodyWeight, height } = state.profile;
-  if (!birthDate && bodyWeight === null && height === null) return name ? "Trag noch Geburtsdatum und Körperdaten ein." : "Trag deinen Namen und dein Geburtsdatum ein.";
+  if (!birthDate && bodyWeight === null && height === null) return name ? t("profile.addDetails") : t("profile.addNameAndBirth");
   const today = new Date();
-  const facts = [birthDate ? `${ageOn(birthDate, today)} Jahre` : "", bodyWeight === null ? "" : `${formatNumber(bodyWeight)} kg`, height === null ? "" : `${height} cm`].filter(Boolean).join(", ");
-  return birthDate && isBirthday(birthDate, today) ? `${facts}. Alles Gute zum Geburtstag!` : facts;
+  const facts = [birthDate ? t("profile.age", { age: ageOn(birthDate, today) }) : "", bodyWeight === null ? "" : `${formatNumber(bodyWeight)} kg`, height === null ? "" : `${height} cm`].filter(Boolean).join(", ");
+  return birthDate && isBirthday(birthDate, today) ? t("profile.birthday", { facts }) : facts;
 }
 
 export function renderAvatar(element) {
@@ -188,7 +203,7 @@ export function renderAvatar(element) {
 function updateProfileSummary() {
   renderAvatar(profileElements.avatar);
   profileElements.removePhotoButton.hidden = !state.profile.photo;
-  profileElements.heading.textContent = state.profile.name || "Dein Profil";
+  profileElements.heading.textContent = state.profile.name || t("profile.yourProfile");
   profileElements.sub.textContent = describeProfileSubline();
 }
 
@@ -197,7 +212,7 @@ function syncProfileInputs() {
   profileElements.birthInput.value = state.profile.birthDate;
   profileElements.birthInput.max = toIsoDate(new Date());
   updateDateDisplay(profileElements.birthDisplay, state.profile.birthDate);
-  profileElements.weightValue.textContent = state.profile.bodyWeight === null ? "Eintragen" : formatBodyWeight(state.profile.bodyWeight);
+  profileElements.weightValue.textContent = state.profile.bodyWeight === null ? t("profile.logWeight") : formatBodyWeight(state.profile.bodyWeight);
   if (document.activeElement !== profileElements.heightInput) profileElements.heightInput.value = state.profile.height ?? "";
   profileElements.sexSelect.value = state.profile.sex;
   profileElements.experienceSelect.value = state.profile.experience;
@@ -218,11 +233,11 @@ function describeGoalNote() {
   const { goal } = state.profile;
   if (goal.type === "lose" || goal.type === "gain") {
     const change = plannedWeeklyChange(state.profile);
-    const pace = change === 0 ? "Zielgewicht erreicht, Formline empfiehlt jetzt Kalorien zum Halten." : `Geplant sind ${formatWeeklyChange(change)}.`;
-    return `${pace} Das Zielgewicht ist freiwillig und erscheint in der Gewichtsprognose. Empfohlene Tagesziele findest du unter Ernährung.`;
+    const pace = change === 0 ? t("profile.goalReached") : t("profile.plannedChange", { change: formatWeeklyChange(change) });
+    return t("profile.goalNote", { pace });
   }
-  if (goal.type === "maintain") return "Formline empfiehlt Kalorien, mit denen dein Gewicht stabil bleibt.";
-  return "Mit einem Ziel passt Formline Kalorienempfehlung und Prognosen daran an.";
+  if (goal.type === "maintain") return t("profile.maintainNote");
+  return t("profile.noGoalNote");
 }
 
 function syncProfileGoalInputs() {
@@ -243,7 +258,7 @@ const PROFILE_FIELD_UPDATES = {
     return { profile: { ...current, name } };
   },
   birthDate(input, current) {
-    if (input.value && !isValidBirthDate(input.value)) return { revert: current.birthDate, error: "Wähle ein Datum zwischen 1900 und heute." };
+    if (input.value && !isValidBirthDate(input.value)) return { revert: current.birthDate, error: t("profile.error.birthDate") };
     return { profile: { ...current, birthDate: input.value } };
   },
   height(input, current) {
