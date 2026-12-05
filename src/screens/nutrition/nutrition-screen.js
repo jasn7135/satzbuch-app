@@ -1,11 +1,11 @@
 import { nutritionView } from "../../app/dom.js";
 import { commitChanges, state } from "../../app/state.js";
-import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN, MAX_NUTRITION_ENTRIES, PROTEIN_GOAL_MAX, PROTEIN_GOAL_MIN } from "../../config/limits.js";
+import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN, PROTEIN_GOAL_MAX, PROTEIN_GOAL_MIN } from "../../config/limits.js";
 import { GOAL_OPTIONS, MACROS } from "../../config/options.js";
 import { t } from "../../i18n/i18n.js";
 import { describeExpenditureSource, nutritionRecommendation } from "../../model/energy.js";
 import { nutritionEntriesOn } from "../../model/nutrition-log.js";
-import { compareEntriesByTime, isValidCalorieGoal, isValidProteinGoal, totalsOf } from "../../model/nutrition.js";
+import { compactNutritionEntries, compareEntriesByTime, isValidCalorieGoal, isValidProteinGoal, totalsOf } from "../../model/nutrition.js";
 import { renderHome } from "../home.js";
 import { renderMealPlanCard } from "./meal-plan-card.js";
 import { describeCalorieBalance, describeEntryDetails, mealLabel } from "./nutrition-labels.js";
@@ -117,7 +117,20 @@ function renderNutritionSummary(totals) {
     <button class="button-filled" type="button" data-action="add-nutrition-entry">${t("home.addEntry")}</button>`;
 }
 
+function renderDayTotalRow(entry) {
+  return `
+    <div class="entry-row">
+      <span class="entry-lead" aria-hidden="true"></span>
+      <span class="entry-text">
+        <span class="entry-title">${t("nutrition.dayTotal")}</span>
+        <span class="entry-sub">${escapeHtml(describeEntryDetails(entry))}</span>
+      </span>
+      <span class="entry-value">${formatInteger(entry.kcal)} kcal</span>
+    </div>`;
+}
+
 function renderEntryRow(entry) {
+  if (entry.isDayTotal) return renderDayTotalRow(entry);
   return `
     <button class="entry-row" type="button" data-action="edit-nutrition-entry" data-id="${escapeHtml(entry.id)}">
       <span class="entry-lead">${escapeHtml(entry.time)}</span>
@@ -258,7 +271,7 @@ export function applyNutritionGuidance() {
 
 /** Stores the new entry list. Returns false if the browser refused to store it. */
 export function replaceNutritionEntries(entries) {
-  return commitChanges({ nutrition: { ...state.nutrition, entries: [...entries].sort(compareEntriesByTime).slice(-MAX_NUTRITION_ENTRIES) } });
+  return commitChanges({ nutrition: { ...state.nutrition, entries: compactNutritionEntries([...entries].sort(compareEntriesByTime)) } });
 }
 
 export function renderAfterNutritionChange() {

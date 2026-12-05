@@ -99,6 +99,7 @@ const APP_FILES = [
   "./src/ui/animation.js",
   "./src/ui/announcer.js",
   "./src/ui/charts.js",
+  "./src/ui/data-styles.js",
   "./src/ui/components.js",
   "./src/ui/field-errors.js",
   "./src/ui/focus.js",

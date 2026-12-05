@@ -33,7 +33,7 @@
   text-align: center;
 }
 
-.date-switcher-title { font: 800 24px/1 var(--font-display); letter-spacing: 0.02em; text-transform: uppercase; }
+.date-switcher-title { font: 800 1.5rem/1 var(--font-display); letter-spacing: 0.02em; text-transform: uppercase; }
 
 .date-switcher-sub { margin-top: 2px; font: var(--type-label); letter-spacing: 0.04em; color: var(--label-secondary); }
 

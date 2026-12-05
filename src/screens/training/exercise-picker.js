@@ -1,9 +1,9 @@
 import { sheet } from "../../app/dom.js";
 import { commitChanges, state } from "../../app/state.js";
 import { EXERCISE_NAME_MAX_LENGTH } from "../../config/limits.js";
-import { EQUIPMENT, MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
+import { EQUIPMENT, GROUP_LABELS, MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
 import { t } from "../../i18n/i18n.js";
-import { allLibraryExercises, CUSTOM_GROUP_FILTER, customExerciseById, exerciseInfo, GROUP_LABELS, libraryExercise } from "../../model/exercise-lookup.js";
+import { allLibraryExercises, CUSTOM_GROUP_FILTER, customExerciseById, exerciseInfo, libraryExercise } from "../../model/exercise-lookup.js";
 import { describeMuscles } from "../../model/muscles.js";
 import { normalizePlan, planExerciseFrom } from "../../model/plan.js";
 import { renderCustomExercisePage } from "./custom-exercise-form.js";

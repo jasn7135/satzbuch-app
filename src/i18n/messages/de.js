@@ -765,4 +765,5 @@ export const MESSAGES_DE = {
   "app.updateReady": "Eine neue Version von Formline ist bereit.",
   "sheet.discardPrompt": "Ungespeicherte Änderungen verwerfen?",
   "sheet.discard": "Verwerfen",
+  "nutrition.dayTotal": "Tagessumme",
 };

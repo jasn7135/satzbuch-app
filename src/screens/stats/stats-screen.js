@@ -19,7 +19,7 @@ export const statsElements = {};
 function renderSegmentedControl() {
   const buttons = STATS_SEGMENTS.map((segment) => `
     <button class="segment" type="button" role="tab" id="segment-${segment.id}" data-action="select-stats-segment" data-segment="${segment.id}" aria-controls="stats-panel-${segment.id}">${segment.label}</button>`).join("");
-  return `<div class="segmented" role="tablist" aria-label="${t("stats.segmentLabel")}"><span class="segmented-lens" id="segmented-lens" aria-hidden="true"></span>${buttons}</div>`;
+  return `<div class="segmented" role="tablist" aria-label="${t("stats.segmentLabel")}"><span class="segmented-indicator" id="segmented-indicator" aria-hidden="true"></span>${buttons}</div>`;
 }
 
 export function buildStatsView() {
@@ -30,7 +30,7 @@ export function buildStatsView() {
     ${renderNutritionPanel()}
     ${renderBodyPanel()}`;
   Object.assign(statsElements, {
-    lens: document.getElementById("segmented-lens"),
+    indicator: document.getElementById("segmented-indicator"),
     segmentButtons: [...statsView.querySelectorAll(".segment")],
     panels: Object.fromEntries(STATS_SEGMENTS.map((segment) => [segment.id, document.getElementById(`stats-panel-${segment.id}`)])),
   }, elementsById({
@@ -62,7 +62,7 @@ const STATS_RENDERERS = {
 
 function updateSegmentedControl() {
   const activeIndex = STATS_SEGMENTS.findIndex((segment) => segment.id === state.statsSegment);
-  statsElements.lens.style.setProperty("--index", activeIndex);
+  statsElements.indicator.style.setProperty("--index", activeIndex);
   statsElements.segmentButtons.forEach((button) => {
     const isSelected = button.dataset.segment === state.statsSegment;
     button.setAttribute("aria-selected", String(isSelected));
@@ -80,7 +80,7 @@ export function selectStatsSegment(segmentId) {
   if (!STATS_RENDERERS[segmentId] || segmentId === state.statsSegment) return;
   state.statsSegment = segmentId;
   renderStats();
-  playAnimation(statsElements.lens, "lens-moving");
+  playAnimation(statsElements.indicator, "indicator-moving");
   playAnimation(statsElements.panels[segmentId], "fade-in");
 }
 

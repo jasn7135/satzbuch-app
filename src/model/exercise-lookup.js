@@ -1,13 +1,9 @@
 import { state } from "../app/state.js";
-import { EXERCISES, MUSCLE_GROUPS } from "../data/exercises.js";
+import { EXERCISES, LIBRARY_BY_ID } from "../data/exercises.js";
 import { t } from "../i18n/i18n.js";
 import { normalizeSearchText } from "../utils/text.js";
 
-export const LIBRARY_BY_ID = new Map(EXERCISES.map((exercise) => [exercise.id, exercise]));
-export const GROUP_LABELS = Object.fromEntries(MUSCLE_GROUPS.map((group) => [group.id, group.label]));
 export const CUSTOM_GROUP_FILTER = "custom";
-export const MAX_CUSTOM_EXERCISES = 200;
-export const CUSTOM_ID_PREFIX = "custom-";
 
 export function exerciseDisplayName(exerciseId, fallback) {
   const planned = state.plan.days.flatMap((day) => day.exercises).find((exercise) => exercise.id === exerciseId);

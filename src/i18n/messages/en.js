@@ -765,4 +765,5 @@ export const MESSAGES_EN = {
   "app.updateReady": "A new version of Formline is ready.",
   "sheet.discardPrompt": "Discard unsaved changes?",
   "sheet.discard": "Discard",
+  "nutrition.dayTotal": "Daily total",
 };

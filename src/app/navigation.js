@@ -31,7 +31,7 @@ const TABS = [
   { id: "profile", label: t("tab.profile"), icon: ICONS.person, isRailOnly: true },
 ];
 
-let tabLens = null;
+let tabIndicator = null;
 
 let tabButtons = [];
 
@@ -59,9 +59,9 @@ export function buildTabBar() {
       ${tab.icon}
       ${tab.shortLabel ? `<span class="tab-label-short">${tab.shortLabel}</span><span class="tab-label-long">${tab.label}</span>` : `<span>${tab.label}</span>`}
     </button>`).join("");
-  tabTrack.innerHTML = `<span class="tab-lens" id="tab-lens" aria-hidden="true"></span>${buttons}`;
+  tabTrack.innerHTML = `<span class="tab-indicator" id="tab-indicator" aria-hidden="true"></span>${buttons}`;
   tabTrack.style.setProperty("--tab-count", TABS.filter((tab) => !tab.isRailOnly).length);
-  tabLens = document.getElementById("tab-lens");
+  tabIndicator = document.getElementById("tab-indicator");
   tabButtons = [...tabTrack.querySelectorAll(".tab")];
 }
 
@@ -90,7 +90,7 @@ export function updateCompactNav() {
 
 export function updateTabBar() {
   const activeIndex = tabButtons.findIndex((button) => button.dataset.tab === state.activeTab);
-  tabLens.style.setProperty("--index", activeIndex);
+  tabIndicator.style.setProperty("--index", activeIndex);
   tabTrack.classList.toggle("is-on-rail-only-tab", TABS[activeIndex]?.isRailOnly === true);
   tabButtons.forEach((button) => {
     if (button.dataset.tab === state.activeTab) button.setAttribute("aria-current", "page");
@@ -120,7 +120,7 @@ export function selectTab(tab) {
   }
   renderTab(tab, { isEntering: true });
   updateTabBar();
-  playAnimation(tabLens, "lens-moving");
+  playAnimation(tabIndicator, "indicator-moving");
   updateNav();
   updateCompactNav();
 }

@@ -100,7 +100,7 @@
 
 @keyframes check-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
-@keyframes lens-stretch { 0% { transform: scaleX(1); } 35% { transform: scaleX(1.14) scaleY(0.96); } 100% { transform: scaleX(1); } }
+@keyframes indicator-stretch { 0% { transform: scaleX(1); } 35% { transform: scaleX(1.14) scaleY(0.96); } 100% { transform: scaleX(1); } }
 
 @keyframes bounce { 0% { transform: scale(1); } 40% { transform: scale(0.94); } 75% { transform: scale(1.03); } 100% { transform: scale(1); } }
 

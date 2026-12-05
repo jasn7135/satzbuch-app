@@ -1,10 +1,10 @@
 import { sheet } from "../../app/dom.js";
 import { commitChanges, state } from "../../app/state.js";
 import { EXERCISE_NAME_MAX_LENGTH } from "../../config/limits.js";
-import { MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
+import { GROUP_LABELS, MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
 import { currentLocale, t } from "../../i18n/i18n.js";
-import { normalizeCustomExercises } from "../../model/custom-exercises.js";
-import { CUSTOM_ID_PREFIX, GROUP_LABELS, libraryExerciseByName, MAX_CUSTOM_EXERCISES } from "../../model/exercise-lookup.js";
+import { CUSTOM_ID_PREFIX, MAX_CUSTOM_EXERCISES, normalizeCustomExercises } from "../../model/custom-exercises.js";
+import { libraryExerciseByName } from "../../model/exercise-lookup.js";
 import { isMuscleId } from "../../model/muscles.js";
 import { goToPickerPage, NEXT_MUSCLE_LEVEL } from "./exercise-picker.js";
 import { clearFieldError, showFormError } from "../../ui/field-errors.js";

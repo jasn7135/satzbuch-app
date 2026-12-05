@@ -1,8 +1,8 @@
 import { EXERCISE_NAME_MAX_LENGTH, NAME_MAX_LENGTH } from "../config/limits.js";
-import { LIBRARY_BY_ID } from "./exercise-lookup.js";
+import { LIBRARY_BY_ID } from "../data/exercises.js";
 import { catalogOf, LANGUAGES, t } from "../i18n/i18n.js";
 import { WEEKDAYS } from "../utils/dates.js";
-import { createId, SAFE_ID_PATTERN } from "../utils/ids.js";
+import { createId, isSafeId } from "../utils/ids.js";
 import { sanitizeName } from "../utils/text.js";
 
 const SAMPLE_DAY_KEYS = ["plan.push", "plan.pull", "plan.legs"];
@@ -48,7 +48,7 @@ export function normalizePlan(rawPlan, customExercises = []) {
       return {
         name: typeof rawDay.name === "string" ? localizedDayName(sanitizeName(rawDay.name, NAME_MAX_LENGTH)) : "",
         exercises: exercises
-          .filter((exercise) => SAFE_ID_PATTERN.test(exercise?.id) && typeof exercise.name === "string")
+          .filter((exercise) => isSafeId(exercise?.id) && typeof exercise.name === "string")
           .map((exercise) => normalizePlanExercise(exercise, customExercises)),
       };
     }),
@@ -69,4 +69,13 @@ export function createSamplePlan() {
 
 export function isPlanEmpty(plan) {
   return plan.days.every((day) => day.exercises.length === 0 && !day.name);
+}
+
+/** The next weekday after `fromDay` (wrapping around) that has exercises, or null for an empty plan. */
+export function nextPlannedDay(plan, fromDay) {
+  for (let offset = 1; offset <= plan.days.length; offset += 1) {
+    const dayIndex = (fromDay + offset) % plan.days.length;
+    if (plan.days[dayIndex].exercises.length > 0) return dayIndex;
+  }
+  return null;
 }

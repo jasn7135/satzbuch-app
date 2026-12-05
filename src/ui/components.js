@@ -8,7 +8,7 @@ export function renderMiniRing({ fraction, label, ariaLabel, modifier = "" }) {
   const radius = MINI_RING_RADIUS;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(1, Math.max(0, fraction));
-  const valueRing = clamped === 0 ? "" : `<circle class="ring-value" cx="32" cy="32" r="${radius}" stroke-dasharray="${circumference.toFixed(2)}" style="stroke-dashoffset: ${(circumference * (1 - clamped)).toFixed(2)}; --ring-circumference: ${circumference.toFixed(2)}"/>`;
+  const valueRing = clamped === 0 ? "" : `<circle class="ring-value" cx="32" cy="32" r="${radius}" stroke-dasharray="${circumference.toFixed(2)}" data-style="stroke-dashoffset: ${(circumference * (1 - clamped)).toFixed(2)}; --ring-circumference: ${circumference.toFixed(2)}"/>`;
   return `
     <div class="mini-ring${modifier ? ` ${modifier}` : ""}" role="img" aria-label="${escapeHtml(ariaLabel)}">
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -21,7 +21,7 @@ export function renderMiniRing({ fraction, label, ariaLabel, modifier = "" }) {
 
 export function renderProgressBar(fraction, modifier = "") {
   const clamped = Math.min(1, Math.max(0, fraction));
-  return `<span class="progress-bar${modifier ? ` ${modifier}` : ""}" aria-hidden="true"><span class="progress-bar-fill" style="--fill-fraction: ${clamped.toFixed(3)}"></span></span>`;
+  return `<span class="progress-bar${modifier ? ` ${modifier}` : ""}" aria-hidden="true"><span class="progress-bar-fill" data-style="--fill-fraction: ${clamped.toFixed(3)}"></span></span>`;
 }
 
 export function renderInfoRow(label, value) {

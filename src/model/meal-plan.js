@@ -1,7 +1,7 @@
 import { FOOD_NAME_MAX_LENGTH } from "../config/limits.js";
 import { t } from "../i18n/i18n.js";
 import { WEEKDAYS } from "../utils/dates.js";
-import { createId, SAFE_ID_PATTERN } from "../utils/ids.js";
+import { createId, isSafeId } from "../utils/ids.js";
 import { sanitizeName } from "../utils/text.js";
 import { isValidEntryCalories, isValidEntryGrams, normalizeMacros, normalizeNutritionEntry } from "./nutrition.js";
 
@@ -20,7 +20,7 @@ function mealById(mealId) {
 
 export function normalizeMealPlanItem(rawItem) {
   const name = typeof rawItem?.name === "string" ? sanitizeName(rawItem.name, FOOD_NAME_MAX_LENGTH) : "";
-  if (!SAFE_ID_PATTERN.test(rawItem?.id) || !mealById(rawItem.meal) || !name || !isValidEntryCalories(rawItem.kcal)) return null;
+  if (!isSafeId(rawItem?.id) || !mealById(rawItem.meal) || !name || !isValidEntryCalories(rawItem.kcal)) return null;
   return {
     id: rawItem.id,
     meal: rawItem.meal,

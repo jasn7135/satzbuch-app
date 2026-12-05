@@ -1,6 +1,6 @@
 import { ADULT_UPPER_LIMITS } from "../data/upper-limits.js";
 import { currentLocale, t } from "../i18n/i18n.js";
-import { isIsoDate } from "../utils/dates.js";
+import { addDays, isIsoDate, parseIsoDate, toIsoDate } from "../utils/dates.js";
 import { isSafeKey } from "../utils/ids.js";
 import { parseLocaleDecimal as parseDecimal } from "../utils/numbers.js";
 import { sanitizeName } from "../utils/text.js";
@@ -11,6 +11,7 @@ export const SUPPLEMENT_NOTE_MAX_LENGTH = 200;
 export const MAX_SUPPLEMENTS = 60;
 export const MAX_STOCK_AMOUNT = 100000;
 export const ALL_WEEKDAYS = [0, 1, 2, 3, 4, 5, 6];
+const MAX_PAST_SCHEDULES = 30;
 
 export const SUPPLEMENT_CATEGORIES = [
   { value: "vitamin", label: t("supplementCategory.vitamin") },
@@ -87,6 +88,31 @@ function normalizeWeekdays(rawWeekdays) {
   return ALL_WEEKDAYS.filter((day) => rawWeekdays.includes(day));
 }
 
+function normalizePastSchedules(rawSchedules) {
+  if (!Array.isArray(rawSchedules)) return [];
+  const schedules = rawSchedules
+    .map((raw) => ({ until: raw?.until, times: normalizeTimes(raw?.times), weekdays: normalizeWeekdays(raw?.weekdays) }))
+    .filter((schedule) => isIsoDate(schedule.until) && schedule.times.length && schedule.weekdays.length)
+    .sort((first, second) => (first.until < second.until ? -1 : 1));
+  return schedules.filter((schedule, index) => schedule.until !== schedules[index + 1]?.until).slice(-MAX_PAST_SCHEDULES);
+}
+
+function hasSameSchedule(first, second) {
+  return first.times.join() === second.times.join() && first.weekdays.join() === second.weekdays.join();
+}
+
+/**
+ * Keeps the schedule an edited supplement had until yesterday, so streaks and the calendar
+ * judge past days by the times and weekdays that applied back then.
+ */
+export function withScheduleHistory(previous, next, todayIso) {
+  const pastSchedules = previous.pastSchedules ?? [];
+  const yesterday = toIsoDate(addDays(parseIsoDate(todayIso), -1));
+  const isAlreadyRecorded = yesterday < previous.createdOn || pastSchedules.at(-1)?.until >= yesterday;
+  if (hasSameSchedule(previous, next) || isAlreadyRecorded) return { ...next, pastSchedules };
+  return { ...next, pastSchedules: [...pastSchedules, { until: yesterday, times: previous.times, weekdays: previous.weekdays }].slice(-MAX_PAST_SCHEDULES) };
+}
+
 function optionalText(value, maxLength) {
   return typeof value === "string" ? sanitizeName(value, maxLength) : "";
 }
@@ -112,6 +138,7 @@ export function normalizeSupplement(raw) {
     stock: normalizeStock(raw.stock),
     nutrient: Object.hasOwn(ADULT_UPPER_LIMITS, raw.nutrient) ? raw.nutrient : "",
     createdOn: raw.createdOn,
+    pastSchedules: normalizePastSchedules(raw.pastSchedules),
   };
 }
 

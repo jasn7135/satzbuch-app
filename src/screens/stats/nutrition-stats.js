@@ -104,7 +104,7 @@ function renderMacroSplitCard(days) {
   const totalCalories = sum(macroCalories);
   if (totalCalories === 0) return renderCardMessage(t("nutritionStats.macroEmpty"));
   const shares = macroCalories.map((calories) => calories / totalCalories);
-  const segments = MACROS.map((macro, index) => `<span class="macro-segment macro-segment-${macro.key}" style="flex-grow: ${shares[index].toFixed(4)}"></span>`).join("");
+  const segments = MACROS.map((macro, index) => `<span class="macro-segment macro-segment-${macro.key}" data-style="flex-grow: ${shares[index].toFixed(4)}"></span>`).join("");
   const legend = MACROS.map((macro, index) => `
     <li class="legend-row">
       <span class="legend-swatch macro-segment-${macro.key}" aria-hidden="true"></span>

@@ -66,7 +66,7 @@
 .today-card.is-hero .mini-ring,
 .today-card.is-hero .mini-ring svg { width: 92px; height: 92px; }
 
-.today-card.is-hero .mini-ring-label { font-size: 17px; }
+.today-card.is-hero .mini-ring-label { font-size: 1.0625rem; }
 
 .today-card.is-hero .ring-track { stroke: var(--ring-track-on-panel); }
 

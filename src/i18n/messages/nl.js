@@ -765,4 +765,5 @@ export const MESSAGES_NL = {
   "app.updateReady": "Er is een nieuwe versie van Formline klaar.",
   "sheet.discardPrompt": "Niet-opgeslagen wijzigingen verwerpen?",
   "sheet.discard": "Verwerpen",
+  "nutrition.dayTotal": "Dagtotaal",
 };

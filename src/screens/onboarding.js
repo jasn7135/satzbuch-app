@@ -60,7 +60,7 @@ function focusOnboardingInput() {
 
 function renderFeature(icon, title, text, order) {
   return `
-    <li style="--order: ${order}">
+    <li data-style="--order: ${order}">
       <span class="feature-icon" aria-hidden="true">${icon}</span>
       <div><p class="feature-title">${title}</p><p class="feature-text">${text}</p></div>
     </li>`;

@@ -95,7 +95,7 @@
   grid-column: 2;
   max-width: 56vw;
   margin: 0;
-  font: 800 20px/1.25 var(--font-display);
+  font: 800 1.25rem/1.25 var(--font-display);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
@@ -214,7 +214,7 @@ h1.large-title:first-child { margin-top: 0; }
   pointer-events: auto;
 }
 
-.tab-lens {
+.tab-indicator {
   --index: 0;
   position: absolute;
   top: 4px;
@@ -226,7 +226,7 @@ h1.large-title:first-child { margin-top: 0; }
   pointer-events: none;
 }
 
-.tab-lens::before {
+.tab-indicator::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -234,7 +234,7 @@ h1.large-title:first-child { margin-top: 0; }
   background: var(--panel-raised);
 }
 
-.tab-lens::after {
+.tab-indicator::after {
   content: "";
   position: absolute;
   top: 0;
@@ -303,7 +303,7 @@ h1.large-title:first-child { margin-top: 0; }
     align-items: center;
     gap: 10px;
     margin: 0 8px;
-    font: 800 28px/1 var(--font-display);
+    font: 800 1.75rem/1 var(--font-display);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--on-panel);
@@ -327,7 +327,7 @@ h1.large-title:first-child { margin-top: 0; }
     box-shadow: none;
   }
 
-  .tab-lens {
+  .tab-indicator {
     top: 0;
     bottom: auto;
     left: 0;
@@ -336,9 +336,9 @@ h1.large-title:first-child { margin-top: 0; }
     transform: translateY(calc(var(--index) * (48px + 2px)));
   }
 
-  .tab-lens::before { border-radius: 12px; }
+  .tab-indicator::before { border-radius: 12px; }
 
-  .tab-lens::after {
+  .tab-indicator::after {
     top: 50%;
     left: 0;
     width: 3px;
@@ -354,7 +354,7 @@ h1.large-title:first-child { margin-top: 0; }
     gap: 14px;
     padding: 0 16px;
     border-radius: 12px;
-    font: 700 18px/1.25 var(--font-display);
+    font: 700 1.125rem/1.25 var(--font-display);
     letter-spacing: 0.04em;
   }
 
@@ -378,7 +378,7 @@ h1.large-title:first-child { margin-top: 0; }
 }
 
 @media (max-width: 1023px) {
-  .tab-track.is-on-rail-only-tab .tab-lens { opacity: 0; }
+  .tab-track.is-on-rail-only-tab .tab-indicator { opacity: 0; }
 }
 
 @media (max-width: 360px) {

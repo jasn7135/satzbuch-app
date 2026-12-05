@@ -2,7 +2,7 @@ import { trainingView } from "../../app/dom.js";
 import { render, selectTab, updateNav } from "../../app/navigation.js";
 import { commitChanges, state } from "../../app/state.js";
 import { t } from "../../i18n/i18n.js";
-import { createSamplePlan, isPlanEmpty } from "../../model/plan.js";
+import { createSamplePlan, isPlanEmpty, nextPlannedDay } from "../../model/plan.js";
 import { describeSets, liftedVolume } from "../../model/sessions.js";
 import { renderEditor, setEditing } from "./plan-editor.js";
 import { completedCount, currentSession, isRecentlyCompleted, previousEntry, selectedDayTitle, selectedPlanDay, todaysSets } from "./selected-day.js";
@@ -35,7 +35,7 @@ export function buildTrainingView() {
       <h1 class="large-title" id="day-title"></h1>
     </div>
     <div class="group week-strip" role="group" aria-label="${t("common.weekday")}">
-      <span class="week-lens" id="week-lens" aria-hidden="true"></span>
+      <span class="week-indicator" id="week-indicator" aria-hidden="true"></span>
       ${weekButtons}
     </div>
     <section class="group summary-card" id="summary-card" aria-label="${t("training.today")}" hidden>
@@ -59,7 +59,7 @@ export function buildTrainingView() {
     titleText: document.getElementById("title-text"),
     eyebrow: document.getElementById("day-eyebrow"),
     title: document.getElementById("day-title"),
-    weekLens: document.getElementById("week-lens"),
+    weekIndicator: document.getElementById("week-indicator"),
     weekButtons: [...trainingView.querySelectorAll(".week-day")],
     summary: document.getElementById("summary-card"),
     ring: document.getElementById("progress-ring"),
@@ -91,9 +91,9 @@ export function updateTitleBlock() {
 
 export function updateWeekStrip() {
   const today = todayWeekday();
-  const previousIndex = trainingElements.weekLens.style.getPropertyValue("--index");
-  if (previousIndex !== "" && Number(previousIndex) !== state.selectedDay) playAnimation(trainingElements.weekLens, "lens-moving");
-  trainingElements.weekLens.style.setProperty("--index", state.selectedDay);
+  const previousIndex = trainingElements.weekIndicator.style.getPropertyValue("--index");
+  if (previousIndex !== "" && Number(previousIndex) !== state.selectedDay) playAnimation(trainingElements.weekIndicator, "indicator-moving");
+  trainingElements.weekIndicator.style.setProperty("--index", state.selectedDay);
   trainingElements.weekButtons.forEach((button, index) => {
     const date = dateOfWeekday(index);
     const isSelected = index === state.selectedDay;
@@ -172,12 +172,21 @@ function renderEmptyPlan() {
     </div>`;
 }
 
+function renderNextTrainingButton() {
+  const nextDay = nextPlannedDay(state.plan, state.selectedDay);
+  if (nextDay === null) return "";
+  const name = state.plan.days[nextDay].name;
+  const label = t("home.nextTraining", { day: `${WEEKDAYS[nextDay]}${name ? `, ${name}` : ""}` });
+  return `<button class="button-filled" type="button" data-action="select-day" data-day="${nextDay}">${escapeHtml(label)}</button>`;
+}
+
 function renderRestDay() {
   return `
     <div class="group empty-card">
       <h2>${t("training.restDay")}</h2>
       <p>${escapeHtml(t("training.restText", { weekday: WEEKDAYS[state.selectedDay] }))}</p>
       <div class="empty-actions">
+        ${renderNextTrainingButton()}
         <button class="button-tinted" type="button" data-action="start-editing">${t("training.addExercises")}</button>
       </div>
     </div>`;

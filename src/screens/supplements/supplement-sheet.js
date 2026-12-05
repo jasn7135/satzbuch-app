@@ -4,7 +4,7 @@ import { SUPPLEMENT_TEMPLATES } from "../../data/supplement-templates.js";
 import { t } from "../../i18n/i18n.js";
 import { parseWaterGoal, WATER_GOAL_MAX_ML, WATER_GOAL_MIN_ML } from "../../model/hydration.js";
 import { stockStatus, supplementStreak } from "../../model/supplement-log.js";
-import { ALL_WEEKDAYS, doseUnit, MAX_SUPPLEMENTS, normalizeSupplement, validateSupplementDraft } from "../../model/supplements.js";
+import { ALL_WEEKDAYS, doseUnit, MAX_SUPPLEMENTS, normalizeSupplement, validateSupplementDraft, withScheduleHistory } from "../../model/supplements.js";
 import { deleteSupplementWithUndo, saveSupplementItems, saveWaterGoal } from "./supplement-actions.js";
 import { renderIntakeHeatmap } from "./supplement-cards.js";
 import { clearSupplementFieldError, readSupplementForm, refreshSupplementForm, renderSupplementForm, showSupplementErrors } from "./supplement-form.js";
@@ -109,8 +109,9 @@ export function useSupplementTemplate(templateId) {
 
 function itemFromForm(value) {
   const existing = state.supplements.items.find((candidate) => candidate.id === state.supplementDraft?.id);
-  const base = existing ?? { id: createId(), createdOn: todayIso() };
-  return normalizeSupplement({ ...base, ...value });
+  if (!existing) return normalizeSupplement({ id: createId(), createdOn: todayIso(), ...value });
+  const edited = normalizeSupplement({ ...existing, ...value });
+  return edited && withScheduleHistory(existing, edited, todayIso());
 }
 
 export function saveSupplement() {

@@ -81,7 +81,7 @@ describe("validating the supplement form", () => {
 });
 
 describe("normalizing stored supplements", () => {
-  const stored = { ...validateSupplementDraft(validDraft).value, id: "s1", createdOn: "2026-11-01" };
+  const stored = { ...validateSupplementDraft(validDraft).value, id: "s1", createdOn: "2026-11-01", pastSchedules: [{ until: "2026-11-15", times: ["morning"], weekdays: [0, 2] }] };
 
   test("a valid stored supplement survives unchanged", () => {
     assert.deepEqual(normalizeSupplement(stored), stored);

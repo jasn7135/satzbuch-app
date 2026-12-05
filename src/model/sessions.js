@@ -2,7 +2,7 @@ import { EXERCISE_NAME_MAX_LENGTH } from "../config/limits.js";
 import { t } from "../i18n/i18n.js";
 import { isIsoDate, WEEKDAYS } from "../utils/dates.js";
 import { formatNumber } from "../utils/format.js";
-import { SAFE_ID_PATTERN } from "../utils/ids.js";
+import { isSafeId } from "../utils/ids.js";
 import { sanitizeName } from "../utils/text.js";
 
 export const MAX_WEIGHT_KG = 1000;
@@ -22,7 +22,7 @@ export function normalizeSessions(rawSessions) {
       day: Number.isInteger(session.day) && session.day >= 0 && session.day < WEEKDAYS.length ? session.day : 0,
       exercises: Object.fromEntries(
         Object.entries(session.exercises)
-          .filter(([exerciseId, entry]) => SAFE_ID_PATTERN.test(exerciseId) && Array.isArray(entry?.sets))
+          .filter(([exerciseId, entry]) => isSafeId(exerciseId) && Array.isArray(entry?.sets))
           .map(([exerciseId, entry]) => [exerciseId, {
             name: typeof entry.name === "string" ? sanitizeName(entry.name, EXERCISE_NAME_MAX_LENGTH) : "",
             sets: entry.sets.filter(isValidSet).map((set) => ({ kg: set.kg, reps: set.reps })),

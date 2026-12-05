@@ -30,7 +30,7 @@
   min-height: 36px;
   padding: 0 12px;
   border-radius: var(--radius-s);
-  font: 700 14px/1 var(--font-text);
+  font: 700 0.875rem/1 var(--font-text);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--accent-on-panel);

@@ -2,7 +2,7 @@ import { reducedMotion } from "./preferences.js";
 
 const COUNT_UP_MS = 650;
 const ENTRANCE_MS = 1150;
-const ANIMATION_CLASSES = ["slide-in-from-right", "slide-in-from-left", "tab-enter", "fade-in", "roll-up", "roll-down", "lens-moving", "bounce", "pulse", "stamp", "count-flip", "goal-burst"];
+const ANIMATION_CLASSES = ["slide-in-from-right", "slide-in-from-left", "tab-enter", "fade-in", "roll-up", "roll-down", "indicator-moving", "bounce", "pulse", "stamp", "count-flip", "goal-burst"];
 const entranceTimers = new WeakMap();
 
 export function playAnimation(element, className) {

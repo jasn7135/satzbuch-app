@@ -3,7 +3,7 @@ import { state } from "../app/state.js";
 import { t } from "../i18n/i18n.js";
 import { nutritionEntriesOn } from "../model/nutrition-log.js";
 import { totalsOf } from "../model/nutrition.js";
-import { isPlanEmpty } from "../model/plan.js";
+import { isPlanEmpty, nextPlannedDay } from "../model/plan.js";
 import { allSets, liftedVolume } from "../model/sessions.js";
 import { missingForecastInputs } from "../model/strength-forecast.js";
 import { isWeighInDue } from "../model/weight.js";
@@ -91,21 +91,13 @@ function updateGreeting(shouldAnimate) {
   homeElements.greeting.dataset.text = text;
   homeElements.greeting.setAttribute("aria-label", text);
   homeElements.greeting.innerHTML = text.split(" ")
-    .map((word, index) => `<span class="greeting-word" style="--order: ${index}" aria-hidden="true">${escapeHtml(word)}</span>`)
+    .map((word, index) => `<span class="greeting-word" data-style="--order: ${index}" aria-hidden="true">${escapeHtml(word)}</span>`)
     .join(" ");
 }
 
 function sessionOn(dayIndex) {
   const sessionId = `${toIsoDate(new Date())}_${dayIndex}`;
   return state.sessions.find((session) => session.id === sessionId) ?? null;
-}
-
-function nextPlannedDay(fromDay) {
-  for (let offset = 1; offset <= WEEKDAYS.length; offset += 1) {
-    const dayIndex = (fromDay + offset) % WEEKDAYS.length;
-    if (state.plan.days[dayIndex].exercises.length > 0) return dayIndex;
-  }
-  return null;
 }
 
 export function renderTodayCardContent({ visual = "", label, title, text, action, actionLabel, buttonClass = "button-filled" }) {
@@ -122,7 +114,7 @@ export function renderTodayCardContent({ visual = "", label, title, text, action
 }
 
 function describeNextTraining(today) {
-  const nextDay = nextPlannedDay(today);
+  const nextDay = nextPlannedDay(state.plan, today);
   if (nextDay === null) return "";
   const name = state.plan.days[nextDay].name;
   return t("home.nextTraining", { day: `${WEEKDAYS[nextDay]}${name ? `, ${name}` : ""}` });
@@ -190,7 +182,7 @@ function renderWeekOverview() {
     const status = isDone ? "is-done" : isPlanned ? "is-planned" : "is-rest";
     const statusLabel = isDone ? t("home.trained") : isPlanned ? t("home.planned") : t("home.restDay");
     return `
-      <li class="week-cell ${status}${index === today ? " is-today" : ""}" style="--order: ${index}" aria-label="${escapeHtml(`${weekday}: ${statusLabel}`)}">
+      <li class="week-cell ${status}${index === today ? " is-today" : ""}" data-style="--order: ${index}" aria-label="${escapeHtml(`${weekday}: ${statusLabel}`)}">
         <span class="week-cell-label" aria-hidden="true">${WEEKDAY_LABELS[index]}</span>
         <span class="week-cell-mark" aria-hidden="true">${isDone ? ICONS.check : ""}</span>
       </li>`;

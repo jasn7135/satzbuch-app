@@ -9,7 +9,7 @@
   box-shadow: inset 0 0 0 1px var(--hairline);
 }
 
-.segmented-lens {
+.segmented-indicator {
   --index: 0;
   position: absolute;
   top: 4px;
@@ -21,7 +21,7 @@
   pointer-events: none;
 }
 
-.segmented-lens::before {
+.segmented-indicator::before {
   content: "";
   position: absolute;
   inset: 0;

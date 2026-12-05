@@ -1,5 +1,5 @@
 import { FOOD_NAME_MAX_LENGTH } from "../config/limits.js";
-import { SAFE_ID_PATTERN } from "../utils/ids.js";
+import { isSafeId } from "../utils/ids.js";
 import { sum } from "../utils/numbers.js";
 import { normalizeSearchText, sanitizeName } from "../utils/text.js";
 import { isValidEntryGrams, normalizeMacros } from "./nutrition.js";
@@ -31,7 +31,7 @@ function normalizePortion(rawPortion) {
 
 export function normalizeCustomFood(rawFood) {
   const name = typeof rawFood?.name === "string" ? sanitizeName(rawFood.name, FOOD_NAME_MAX_LENGTH) : "";
-  const isValidId = SAFE_ID_PATTERN.test(rawFood?.id) && rawFood.id.startsWith(CUSTOM_FOOD_ID_PREFIX);
+  const isValidId = isSafeId(rawFood?.id) && rawFood.id.startsWith(CUSTOM_FOOD_ID_PREFIX);
   const per100 = normalizePer100(rawFood?.per100);
   if (!isValidId || !name || !per100) return null;
   return { id: rawFood.id, name, per100, portion: normalizePortion(rawFood.portion) };

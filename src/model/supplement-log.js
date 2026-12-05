@@ -40,8 +40,19 @@ export function normalizeIntakes(rawIntakes, items, todayIso) {
   return intakes;
 }
 
+/** The times and weekdays that applied on a day: an earlier schedule, or the current one. */
+function scheduleOn(item, isoDate) {
+  return item.pastSchedules?.find((schedule) => isoDate <= schedule.until) ?? item;
+}
+
+function timesDueOn(item, isoDate) {
+  if (isoDate < item.createdOn) return [];
+  const schedule = scheduleOn(item, isoDate);
+  return schedule.weekdays.includes(weekdayIndex(parseIsoDate(isoDate))) ? schedule.times : [];
+}
+
 function isScheduledOn(item, isoDate) {
-  return isoDate >= item.createdOn && item.weekdays.includes(weekdayIndex(parseIsoDate(isoDate)));
+  return timesDueOn(item, isoDate).length > 0;
 }
 
 function takenTimes(intakes, isoDate, supplementId) {
@@ -55,8 +66,7 @@ export function isIntakeTaken(intakes, isoDate, supplementId, time) {
 /** All intakes due on a day, ordered by time of day and then by name. */
 export function dueIntakesOn(items, isoDate) {
   return items
-    .filter((item) => isScheduledOn(item, isoDate))
-    .flatMap((item) => item.times.map((time) => ({ item, time })))
+    .flatMap((item) => timesDueOn(item, isoDate).map((time) => ({ item, time })))
     .sort((first, second) => timeRank(first.time) - timeRank(second.time) || first.item.name.localeCompare(second.item.name, currentLocale()));
 }
 
@@ -98,7 +108,7 @@ function withTimes(intakes, isoDate, supplementId, times) {
  */
 export function toggleIntake({ items, intakes }, isoDate, supplementId, time) {
   const item = items.find((candidate) => candidate.id === supplementId);
-  if (!item || !item.times.includes(time)) return { items, intakes, isTaken: false, isChanged: false };
+  if (!item || !timesDueOn(item, isoDate).includes(time)) return { items, intakes, isTaken: false, isChanged: false };
   const current = takenTimes(intakes, isoDate, supplementId);
   const isTaken = !current.includes(time);
   const times = isTaken ? [...current, time].sort((first, second) => timeRank(first) - timeRank(second)) : current.filter((value) => value !== time);
@@ -121,7 +131,7 @@ export function stockStatus(item) {
 
 function isDayComplete(item, intakes, isoDate) {
   const taken = takenTimes(intakes, isoDate, item.id);
-  return item.times.every((time) => taken.includes(time));
+  return timesDueOn(item, isoDate).every((time) => taken.includes(time));
 }
 
 function firstCountedDay(earliestIso, todayIso) {

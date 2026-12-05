@@ -6,6 +6,9 @@
 - Hinweis „Eine neue Version von Formline ist bereit“ mit „Neu laden“. Die App sucht beim Zurückkehren nach Updates, auch auf dem iPhone ohne Neustart.
 - Wer ein Sheet mit angefangenen Eingaben wegwischt, daneben tippt oder Escape drückt, wird jetzt gefragt, ob die Änderungen verworfen werden sollen.
 - Fehler beim Ernährungseintrag, bei eigenen Lebensmitteln, eigenen Übungen und im Onboarding erscheinen direkt am Feld, das Feld bekommt den Fokus.
+- Die Schrift folgt der im Browser eingestellten Standardgröße. Bei normaler Größe sieht alles aus wie bisher.
+- Am Ruhetag führt ein Knopf direkt zum nächsten geplanten Training.
+- Wischen zum Löschen funktioniert auch mit Maus und Stift.
 
 ### Behoben
 - Nach Mitternacht blieben Trainingstag und Ernährungsdatum auf dem Vortag, Sätze konnten beim falschen Wochentag landen. Jetzt folgt die App dem neuen Tag, sobald man sie wieder öffnet.
@@ -14,6 +17,13 @@
 - Das Onboarding konnte ein vorhandenes Profil überschreiben (z. B. nach dem Import einer Sicherung ohne Namen). Gewichtsverlauf, Maße, Ziel und Foto bleiben jetzt erhalten.
 - Schlug das Speichern fehl, zeigten einige Bereiche die Änderung trotzdem an, nach dem Neuladen war sie weg. Jetzt wird überall zurückgerollt und das Sheet bleibt offen.
 - Nach einem Sprachwechsel erscheinen Übungen und Tage aus der Bibliothek und dem Beispielplan in der neuen Sprache. Selbst vergebene Namen bleiben unverändert.
+- Kam bei einem Supplement eine Einnahmezeit dazu, galten alle vergangenen Tage als unvollständig und die Serie brach ab. Jetzt zählt für jeden Tag der Plan, der damals galt.
+- Ab 5000 Ernährungseinträgen bzw. 400 Wiegungen fielen die ältesten still weg. Jetzt werden die ältesten Tage zu einer Tagessumme zusammengefasst, der Gewichtsverlauf fasst 4000 Einträge.
+- Einträge ohne gültige ID wurden beim Laden mit der ID „undefined“ übernommen.
+
+### Sicherheit
+- Die Content Security Policy erlaubt keine Inline-Styles mehr.
+- In einem fremden Frame startet die App nicht (Schutz vor Clickjacking).
 
 ## 1.4.0 (2026-12-02)
 

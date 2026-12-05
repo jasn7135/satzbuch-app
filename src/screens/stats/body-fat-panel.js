@@ -17,11 +17,11 @@ function renderBodyFatGauge(percent, categories, activeIndex) {
   const low = categories[0].min;
   const high = categories.at(-1).max;
   const position = ((Math.min(high, Math.max(low, percent)) - low) / (high - low)) * 100;
-  const segments = categories.map((category, index) => `<span class="fat-gauge-segment${index === activeIndex ? " is-active" : ""}" style="flex-grow: ${category.max - category.min}"></span>`).join("");
+  const segments = categories.map((category, index) => `<span class="fat-gauge-segment${index === activeIndex ? " is-active" : ""}" data-style="flex-grow: ${category.max - category.min}"></span>`).join("");
   return `
     <div class="fat-gauge" aria-hidden="true">
       <div class="fat-gauge-track">${segments}</div>
-      <span class="fat-gauge-rail" style="--position: ${position.toFixed(1)}%"><span class="fat-gauge-marker"></span></span>
+      <span class="fat-gauge-rail" data-style="--position: ${position.toFixed(1)}%"><span class="fat-gauge-marker"></span></span>
     </div>
     <div class="fat-gauge-scale" aria-hidden="true"><span>${low} %</span><span>${high} %</span></div>`;
 }

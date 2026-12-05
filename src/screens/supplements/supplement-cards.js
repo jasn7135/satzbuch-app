@@ -202,7 +202,7 @@ export function renderIntakeHeatmap(isoDate, weeks, item = null) {
     <div class="heatmap-wrap">
       <div class="heatmap-frame">
         <div class="heat-days" aria-hidden="true">${dayLabels}</div>
-        <div class="heatmap" style="--weeks: ${weeks}" role="img" aria-label="${escapeHtml(summary)}">${items}</div>
+        <div class="heatmap" data-style="--weeks: ${weeks}" role="img" aria-label="${escapeHtml(summary)}">${items}</div>
       </div>
       <div class="heat-foot">
         <span>${escapeHtml(chartDateFormat.format(parseIsoDate(cells[0].date)))}</span>

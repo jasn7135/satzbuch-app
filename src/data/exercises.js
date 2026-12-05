@@ -264,3 +264,6 @@ export const EXERCISES = Object.freeze([
   exercise("burpee", "Burpees", "fullbody", "bodyweight", ["chest", "quads"], ["triceps", "frontDelts", "abs", "glutes"], []),
   exercise("battle-ropes", "Battle Ropes", "fullbody", "bodyweight", ["frontDelts"], ["sideDelts", "abs", "forearms"], ["Kampfseile"]),
 ]);
+
+export const LIBRARY_BY_ID = new Map(EXERCISES.map((exercise) => [exercise.id, exercise]));
+export const GROUP_LABELS = Object.fromEntries(MUSCLE_GROUPS.map((group) => [group.id, group.label]));

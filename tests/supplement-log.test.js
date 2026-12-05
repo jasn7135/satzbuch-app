@@ -13,6 +13,7 @@ import {
   weeklyIntakeTrend,
   withoutSupplementHistory,
 } from "../src/model/supplement-log.js";
+import { normalizeSupplement, withScheduleHistory } from "../src/model/supplements.js";
 
 const TODAY = "2026-12-01";
 
@@ -192,5 +193,51 @@ describe("weekly trend", () => {
     assert.equal(trend.current, 1 / 3);
     assert.equal(trend.previous, null);
     assert.equal(trend.change, null);
+  });
+});
+
+describe("schedule changes", () => {
+  test("adding a time does not break the streak of days before the change", () => {
+    const before = supplement();
+    const after = withScheduleHistory(before, { ...before, times: ["morning", "evening"] }, TODAY);
+    assert.deepEqual(after.pastSchedules, [{ until: "2026-11-30", times: ["evening"], weekdays: [0, 1, 2, 3, 4, 5, 6] }]);
+    const intakes = takenOn(novemberDays(1, 30));
+    assert.equal(supplementStreak(before, intakes, TODAY).current, 30);
+    assert.equal(supplementStreak(after, intakes, TODAY).current, 30);
+    assert.deepEqual(dueIntakesOn([after], "2026-11-30").map(({ time }) => time), ["evening"]);
+    assert.deepEqual(dueIntakesOn([after], TODAY).map(({ time }) => time), ["morning", "evening"]);
+  });
+
+  test("a second edit on the same day keeps the schedule from before the first", () => {
+    const original = supplement();
+    const first = withScheduleHistory(original, { ...original, times: ["morning"] }, TODAY);
+    const second = withScheduleHistory(first, { ...first, times: ["noon"] }, TODAY);
+    assert.deepEqual(second.pastSchedules.map(({ times }) => times), [["evening"]]);
+  });
+
+  test("other edits and supplements created today need no history", () => {
+    const original = supplement();
+    assert.deepEqual(withScheduleHistory(original, { ...original, name: "Zink" }, TODAY).pastSchedules, []);
+    const fresh = supplement({ createdOn: TODAY });
+    assert.deepEqual(withScheduleHistory(fresh, { ...fresh, times: ["morning"] }, TODAY).pastSchedules, []);
+  });
+
+  test("intakes of a past day can only be toggled for the times due back then", () => {
+    const after = withScheduleHistory(supplement(), { ...supplement(), times: ["morning"] }, TODAY);
+    assert.equal(toggleIntake({ items: [after], intakes: {} }, "2026-11-20", "s1", "morning").isChanged, false);
+    assert.equal(toggleIntake({ items: [after], intakes: {} }, "2026-11-20", "s1", "evening").isChanged, true);
+  });
+});
+
+describe("normalizeSupplement past schedules", () => {
+  test("keeps valid entries in date order and drops broken ones", () => {
+    const item = normalizeSupplement({ ...supplement(), pastSchedules: [
+      { until: "2026-11-20", times: ["noon"], weekdays: [1] },
+      { until: "kaputt", times: ["noon"], weekdays: [1] },
+      { until: "2026-11-10", times: ["morning", "unknown"], weekdays: [0, 9] },
+      { until: "2026-11-15", times: [], weekdays: [1] },
+    ] });
+    assert.deepEqual(item.pastSchedules, [{ until: "2026-11-10", times: ["morning"], weekdays: [0] }, { until: "2026-11-20", times: ["noon"], weekdays: [1] }]);
+    assert.deepEqual(normalizeSupplement(supplement()).pastSchedules, []);
   });
 });

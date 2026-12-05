@@ -20,6 +20,7 @@ import { handleEditorChange, handleEditorKeydown } from "./screens/training/plan
 import { buildTrainingView, handleSwipeEnd, handleSwipeStart, renderTraining } from "./screens/training/training-screen.js";
 import { ICONS } from "./svg/icons.js";
 import { handleScrubOut, handleScrubRelease, scrubChart } from "./ui/charts.js";
+import { applyDataStyles } from "./ui/data-styles.js";
 import { handleFormKeydown } from "./ui/forms.js";
 import { dismissSheet, endSheetDrag, isSheetOpen, moveSheetDrag, startSheetDrag } from "./ui/sheet.js";
 import { handleRowSwipeEnd, handleRowSwipeMove, handleRowSwipeStart, suppressClickAfterSwipe } from "./ui/swipe-to-delete.js";
@@ -127,6 +128,7 @@ function attachEventListeners() {
 }
 
 function startApp() {
+  applyDataStyles();
   localizeDocument();
   followSystemTheme();
   keepDocumentAtOrigin();
@@ -141,7 +143,9 @@ function startApp() {
   maybeStartOnboarding();
 }
 
-startApp();
+/** Inside another page's frame the app stays empty, so its buttons cannot be laid under a disguise (clickjacking). */
+const isFramed = window.top !== window.self;
+if (!isFramed) startApp();
 
 function offerReloadForUpdate() {
   showToast(t("app.updateReady"), { isPersistent: true, action: { label: t("storage.reload"), onSelect: () => location.reload() } });

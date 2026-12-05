@@ -6,7 +6,7 @@ import { sanitizeName } from "../utils/text.js";
 
 const MAX_PHOTO_DATA_LENGTH = 150000;
 const PHOTO_DATA_PATTERN = /^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
-const WEIGHT_LOG_LIMIT = 400;
+const WEIGHT_LOG_LIMIT = 4000;
 
 export function isValidBirthDate(text) {
   return isIsoDate(text) && text >= EARLIEST_BIRTH_DATE && text <= toIsoDate(new Date());

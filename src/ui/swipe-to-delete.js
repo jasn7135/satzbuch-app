@@ -21,7 +21,8 @@ function isPastThreshold() {
 
 export function handleRowSwipeStart(event) {
   const row = rowOf(event);
-  if (event.pointerType !== "touch" || !row || swipe) return;
+  const isSecondaryButton = event.pointerType === "mouse" && event.button !== 0;
+  if (!row || swipe || isSecondaryButton) return;
   swipe = { row, pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, offset: 0, width: 0, isActive: false };
 }
 
@@ -37,6 +38,7 @@ export function handleRowSwipeMove(event) {
     if (dx > -SWIPE_START_PX) return;
     swipe.isActive = true;
     swipe.width = swipe.row.offsetWidth;
+    swipe.row.setPointerCapture?.(swipe.pointerId);
     swipe.row.classList.add("is-swiping");
   }
   swipe.offset = Math.min(0, dx);
