@@ -5,10 +5,10 @@ import { formatNumber } from "../utils/format.js";
 import { SAFE_ID_PATTERN } from "../utils/ids.js";
 import { sanitizeName } from "../utils/text.js";
 
-const MAX_WEIGHT_KG = 1000;
-const MAX_REPS = 1000;
+export const MAX_WEIGHT_KG = 1000;
+export const MAX_REPS = 1000;
 
-function isValidSet(set) {
+export function isValidSet(set) {
   return Number.isFinite(set?.kg) && Number.isFinite(set?.reps)
     && set.kg >= 0 && set.kg <= MAX_WEIGHT_KG && set.reps >= 0 && set.reps <= MAX_REPS;
 }

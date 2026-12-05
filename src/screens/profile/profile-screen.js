@@ -1,5 +1,5 @@
 import { profileView } from "../../app/dom.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { EARLIEST_BIRTH_DATE, NAME_MAX_LENGTH } from "../../config/limits.js";
 import { ACTIVITY_OPTIONS, EXPERIENCE_OPTIONS, GOAL_OPTIONS, isOptionValue, MEASUREMENT_FIELDS, PACE_OPTIONS, SEX_OPTIONS } from "../../config/options.js";
 import { APP_VERSION } from "../../config/version.js";
@@ -311,16 +311,17 @@ function updateProfileField(input) {
     syncProfileInputs();
     return;
   }
-  saveProfile(nextProfile);
+  const isSaved = saveProfile(nextProfile);
   syncProfileInputs();
-  playAnimation(profileElements.avatar, "bounce");
+  if (isSaved) playAnimation(profileElements.avatar, "bounce");
 }
 
+/** Saves the profile and updates the summary. Returns false if the browser refused to store it. */
 export function saveProfile(nextProfile) {
-  state.profile = nextProfile;
+  const isSaved = commitChanges({ profile: nextProfile });
   updateProfileSummary();
-  updateDateDisplay(profileElements.birthDisplay, nextProfile.birthDate);
-  saveState();
+  updateDateDisplay(profileElements.birthDisplay, state.profile.birthDate);
+  return isSaved;
 }
 
 export function handleProfileChange(event) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "formline-1.4.0";
+const CACHE_NAME = "formline-1.5.0";
 const APP_FILES = [
   "./",
   "./assets/fonts/big-shoulders-700.woff2",

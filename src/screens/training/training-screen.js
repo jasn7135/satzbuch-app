@@ -1,6 +1,6 @@
 import { trainingView } from "../../app/dom.js";
 import { render, selectTab, updateNav } from "../../app/navigation.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { t } from "../../i18n/i18n.js";
 import { createSamplePlan, isPlanEmpty } from "../../model/plan.js";
 import { describeSets, liftedVolume } from "../../model/sessions.js";
@@ -198,9 +198,7 @@ function selectAdjacentDay(step) {
 }
 
 export function useSamplePlan() {
-  const plan = createSamplePlan();
-  state.plan = plan;
-  saveState();
+  if (!commitChanges({ plan: createSamplePlan() })) return;
   render();
   playAnimation(trainingElements.panel, "fade-in");
 }

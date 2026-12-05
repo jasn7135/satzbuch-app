@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.5.0 (2026-12-05)
+
+### Neu
+- Hinweis „Eine neue Version von Formline ist bereit“ mit „Neu laden“. Die App sucht beim Zurückkehren nach Updates, auch auf dem iPhone ohne Neustart.
+- Wer ein Sheet mit angefangenen Eingaben wegwischt, daneben tippt oder Escape drückt, wird jetzt gefragt, ob die Änderungen verworfen werden sollen.
+- Fehler beim Ernährungseintrag, bei eigenen Lebensmitteln, eigenen Übungen und im Onboarding erscheinen direkt am Feld, das Feld bekommt den Fokus.
+
+### Behoben
+- Nach Mitternacht blieben Trainingstag und Ernährungsdatum auf dem Vortag, Sätze konnten beim falschen Wochentag landen. Jetzt folgt die App dem neuen Tag, sobald man sie wieder öffnet.
+- Sätze über 1000 kg oder 1000 Wiederholungen wurden beim Speichern still verworfen. Jetzt erscheint ein Hinweis.
+- Sicherungen mit mehr als 1000 Trainings oder über 5 MB ließen sich nicht wiederherstellen. Grenze ist jetzt nur noch die Dateigröße von 20 MB.
+- Das Onboarding konnte ein vorhandenes Profil überschreiben (z. B. nach dem Import einer Sicherung ohne Namen). Gewichtsverlauf, Maße, Ziel und Foto bleiben jetzt erhalten.
+- Schlug das Speichern fehl, zeigten einige Bereiche die Änderung trotzdem an, nach dem Neuladen war sie weg. Jetzt wird überall zurückgerollt und das Sheet bleibt offen.
+- Nach einem Sprachwechsel erscheinen Übungen und Tage aus der Bibliothek und dem Beispielplan in der neuen Sprache. Selbst vergebene Namen bleiben unverändert.
+
 ## 1.4.0 (2026-12-02)
 
 ### Neu

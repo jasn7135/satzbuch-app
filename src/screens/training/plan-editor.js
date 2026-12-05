@@ -1,5 +1,5 @@
 import { updateNav } from "../../app/navigation.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { EXERCISE_NAME_MAX_LENGTH, NAME_MAX_LENGTH } from "../../config/limits.js";
 import { t } from "../../i18n/i18n.js";
 import { exerciseInfo, GROUP_LABELS } from "../../model/exercise-lookup.js";
@@ -55,12 +55,9 @@ export function finishEditing() {
 }
 
 export function changeSelectedDay(mutate) {
-  const previousPlan = state.plan;
-  const plan = deepCopy(previousPlan);
+  const plan = deepCopy(state.plan);
   mutate(plan.days[state.selectedDay]);
-  state.plan = plan;
-  if (!saveState()) {
-    state.plan = previousPlan;
+  if (!commitChanges({ plan })) {
     renderTraining();
     return;
   }

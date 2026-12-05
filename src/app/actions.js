@@ -19,7 +19,7 @@ import { deleteWeighIn, openWeighIn, saveWeighIn } from "../screens/weigh-in.js"
 import { addWater, toggleSupplementIntake } from "../screens/supplements/supplement-actions.js";
 import { applyWeekdayPreset, deleteOpenSupplement, openNewSupplement, openSupplement, openSupplementTemplates, openWaterGoal, saveSupplement, saveWaterGoalFromSheet, toggleChip, useSupplementTemplate } from "../screens/supplements/supplement-sheet.js";
 import { openDatePicker } from "../ui/forms.js";
-import { closeSheet } from "../ui/sheet.js";
+import { dismissSheet, noteSheetEdit } from "../ui/sheet.js";
 
 const CLICK_ACTIONS = {
   "select-tab": (element) => selectTab(element.dataset.tab),
@@ -44,7 +44,7 @@ const CLICK_ACTIONS = {
   "delete-custom-exercise": (element) => deleteCustomExercise(element),
   "pick-food": (element) => pickFood(element),
   "open-exercise": (element) => openExercise(element.dataset.id),
-  "close-sheet": () => closeSheet(),
+  "close-sheet": () => dismissSheet(),
   "save-exercise": () => saveOpenExercise(),
   "step": (element) => stepSet(Number(element.dataset.index), element.dataset.setField, Number(element.dataset.direction)),
   "add-set": () => addSet(),
@@ -108,8 +108,13 @@ const CLICK_ACTIONS = {
   "onboarding-choose": (element) => chooseOnboardingPlan(element.dataset.choice),
 };
 
+const SHEET_EDIT_ACTIONS = new Set(["step", "add-set", "remove-set", "toggle-chip", "preset-weekdays", "cycle-custom-muscle"]);
+
 export function handleClick(event) {
   const target = event.target.closest("[data-action]");
-  if (target && !target.disabled) CLICK_ACTIONS[target.dataset.action]?.(target);
+  if (target && !target.disabled) {
+    if (SHEET_EDIT_ACTIONS.has(target.dataset.action)) noteSheetEdit();
+    CLICK_ACTIONS[target.dataset.action]?.(target);
+  }
   if (event.target.matches?.(".date-input")) openDatePicker(event.target);
 }

@@ -18,8 +18,8 @@ import { escapeHtml } from "../../utils/text.js";
 const BACKUP_APP_NAMES = ["Formline", "Satzbuch"];
 const EXPORT_FORMAT_VERSION = 2;
 const READABLE_FORMAT_VERSIONS = [1, 2];
-const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
-const MAX_IMPORT_SESSIONS = 1000;
+const MAX_IMPORT_MEGABYTES = 20;
+const MAX_IMPORT_BYTES = MAX_IMPORT_MEGABYTES * 1024 * 1024;
 
 export function buildJsonExport() {
   const content = {
@@ -118,9 +118,6 @@ function parseBackup(text) {
   if (!BACKUP_APP_NAMES.includes(content?.app) || !READABLE_FORMAT_VERSIONS.includes(content.format) || !Array.isArray(content.sessions)) {
     return { error: t("backup.error.notFormline") };
   }
-  if (content.sessions.length > MAX_IMPORT_SESSIONS) {
-    return { error: t("backup.error.tooManySessions", { max: formatInteger(MAX_IMPORT_SESSIONS) }) };
-  }
   const migration = migrateAppData(content);
   if (migration.isFromNewerVersion) {
     return { error: t("backup.error.newer") };
@@ -145,7 +142,7 @@ export async function handleImportFile() {
   const file = profileElements.importInput.files?.[0];
   if (!file) return;
   if (file.size > MAX_IMPORT_BYTES) {
-    showToast(t("backup.error.tooLarge"));
+    showToast(t("backup.error.tooLarge", { max: MAX_IMPORT_MEGABYTES }));
     return;
   }
   let text;

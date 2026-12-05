@@ -1,5 +1,5 @@
 import { sheet } from "../../app/dom.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { FOOD_NAME_MAX_LENGTH, MAX_ENTRY_GRAMS } from "../../config/limits.js";
 import { MACROS } from "../../config/options.js";
 import {
@@ -14,6 +14,7 @@ import { renderNutrition } from "./nutrition-screen.js";
 import { ICONS } from "../../svg/icons.js";
 import { playAnimation } from "../../ui/animation.js";
 import { renderCardMessage } from "../../ui/components.js";
+import { showFormError } from "../../ui/field-errors.js";
 import { renderSheetHeader, showSheet } from "../../ui/sheet.js";
 import { showToast } from "../../ui/toast.js";
 import { formatInteger, formatOptionalGrams } from "../../utils/format.js";
@@ -111,7 +112,7 @@ function readPer100Grams(id, label) {
   const text = document.getElementById(id).value.trim();
   if (text === "") return { value: 0 };
   const grams = parseNumber(text);
-  return isValidGramsPer100Grams(grams) ? { value: Math.round(grams * 10) / 10 } : { error: t("customFood.error.per100", { label }) };
+  return isValidGramsPer100Grams(grams) ? { value: Math.round(grams * 10) / 10 } : { error: t("customFood.error.per100", { label }), field: id };
 }
 
 function readPortion() {
@@ -119,40 +120,41 @@ function readPortion() {
   const gramsText = document.getElementById("custom-food-portion-grams").value.trim();
   if (!label && gramsText === "") return { portion: null };
   const grams = parseWholeNumber(gramsText);
-  if (!label || !isValidEntryGrams(grams)) return { error: t("customFood.error.portion", { max: formatInteger(MAX_ENTRY_GRAMS) }) };
+  if (!label) return { error: t("customFood.error.portion", { max: formatInteger(MAX_ENTRY_GRAMS) }), field: "custom-food-portion-label" };
+  if (!isValidEntryGrams(grams)) return { error: t("customFood.error.portion", { max: formatInteger(MAX_ENTRY_GRAMS) }), field: "custom-food-portion-grams" };
   return { portion: { label, grams } };
 }
 
 function readCustomFoodForm() {
   const name = sanitizeName(document.getElementById("custom-food-name").value, FOOD_NAME_MAX_LENGTH);
-  if (!name) return { error: t("customFood.error.name") };
+  if (!name) return { error: t("customFood.error.name"), field: "custom-food-name" };
   const kcal = parseWholeNumber(document.getElementById("custom-food-kcal").value);
-  if (!isValidKcalPer100Grams(kcal)) return { error: t("customFood.error.kcal", { max: MAX_KCAL_PER_100_GRAMS }) };
+  if (!isValidKcalPer100Grams(kcal)) return { error: t("customFood.error.kcal", { max: MAX_KCAL_PER_100_GRAMS }), field: "custom-food-kcal" };
   const per100 = { kcal };
   for (const macro of MACROS) {
     const result = readPer100Grams(`custom-food-${macro.key}`, macro.label);
-    if (result.error) return { error: result.error };
+    if (result.error) return result;
     per100[macro.key] = result.value;
   }
-  if (sum(MACROS.map((macro) => per100[macro.key])) > 100) return { error: t("customFood.error.macros") };
+  if (sum(MACROS.map((macro) => per100[macro.key])) > 100) return { error: t("customFood.error.macros"), field: `custom-food-${MACROS[0].key}` };
   const portion = readPortion();
-  if (portion.error) return { error: portion.error };
+  if (portion.error) return portion;
   return { fields: { name, per100, portion: portion.portion } };
 }
 
 function describeSaveError(fields, draft) {
-  if (customFoodNamed(state.customFoods, fields.name, draft.id)) return t("customFood.error.exists", { name: fields.name });
-  if (!draft.id && state.customFoods.length >= MAX_CUSTOM_FOODS) return t("customFood.error.limit", { max: MAX_CUSTOM_FOODS });
-  return "";
+  if (customFoodNamed(state.customFoods, fields.name, draft.id)) return { error: t("customFood.error.exists", { name: fields.name }), field: "custom-food-name" };
+  if (!draft.id && state.customFoods.length >= MAX_CUSTOM_FOODS) return { error: t("customFood.error.limit", { max: MAX_CUSTOM_FOODS }), field: "custom-food-name" };
+  return null;
 }
 
 export function saveCustomFood() {
   const draft = state.customFoodDraft;
   if (!draft) return;
   const form = readCustomFoodForm();
-  const error = form.error ?? describeSaveError(form.fields, draft);
-  if (error) {
-    showToast(error);
+  const problem = form.error ? form : describeSaveError(form.fields, draft);
+  if (problem) {
+    showFormError(problem.field, problem.error);
     return;
   }
   const food = normalizeCustomFood({ id: draft.id ?? `${CUSTOM_FOOD_ID_PREFIX}${createId()}`, ...form.fields });
@@ -161,8 +163,7 @@ export function saveCustomFood() {
     return;
   }
   const isNew = !state.customFoods.some((existing) => existing.id === food.id);
-  state.customFoods = normalizeCustomFoods(isNew ? [...state.customFoods, food] : state.customFoods.map((existing) => (existing.id === food.id ? food : existing)));
-  saveState();
+  if (!commitChanges({ customFoods: normalizeCustomFoods(isNew ? [...state.customFoods, food] : state.customFoods.map((existing) => (existing.id === food.id ? food : existing))) })) return;
   renderNutrition();
   leaveCustomFoodForm(food);
   showToast(isNew ? t("common.created", { name: food.name }) : t("common.saved", { name: food.name }));
@@ -176,8 +177,7 @@ export function deleteCustomFood(button) {
     button.textContent = t("common.tapAgainToDelete");
     return;
   }
-  state.customFoods = state.customFoods.filter((food) => food.id !== draft.id);
-  saveState();
+  if (!commitChanges({ customFoods: state.customFoods.filter((food) => food.id !== draft.id) })) return;
   renderNutrition();
   leaveCustomFoodForm();
   showToast(t("customFood.deleted"));

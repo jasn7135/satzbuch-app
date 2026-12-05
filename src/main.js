@@ -1,6 +1,6 @@
 import { handleClick } from "./app/actions.js";
 import { keepDocumentAtOrigin } from "./app/document-scroll.js";
-import { nutritionView, profileView, screens, sheet, sheetLayer, statsView, supplementsView, toast, trainingScreen, trainingView } from "./app/dom.js";
+import { nutritionView, profileView, screens, sheet, statsView, supplementsView, toast, trainingScreen, trainingView } from "./app/dom.js";
 import { buildNavBack, buildTabBar, render, renderTab, updateCompactNav, updateNav, updateTabBar } from "./app/navigation.js";
 import { isNewerVersionData, requestPersistentStorage, storageProblem } from "./app/persistence.js";
 import { handleSheetChange, handleSheetFocus, handleSheetInput } from "./app/sheet-events.js";
@@ -21,21 +21,43 @@ import { buildTrainingView, handleSwipeEnd, handleSwipeStart, renderTraining } f
 import { ICONS } from "./svg/icons.js";
 import { handleScrubOut, handleScrubRelease, scrubChart } from "./ui/charts.js";
 import { handleFormKeydown } from "./ui/forms.js";
-import { closeSheet, endSheetDrag, moveSheetDrag, startSheetDrag } from "./ui/sheet.js";
+import { dismissSheet, endSheetDrag, isSheetOpen, moveSheetDrag, startSheetDrag } from "./ui/sheet.js";
 import { handleRowSwipeEnd, handleRowSwipeMove, handleRowSwipeStart, suppressClickAfterSwipe } from "./ui/swipe-to-delete.js";
 import { handleTablistKeydown } from "./ui/tablist.js";
 import { followSystemTheme } from "./ui/theme.js";
 import { handleToastClick, pauseToast, resumeToast, showToast } from "./ui/toast.js";
+import { parseIsoDate, todayIso, todayWeekday, weekdayIndex } from "./utils/dates.js";
 
 function handleKeydown(event) {
-  if (event.key === "Escape" && sheetLayer.classList.contains("is-open")) closeSheet();
+  if (event.key === "Escape" && isSheetOpen()) dismissSheet();
   handleTablistKeydown(event);
 }
 
 function letIosShowPressedStates() {}
 
+let calendarDay = todayIso();
+
+/** Moves the selections that meant "today" to the new day when the app comes back after midnight. */
+function followCalendarDay() {
+  const today = todayIso();
+  if (today === calendarDay || state.isEditing || isSheetOpen()) return;
+  if (state.selectedDay === weekdayIndex(parseIsoDate(calendarDay))) state.selectedDay = todayWeekday();
+  if (state.nutritionDate === calendarDay) state.nutritionDate = today;
+  calendarDay = today;
+}
+
+let serviceWorkerRegistration = null;
+
+/** Looks for a newer version when the app returns to the foreground. Offline, the check simply fails and the next one tries again. */
+function checkForUpdate() {
+  serviceWorkerRegistration?.update().catch(() => {});
+}
+
 function handleVisibilityChange() {
-  if (!document.hidden && !state.isEditing) render();
+  if (document.hidden) return;
+  checkForUpdate();
+  followCalendarDay();
+  if (!state.isEditing) render();
 }
 
 function localizeDocument() {
@@ -121,6 +143,16 @@ function startApp() {
 
 startApp();
 
+function offerReloadForUpdate() {
+  showToast(t("app.updateReady"), { isPersistent: true, action: { label: t("storage.reload"), onSelect: () => location.reload() } });
+}
+
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+  const isUpdate = Boolean(navigator.serviceWorker.controller);
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (isUpdate) offerReloadForUpdate();
+  });
+  window.addEventListener("load", async () => {
+    serviceWorkerRegistration = await navigator.serviceWorker.register("./sw.js");
+  });
 }

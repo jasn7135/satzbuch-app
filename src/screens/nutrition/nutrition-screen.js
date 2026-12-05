@@ -1,5 +1,5 @@
 import { nutritionView } from "../../app/dom.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { CALORIE_GOAL_MAX, CALORIE_GOAL_MIN, MAX_NUTRITION_ENTRIES, PROTEIN_GOAL_MAX, PROTEIN_GOAL_MIN } from "../../config/limits.js";
 import { GOAL_OPTIONS, MACROS } from "../../config/options.js";
 import { t } from "../../i18n/i18n.js";
@@ -226,9 +226,9 @@ export function shiftNutritionDate(days) {
 }
 
 function setNutritionGoals(goals) {
-  state.nutrition = { ...state.nutrition, goals: { ...state.nutrition.goals, ...goals } };
-  saveState();
+  const isSaved = commitChanges({ nutrition: { ...state.nutrition, goals: { ...state.nutrition.goals, ...goals } } });
   renderNutrition();
+  return isSaved;
 }
 
 function updateNutritionGoal(input) {
@@ -253,13 +253,12 @@ export function applyNutritionGuidance() {
   if (isValidCalorieGoal(recommendation?.kcal)) goals.kcal = recommendation.kcal;
   if (isValidProteinGoal(recommendation?.protein?.suggested)) goals.protein = recommendation.protein.suggested;
   if (Object.keys(goals).length === 0) return;
-  setNutritionGoals(goals);
-  showToast(t("nutrition.guidanceApplied"));
+  if (setNutritionGoals(goals)) showToast(t("nutrition.guidanceApplied"));
 }
 
+/** Stores the new entry list. Returns false if the browser refused to store it. */
 export function replaceNutritionEntries(entries) {
-  state.nutrition = { ...state.nutrition, entries: [...entries].sort(compareEntriesByTime).slice(-MAX_NUTRITION_ENTRIES) };
-  saveState();
+  return commitChanges({ nutrition: { ...state.nutrition, entries: [...entries].sort(compareEntriesByTime).slice(-MAX_NUTRITION_ENTRIES) } });
 }
 
 export function renderAfterNutritionChange() {

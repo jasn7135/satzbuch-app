@@ -66,22 +66,22 @@ export function renderMealPlanCard(isoDate) {
 
 function logItems(items) {
   const entries = items.map((item) => entryFromPlanItem(item, state.nutritionDate));
-  replaceNutritionEntries([...state.nutrition.entries, ...entries]);
+  if (!replaceNutritionEntries([...state.nutrition.entries, ...entries])) return false;
   renderAfterNutritionChange();
+  return true;
 }
 
 export function logPlannedItem(itemId) {
   const logged = loggedPlanItemIds(state.nutritionDate);
   const item = plannedItemsOn(state.nutritionDate).find((candidate) => candidate.id === itemId);
   if (!item || logged.has(item.id)) return;
-  logItems([item]);
-  showToast(t("mealPlan.itemLogged", { name: item.name }));
+  if (logItems([item])) showToast(t("mealPlan.itemLogged", { name: item.name }));
 }
 
 export function logAllPlannedItems() {
   const logged = loggedPlanItemIds(state.nutritionDate);
   const open = plannedItemsOn(state.nutritionDate).filter((item) => !logged.has(item.id));
   if (open.length === 0) return;
-  logItems(open);
+  if (!logItems(open)) return;
   showToast(open.length === 1 ? t("mealPlan.itemLogged", { name: open[0].name }) : t("mealPlan.itemsLogged", { count: open.length }));
 }

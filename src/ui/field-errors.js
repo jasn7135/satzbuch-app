@@ -1,3 +1,4 @@
+import { announce } from "./announcer.js";
 import { ICONS } from "../svg/icons.js";
 import { escapeHtml } from "../utils/text.js";
 
@@ -32,6 +33,21 @@ export function showFieldError(control, message) {
   row.classList.add("has-error");
   control.setAttribute("aria-invalid", "true");
   control.setAttribute("aria-describedby", describedByWith(control, id, true));
+}
+
+/**
+ * Shows `message` at the form control with the id `controlId` and moves focus there.
+ * For a group of buttons, focus goes to its first button and the message is read out.
+ */
+export function showFormError(controlId, message) {
+  const control = document.getElementById(controlId);
+  showFieldError(control, message);
+  if (control.matches("input, select, textarea")) {
+    control.focus();
+    return;
+  }
+  control.querySelector("button")?.focus();
+  announce(message);
 }
 
 export function clearFieldError(control) {

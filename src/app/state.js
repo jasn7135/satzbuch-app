@@ -61,6 +61,15 @@ export const state = {
   forecastExerciseId: null,
 };
 
+/** Applies `changes` to the state and saves them. Restores the previous values if the browser refuses to store them. */
+export function commitChanges(changes) {
+  const previous = Object.fromEntries(Object.keys(changes).map((key) => [key, state[key]]));
+  Object.assign(state, changes);
+  if (saveState()) return true;
+  Object.assign(state, previous);
+  return false;
+}
+
 export function applyAppData(data) {
   Object.assign(state, {
     plan: data.plan,

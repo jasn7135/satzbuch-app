@@ -12,6 +12,7 @@ import { removePlannedItem, savePlannedItem } from "./meal-plan-sheet.js";
 import { nutritionElements, renderAfterNutritionChange, replaceNutritionEntries } from "./nutrition-screen.js";
 import { ICONS } from "../../svg/icons.js";
 import { playAnimation } from "../../ui/animation.js";
+import { showFormError } from "../../ui/field-errors.js";
 import { renderMenuSelect } from "../../ui/forms.js";
 import { closeSheet, renderSheetHeader, showSheet } from "../../ui/sheet.js";
 import { showToast } from "../../ui/toast.js";
@@ -229,35 +230,35 @@ function readGrams(id, label) {
   const text = document.getElementById(id).value.trim();
   if (text === "") return { value: 0 };
   const grams = parseNumber(text);
-  return isValidMacroGrams(grams) ? { value: Math.round(grams * 10) / 10 } : { error: t("entry.error.macroRange", { label, max: MAX_ENTRY_MACRO_GRAMS }) };
+  return isValidMacroGrams(grams) ? { value: Math.round(grams * 10) / 10 } : { error: t("entry.error.macroRange", { label, max: MAX_ENTRY_MACRO_GRAMS }), field: id };
 }
 
 function readWhenField(draft) {
   if (isPlanning(draft)) {
     const meal = document.getElementById("entry-meal").value;
-    return MEALS.some((candidate) => candidate.id === meal) ? { meal } : { error: t("entry.error.meal") };
+    return MEALS.some((candidate) => candidate.id === meal) ? { meal } : { error: t("entry.error.meal"), field: "entry-meal" };
   }
   const time = document.getElementById("entry-time").value;
-  return isValidClockTime(time) ? { time } : { error: t("entry.error.time") };
+  return isValidClockTime(time) ? { time } : { error: t("entry.error.time"), field: "entry-time" };
 }
 
 function readNutritionForm(draft) {
   const fields = {};
   for (const macro of MACROS) {
     const result = readGrams(`entry-${macro.key}`, macro.label);
-    if (result.error) return { error: result.error };
+    if (result.error) return result;
     fields[macro.key] = result.value;
   }
   const kcalText = document.getElementById("entry-kcal").value.trim();
   fields.kcal = kcalText === "" ? caloriesFromMacros(fields) : parseWholeNumber(kcalText);
-  if (!isValidEntryCalories(fields.kcal)) return { error: t("entry.error.kcalRange", { max: formatInteger(MAX_ENTRY_KCAL) }) };
-  if (fields.kcal === 0 && caloriesFromMacros(fields) === 0) return { error: t("entry.error.empty") };
+  if (!isValidEntryCalories(fields.kcal)) return { error: t("entry.error.kcalRange", { max: formatInteger(MAX_ENTRY_KCAL) }), field: "entry-kcal" };
+  if (fields.kcal === 0 && caloriesFromMacros(fields) === 0) return { error: t("entry.error.empty"), field: "entry-kcal" };
   const when = readWhenField(draft);
-  if (when.error) return { error: when.error };
+  if (when.error) return when;
   Object.assign(fields, when);
   const gramsText = document.getElementById("entry-grams").value.trim();
   fields.grams = gramsText === "" ? null : parseWholeNumber(gramsText);
-  if (fields.grams !== null && !isValidEntryGrams(fields.grams)) return { error: t("entry.error.gramsRange", { max: formatInteger(MAX_ENTRY_GRAMS) }) };
+  if (fields.grams !== null && !isValidEntryGrams(fields.grams)) return { error: t("entry.error.gramsRange", { max: formatInteger(MAX_ENTRY_GRAMS) }), field: "entry-grams" };
   fields.name = sanitizeName(document.getElementById("entry-name").value, FOOD_NAME_MAX_LENGTH);
   return { fields };
 }
@@ -270,7 +271,7 @@ function saveLoggedEntry(draft, fields) {
   }
   const previous = state.nutrition.entries.find((existing) => existing.id === entry.id);
   if (previous?.planItemId) entry.planItemId = previous.planItemId;
-  replaceNutritionEntries([...state.nutrition.entries.filter((existing) => existing.id !== entry.id), entry]);
+  if (!replaceNutritionEntries([...state.nutrition.entries.filter((existing) => existing.id !== entry.id), entry])) return;
   closeSheet();
   renderAfterNutritionChange();
   const row = nutritionElements.entries.querySelector(`[data-id="${CSS.escape(entry.id)}"]`);
@@ -282,7 +283,7 @@ export function saveNutritionEntry() {
   if (!draft) return;
   const form = readNutritionForm(draft);
   if (form.error) {
-    showToast(form.error);
+    showFormError(form.field, form.error);
     return;
   }
   if (isPlanning(draft)) savePlannedItem(draft, form.fields);
@@ -301,7 +302,7 @@ export function deleteNutritionEntry(button) {
     removePlannedItem(draft.weekday, draft.id);
     return;
   }
-  replaceNutritionEntries(state.nutrition.entries.filter((entry) => entry.id !== draft.id));
+  if (!replaceNutritionEntries(state.nutrition.entries.filter((entry) => entry.id !== draft.id))) return;
   closeSheet();
   renderAfterNutritionChange();
   showToast(t("common.entryDeleted"));

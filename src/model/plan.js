@@ -1,9 +1,11 @@
 import { EXERCISE_NAME_MAX_LENGTH, NAME_MAX_LENGTH } from "../config/limits.js";
 import { LIBRARY_BY_ID } from "./exercise-lookup.js";
-import { t } from "../i18n/i18n.js";
+import { catalogOf, LANGUAGES, t } from "../i18n/i18n.js";
 import { WEEKDAYS } from "../utils/dates.js";
 import { createId, SAFE_ID_PATTERN } from "../utils/ids.js";
 import { sanitizeName } from "../utils/text.js";
+
+const SAMPLE_DAY_KEYS = ["plan.push", "plan.pull", "plan.legs"];
 
 const SAMPLE_PLAN = {
   0: { name: t("plan.push"), exercises: ["bench-press", "incline-dumbbell-press", "overhead-press", "lateral-raise", "triceps-pushdown"] },
@@ -19,8 +21,20 @@ function isKnownLibraryId(libraryId, customExercises) {
   return LIBRARY_BY_ID.has(libraryId) || customExercises.some((exercise) => exercise.id === libraryId);
 }
 
+/** Shows names that came unchanged from the library or the sample plan in the active language. */
+function localizedExerciseName(name, libraryId) {
+  const library = LIBRARY_BY_ID.get(libraryId);
+  return library?.namesInAllLanguages.includes(name) ? library.name : name;
+}
+
+function localizedDayName(name) {
+  const sampleKey = SAMPLE_DAY_KEYS.find((key) => LANGUAGES.some(({ code }) => catalogOf(code)[key] === name));
+  return sampleKey ? t(sampleKey) : name;
+}
+
 function normalizePlanExercise(exercise, customExercises) {
-  const normalized = { id: exercise.id, name: sanitizeName(exercise.name, EXERCISE_NAME_MAX_LENGTH) };
+  const name = sanitizeName(exercise.name, EXERCISE_NAME_MAX_LENGTH);
+  const normalized = { id: exercise.id, name: localizedExerciseName(name, exercise.libraryId) };
   if (isKnownLibraryId(exercise.libraryId, customExercises)) normalized.libraryId = exercise.libraryId;
   return normalized;
 }
@@ -32,7 +46,7 @@ export function normalizePlan(rawPlan, customExercises = []) {
       const rawDay = rawDays[index] ?? {};
       const exercises = Array.isArray(rawDay.exercises) ? rawDay.exercises : [];
       return {
-        name: typeof rawDay.name === "string" ? sanitizeName(rawDay.name, NAME_MAX_LENGTH) : "",
+        name: typeof rawDay.name === "string" ? localizedDayName(sanitizeName(rawDay.name, NAME_MAX_LENGTH)) : "",
         exercises: exercises
           .filter((exercise) => SAFE_ID_PATTERN.test(exercise?.id) && typeof exercise.name === "string")
           .map((exercise) => normalizePlanExercise(exercise, customExercises)),

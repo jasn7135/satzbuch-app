@@ -2,7 +2,7 @@ import { appShell, sheet, sheetLayer } from "../app/dom.js";
 import { state } from "../app/state.js";
 import { t } from "../i18n/i18n.js";
 import { ICONS } from "../svg/icons.js";
-import { dismissToast } from "./toast.js";
+import { dismissToast, focusToastAction, showToast } from "./toast.js";
 import { escapeHtml } from "../utils/text.js";
 
 const SHEET_DISMISS_DISTANCE = 140;
@@ -12,7 +12,9 @@ let sheetDrag = null;
 
 let focusBeforeSheet = null;
 
-function isSheetOpen() {
+let hasEditedByButton = false;
+
+export function isSheetOpen() {
   return sheetLayer.classList.contains("is-open");
 }
 
@@ -24,7 +26,10 @@ function restoreFocusAfterSheet() {
 
 export function showSheet() {
   dismissToast();
-  if (!isSheetOpen()) focusBeforeSheet = document.activeElement;
+  if (!isSheetOpen()) {
+    focusBeforeSheet = document.activeElement;
+    hasEditedByButton = false;
+  }
   sheetLayer.inert = false;
   sheetLayer.classList.add("is-open");
   appShell.classList.add("is-behind-sheet");
@@ -34,6 +39,7 @@ export function showSheet() {
 
 export function closeSheet() {
   const wasOpen = isSheetOpen();
+  hasEditedByButton = false;
   dismissToast();
   sheetLayer.classList.remove("is-open");
   sheetLayer.inert = true;
@@ -48,6 +54,32 @@ export function closeSheet() {
   state.picker = null;
   state.supplementDraft = null;
   if (wasOpen) restoreFocusAfterSheet();
+}
+
+/** Notes a change made with a button (stepper, extra set), which the form fields alone do not show. */
+export function noteSheetEdit() {
+  hasEditedByButton = true;
+}
+
+function isFieldChanged(field) {
+  if (field.type === "checkbox" || field.type === "radio") return field.checked !== field.defaultChecked;
+  return field.value !== field.defaultValue;
+}
+
+function hasUnsavedInput() {
+  if (hasEditedByButton) return true;
+  const changedField = [...sheet.querySelectorAll("input:not([type=search]):not([type=file]), textarea")].some(isFieldChanged);
+  return changedField || [...sheet.querySelectorAll("option")].some((option) => option.selected !== option.defaultSelected);
+}
+
+/** Closes the sheet after a dismiss gesture, but asks first when it holds unsaved input. */
+export function dismissSheet() {
+  if (!hasUnsavedInput()) {
+    closeSheet();
+    return;
+  }
+  showToast(t("sheet.discardPrompt"), { action: { label: t("sheet.discard"), onSelect: closeSheet } });
+  focusToastAction();
 }
 
 export function startSheetDrag(event) {
@@ -73,7 +105,7 @@ export function endSheetDrag() {
   sheetDrag = null;
   sheet.classList.remove("is-dragging");
   sheet.style.transform = "";
-  if (shouldClose) closeSheet();
+  if (shouldClose) dismissSheet();
 }
 
 export function renderSheetHeader({ title, closeLabel = t("common.close"), confirmAction = "", confirmLabel = "", isConfirmDisabled = false, backAction = "" }) {

@@ -1,4 +1,4 @@
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { t } from "../../i18n/i18n.js";
 import { waterOn, withWaterAdded } from "../../model/hydration.js";
 import { dayProgress, overallStreak, toggleIntake, withoutSupplementHistory } from "../../model/supplement-log.js";
@@ -19,21 +19,12 @@ function renderSupplementViews(options = {}) {
   });
 }
 
-/** Applies a change, saves it and rolls back if the browser refuses to store it. */
-export function commitHealthData(change) {
-  const previous = { supplements: state.supplements, hydration: state.hydration };
-  Object.assign(state, change);
-  if (saveState()) return true;
-  Object.assign(state, previous);
-  return false;
-}
-
 export function toggleSupplementIntake(supplementId, time) {
   const today = todayIso();
   const streakBefore = overallStreak(state.supplements.items, state.supplements.intakes, today).current;
   const result = toggleIntake(state.supplements, today, supplementId, time);
   if (!result.isChanged) return;
-  if (!commitHealthData({ supplements: { items: result.items, intakes: result.intakes } })) {
+  if (!commitChanges({ supplements: { items: result.items, intakes: result.intakes } })) {
     renderSupplementViews();
     return;
   }
@@ -50,7 +41,7 @@ export function addWater(ml) {
   const today = todayIso();
   const goal = state.hydration.goalMl;
   const before = waterOn(state.hydration, today);
-  if (!commitHealthData({ hydration: withWaterAdded(state.hydration, today, ml) })) return;
+  if (!commitChanges({ hydration: withWaterAdded(state.hydration, today, ml) })) return;
   const after = waterOn(state.hydration, today);
   const isGoalJustReached = Boolean(goal) && before < goal && after >= goal;
   renderSupplementViews({ isWaterGoalJustReached: isGoalJustReached });
@@ -64,7 +55,7 @@ export function deleteSupplementWithUndo(supplementId) {
   const item = snapshot.items.find((candidate) => candidate.id === supplementId);
   if (!item) return false;
   const next = { items: snapshot.items.filter((candidate) => candidate.id !== supplementId), intakes: withoutSupplementHistory(snapshot.intakes, supplementId) };
-  if (!commitHealthData({ supplements: next })) return false;
+  if (!commitChanges({ supplements: next })) return false;
   renderSupplementViews();
   showToast(t("common.deleted", { name: item.name }), {
     action: {
@@ -86,17 +77,17 @@ function restoreSupplement(item, previousIntakes) {
   for (const [date, byId] of Object.entries(previousIntakes)) {
     if (byId[item.id]) intakes[date] = { ...(intakes[date] ?? {}), [item.id]: byId[item.id] };
   }
-  if (commitHealthData({ supplements: { items: [...state.supplements.items, item], intakes } })) renderSupplementViews();
+  if (commitChanges({ supplements: { items: [...state.supplements.items, item], intakes } })) renderSupplementViews();
 }
 
 export function saveSupplementItems(items) {
-  if (!commitHealthData({ supplements: { ...state.supplements, items } })) return false;
+  if (!commitChanges({ supplements: { ...state.supplements, items } })) return false;
   renderSupplementViews();
   return true;
 }
 
 export function saveWaterGoal(goalMl) {
-  if (!commitHealthData({ hydration: { ...state.hydration, goalMl } })) return false;
+  if (!commitChanges({ hydration: { ...state.hydration, goalMl } })) return false;
   renderSupplementViews();
   return true;
 }

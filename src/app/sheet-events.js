@@ -4,9 +4,11 @@ import { updateCustomField } from "../screens/training/custom-exercise-form.js";
 import { handlePickerSearch } from "../screens/training/exercise-picker.js";
 import { updateSetFromInput } from "../screens/training/exercise-sheet.js";
 import { handleWeighInChange } from "../screens/weigh-in.js";
+import { clearFieldError } from "../ui/field-errors.js";
 
 export function handleSheetInput(event) {
   const input = event.target;
+  if (input.getAttribute("aria-invalid") === "true") clearFieldError(input);
   if (input.dataset.setField) updateSetFromInput(input);
   if (input.matches("[data-picker-search]") && state.picker) handlePickerSearch(input);
   if (input.dataset.customField === "name") updateCustomField(input);

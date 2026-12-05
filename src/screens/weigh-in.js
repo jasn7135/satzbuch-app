@@ -86,7 +86,7 @@ function readWeighInForm() {
 }
 
 function saveWeightLog(weightLog) {
-  saveProfile(normalizeProfile({ ...state.profile, weightLog, bodyWeight: weightLog.at(-1)?.kg ?? null }));
+  return saveProfile(normalizeProfile({ ...state.profile, weightLog, bodyWeight: weightLog.at(-1)?.kg ?? null }));
 }
 
 function renderAfterWeighIn() {
@@ -105,7 +105,7 @@ export function saveWeighIn() {
     return;
   }
   const remaining = state.profile.weightLog.filter((entry) => entry.date !== draft.originalDate);
-  saveWeightLog(withWeightEntry(remaining, form.date, form.kg));
+  if (!saveWeightLog(withWeightEntry(remaining, form.date, form.kg))) return;
   renderAfterWeighIn();
   showToast(t("weighIn.saved", { weight: formatNumber(form.kg), date: formatShortDate(nextWeighInDate()) }));
 }
@@ -118,7 +118,7 @@ export function deleteWeighIn(button) {
     button.textContent = t("common.tapAgainToDelete");
     return;
   }
-  saveWeightLog(state.profile.weightLog.filter((entry) => entry.date !== draft.originalDate));
+  if (!saveWeightLog(state.profile.weightLog.filter((entry) => entry.date !== draft.originalDate))) return;
   renderAfterWeighIn();
   showToast(t("common.entryDeleted"));
 }

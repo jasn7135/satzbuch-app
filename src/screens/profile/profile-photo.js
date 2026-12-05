@@ -77,8 +77,7 @@ export async function handlePhotoFile() {
     showToast(t("photo.loadFailed"));
     return;
   }
-  saveProfile({ ...state.profile, photo });
-  playAnimation(profileElements.avatar, "bounce");
+  if (saveProfile({ ...state.profile, photo })) playAnimation(profileElements.avatar, "bounce");
 }
 
 export function removePhoto() {

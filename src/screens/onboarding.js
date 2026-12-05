@@ -6,16 +6,16 @@ import { ACTIVITY_OPTIONS, EXPERIENCE_OPTIONS, isOptionValue, SEX_OPTIONS } from
 import { t } from "../i18n/i18n.js";
 import { isPlanEmpty } from "../model/plan.js";
 import { parseBodyWeight, parseHeight } from "../model/profile-input.js";
-import { isValidBirthDate, normalizeProfile } from "../model/profile.js";
+import { isValidBirthDate, normalizeProfile, withWeightEntry } from "../model/profile.js";
 import { greeting, renderHome } from "./home.js";
 import { renderBodyFields, renderWeightInput } from "./profile/body-fields.js";
 import { saveProfile } from "./profile/profile-screen.js";
 import { startPlanSetup, useSamplePlan } from "./training/training-screen.js";
 import { ICONS } from "../svg/icons.js";
 import { playAnimation } from "../ui/animation.js";
+import { clearFieldError, showFieldError } from "../ui/field-errors.js";
 import { updateDateDisplay } from "../ui/forms.js";
 import { closeSheet } from "../ui/sheet.js";
-import { showToast } from "../ui/toast.js";
 import { parseIsoDate, toIsoDate } from "../utils/dates.js";
 import { fullDateFormat } from "../utils/format.js";
 import { escapeHtml, sanitizeName } from "../utils/text.js";
@@ -32,7 +32,7 @@ function onboardingSteps() {
 
 export function maybeStartOnboarding() {
   if (state.onboarding || state.profile.name) return;
-  state.onboarding = { stepIndex: 0, steps: onboardingSteps(), ...normalizeProfile(null), planChoice: "sample" };
+  state.onboarding = { stepIndex: 0, steps: onboardingSteps(), ...state.profile, planChoice: "sample" };
   closeSheet();
   onboardingLayer.hidden = false;
   onboardingLayer.classList.remove("is-leaving");
@@ -164,13 +164,13 @@ export function advanceOnboarding() {
   goToOnboardingStep(1);
 }
 
-const ONBOARDING_SKIP_RESETS = {
-  birth: { birthDate: "" },
-  body: { bodyWeight: null, height: null, sex: "", experience: "", activity: "" },
+const ONBOARDING_SKIPPED_FIELDS = {
+  birth: ["birthDate"],
+  body: ["bodyWeight", "height", "sex", "experience", "activity"],
 };
 
 export function skipOnboardingStep() {
-  Object.assign(state.onboarding, ONBOARDING_SKIP_RESETS[currentOnboardingStep()]);
+  for (const field of ONBOARDING_SKIPPED_FIELDS[currentOnboardingStep()]) state.onboarding[field] = state.profile[field];
   goToOnboardingStep(1);
 }
 
@@ -181,6 +181,13 @@ export function chooseOnboardingPlan(choice) {
     button.classList.toggle("is-selected", isSelected);
     button.setAttribute("aria-checked", String(isSelected));
   });
+}
+
+function updateOnboardingNumber(event, field, parse) {
+  const parsed = parse(event.target.value);
+  state.onboarding[field] = parsed.error ? null : parsed.value;
+  if (!parsed.error) clearFieldError(event.target);
+  else if (event.type === "change") showFieldError(event.target, parsed.error);
 }
 
 export function handleOnboardingInput(event) {
@@ -195,16 +202,8 @@ export function handleOnboardingInput(event) {
     document.getElementById("onboarding-next").disabled = !state.onboarding.birthDate;
   }
   const bodyField = event.target.dataset.onboardingField;
-  if (bodyField === "bodyWeight") {
-    const parsed = parseBodyWeight(event.target.value);
-    state.onboarding.bodyWeight = parsed.error ? null : parsed.value;
-    if (parsed.error && event.type === "change") showToast(parsed.error);
-  }
-  if (bodyField === "height") {
-    const parsed = parseHeight(event.target.value);
-    state.onboarding.height = parsed.error ? null : parsed.value;
-    if (parsed.error && event.type === "change") showToast(parsed.error);
-  }
+  if (bodyField === "bodyWeight") updateOnboardingNumber(event, "bodyWeight", parseBodyWeight);
+  if (bodyField === "height") updateOnboardingNumber(event, "height", parseHeight);
   if (bodyField === "sex" && isOptionValue(SEX_OPTIONS, event.target.value)) state.onboarding.sex = event.target.value;
   if (bodyField === "experience" && isOptionValue(EXPERIENCE_OPTIONS, event.target.value)) state.onboarding.experience = event.target.value;
   if (bodyField === "activity" && isOptionValue(ACTIVITY_OPTIONS, event.target.value)) state.onboarding.activity = event.target.value;
@@ -221,9 +220,10 @@ function finishOnboarding() {
   const { name, birthDate, sex, experience, activity, bodyWeight, height, planChoice, steps } = state.onboarding;
   const choosesPlan = steps.includes("plan");
   const startsWithOwnPlan = wantsOwnPlan(state.onboarding);
-  const weightLog = bodyWeight === null ? [] : [{ date: toIsoDate(new Date()), kg: bodyWeight }];
+  const isNewWeight = bodyWeight !== null && bodyWeight !== state.profile.bodyWeight;
+  const weightLog = isNewWeight ? withWeightEntry(state.profile.weightLog, toIsoDate(new Date()), bodyWeight) : state.profile.weightLog;
   state.onboarding = null;
-  saveProfile(normalizeProfile({ name, birthDate, sex, experience, activity, bodyWeight, height, weightLog }));
+  saveProfile(normalizeProfile({ ...state.profile, name, birthDate, sex, experience, activity, height, weightLog }));
   if (choosesPlan && planChoice === "sample") useSamplePlan();
   onboardingLayer.classList.add("is-leaving");
   onboardingLayer.addEventListener("animationend", () => {

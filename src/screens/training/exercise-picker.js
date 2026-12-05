@@ -1,5 +1,5 @@
 import { sheet } from "../../app/dom.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { EXERCISE_NAME_MAX_LENGTH } from "../../config/limits.js";
 import { EQUIPMENT, MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
 import { t } from "../../i18n/i18n.js";
@@ -244,10 +244,9 @@ export function deleteCustomExercise(button) {
     button.textContent = t("common.tapAgainToDelete");
     return;
   }
-  state.customExercises = state.customExercises.filter((exercise) => exercise.id !== libraryId);
-  state.plan = normalizePlan(state.plan, state.customExercises);
+  const customExercises = state.customExercises.filter((exercise) => exercise.id !== libraryId);
+  if (!commitChanges({ customExercises, plan: normalizePlan(state.plan, customExercises) })) return;
   picker.selected = picker.selected.filter((id) => id !== libraryId);
-  saveState();
   renderDayPanel();
   const hasCustomLeft = state.customExercises.length > 0;
   goToPickerPage("list", { detailId: null, filter: hasCustomLeft || picker.filter !== CUSTOM_GROUP_FILTER ? picker.filter : "all" });

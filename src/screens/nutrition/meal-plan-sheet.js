@@ -1,5 +1,5 @@
 import { sheet } from "../../app/dom.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { t } from "../../i18n/i18n.js";
 import { MAX_PLANNED_ITEMS_PER_DAY, MEALS, normalizeMealPlanItem } from "../../model/meal-plan.js";
 import { totalsOf } from "../../model/nutrition.js";
@@ -110,9 +110,9 @@ export function editPlannedItem(itemId) {
 
 function replacePlannedDay(weekday, items) {
   const days = state.mealPlan.days.map((dayItems, day) => (day === weekday ? items : dayItems));
-  state.mealPlan = { days };
-  saveState();
+  if (!commitChanges({ mealPlan: { days } })) return false;
   renderNutrition();
+  return true;
 }
 
 /** Stores the item from the entry form in the meal plan and returns to the plan. */
@@ -129,12 +129,11 @@ export function savePlannedItem(draft, fields) {
   const current = plannedItems(draft.weekday);
   const isNew = !current.some((existing) => existing.id === item.id);
   const items = isNew ? [...current, item] : current.map((existing) => (existing.id === item.id ? item : existing));
-  replacePlannedDay(draft.weekday, items);
-  backToMealPlan();
+  if (replacePlannedDay(draft.weekday, items)) backToMealPlan();
 }
 
 export function removePlannedItem(weekday, itemId) {
-  replacePlannedDay(weekday, plannedItems(weekday).filter((item) => item.id !== itemId));
+  if (!replacePlannedDay(weekday, plannedItems(weekday).filter((item) => item.id !== itemId))) return;
   backToMealPlan();
   showToast(t("mealPlan.removed"));
 }
@@ -149,8 +148,7 @@ export function copyMealPlanDayToAll(button) {
     return;
   }
   const days = WEEKDAYS.map((_, day) => (day === view.weekday ? items : items.map((item) => ({ ...item, id: createId() }))));
-  state.mealPlan = { days };
-  saveState();
+  if (!commitChanges({ mealPlan: { days } })) return;
   renderNutrition();
   renderMealPlanSheet();
   showToast(t("mealPlan.copied", { weekday: WEEKDAYS[view.weekday] }));

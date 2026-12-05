@@ -1,8 +1,8 @@
 import { sheet } from "../../app/dom.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { t } from "../../i18n/i18n.js";
 import { exerciseDisplayName, exerciseInfo } from "../../model/exercise-lookup.js";
-import { describeSets, normalizeSessions } from "../../model/sessions.js";
+import { describeSets, isValidSet, MAX_REPS, MAX_WEIGHT_KG, normalizeSessions } from "../../model/sessions.js";
 import { isBetterRecord, recordsByExercise } from "../../model/strength.js";
 import { describeRecordSet } from "../stats/records-card.js";
 import { currentSession, currentSessionId, exerciseHistory, findExercise, previousEntry, todaysSets } from "./selected-day.js";
@@ -139,6 +139,10 @@ export function saveOpenExercise() {
   const sets = state.draftSets
     .filter((set) => set.reps > 0)
     .map((set) => ({ kg: set.kg ?? 0, reps: set.reps }));
+  if (!sets.every(isValidSet)) {
+    showToast(t("exerciseSheet.error.range", { kg: MAX_WEIGHT_KG, reps: MAX_REPS }), { tone: "error" });
+    return;
+  }
   const sessionId = currentSessionId();
   const exercises = deepCopy(currentSession()?.exercises ?? {});
   if (sets.length) exercises[exercise.id] = { name: exercise.name, sets };
@@ -146,11 +150,7 @@ export function saveOpenExercise() {
   const isNewlyCompleted = sets.length > 0 && !todaysSets(exercise.id);
   const session = { date: toIsoDate(new Date()), day: state.selectedDay, exercises };
   const previousSessions = state.sessions;
-  state.sessions = sessionsWith(sessionId, session);
-  if (!saveState()) {
-    state.sessions = previousSessions;
-    return;
-  }
+  if (!commitChanges({ sessions: sessionsWith(sessionId, session) })) return;
   if (isNewlyCompleted) {
     state.completedExerciseId = exercise.id;
     state.completedUntil = performance.now() + COMPLETION_ANIMATION_MS;

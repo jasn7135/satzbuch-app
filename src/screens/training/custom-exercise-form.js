@@ -1,5 +1,5 @@
 import { sheet } from "../../app/dom.js";
-import { saveState, state } from "../../app/state.js";
+import { commitChanges, state } from "../../app/state.js";
 import { EXERCISE_NAME_MAX_LENGTH } from "../../config/limits.js";
 import { MUSCLE_GROUPS, MUSCLES } from "../../data/exercises.js";
 import { currentLocale, t } from "../../i18n/i18n.js";
@@ -7,6 +7,7 @@ import { normalizeCustomExercises } from "../../model/custom-exercises.js";
 import { CUSTOM_ID_PREFIX, GROUP_LABELS, libraryExerciseByName, MAX_CUSTOM_EXERCISES } from "../../model/exercise-lookup.js";
 import { isMuscleId } from "../../model/muscles.js";
 import { goToPickerPage, NEXT_MUSCLE_LEVEL } from "./exercise-picker.js";
+import { clearFieldError, showFormError } from "../../ui/field-errors.js";
 import { renderMenuSelect } from "../../ui/forms.js";
 import { MUSCLE_LEVEL_LABELS, renderMuscleCard } from "../../ui/muscle-card.js";
 import { renderSheetHeader } from "../../ui/sheet.js";
@@ -79,6 +80,7 @@ export function cycleCustomMuscle(muscle) {
   if (nextLevel === "none") delete draft.muscles[muscle];
   else draft.muscles[muscle] = nextLevel;
   draft.hasCustomMuscles = true;
+  clearFieldError(document.getElementById("custom-muscles"));
   refreshCustomPreview();
   document.querySelector(`[data-action='cycle-custom-muscle'][data-muscle='${muscle}']`)?.focus();
 }
@@ -96,9 +98,9 @@ export function updateCustomField(input) {
 }
 
 function describeCustomExerciseError(name, primary) {
-  if (!name) return t("custom.error.name");
-  if (primary.length === 0) return t("custom.error.primary");
-  return "";
+  if (!name) return { error: t("custom.error.name"), field: "custom-name" };
+  if (primary.length === 0) return { error: t("custom.error.primary"), field: "custom-muscles" };
+  return null;
 }
 
 export function saveCustomExercise() {
@@ -107,9 +109,9 @@ export function saveCustomExercise() {
   if (!draft) return;
   const name = sanitizeName(document.getElementById("custom-name").value, EXERCISE_NAME_MAX_LENGTH);
   const { primary, secondary } = customDraftMuscles(draft);
-  const error = describeCustomExerciseError(name, primary);
-  if (error) {
-    showToast(error);
+  const problem = describeCustomExerciseError(name, primary);
+  if (problem) {
+    showFormError(problem.field, problem.error);
     return;
   }
   const existing = libraryExerciseByName(name);
@@ -124,8 +126,7 @@ export function saveCustomExercise() {
     return;
   }
   const exercise = { id: `${CUSTOM_ID_PREFIX}${createId()}`, name, group: draft.group, primary, secondary };
-  state.customExercises = normalizeCustomExercises([...state.customExercises, exercise]);
-  saveState();
+  if (!commitChanges({ customExercises: normalizeCustomExercises([...state.customExercises, exercise]) })) return;
   picker.selected.push(exercise.id);
   goToPickerPage("list", { custom: null, query: "", filter: "all", listScroll: 0 });
   showToast(t("custom.created", { name }));

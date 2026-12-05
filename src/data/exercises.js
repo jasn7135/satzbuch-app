@@ -49,8 +49,9 @@ export const EQUIPMENT = Object.freeze({
 
 function exercise(id, germanName, group, equipment, primary, secondary = [], aliases = []) {
   const name = libraryName("exercises", id, germanName);
-  const otherNames = libraryNamesInAllLanguages("exercises", id, germanName).filter((candidate) => candidate !== name);
-  return Object.freeze({ id, name, group, equipment, primary: Object.freeze(primary), secondary: Object.freeze(secondary), aliases: Object.freeze([...aliases, ...otherNames]) });
+  const namesInAllLanguages = libraryNamesInAllLanguages("exercises", id, germanName);
+  const otherNames = namesInAllLanguages.filter((candidate) => candidate !== name);
+  return Object.freeze({ id, name, namesInAllLanguages: Object.freeze(namesInAllLanguages), group, equipment, primary: Object.freeze(primary), secondary: Object.freeze(secondary), aliases: Object.freeze([...aliases, ...otherNames]) });
 }
 
 export const EXERCISES = Object.freeze([
