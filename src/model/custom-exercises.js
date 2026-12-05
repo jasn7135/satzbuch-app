@@ -1,3 +1,4 @@
+// @ts-check
 import { EXERCISE_NAME_MAX_LENGTH } from "../config/limits.js";
 import { GROUP_LABELS } from "../data/exercises.js";
 import { uniqueMuscles } from "./muscles.js";

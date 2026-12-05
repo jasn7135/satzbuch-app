@@ -1,3 +1,4 @@
+// @ts-check
 import { currentLocale, t } from "../i18n/i18n.js";
 import { doseUnit, INTAKE_TIMES, MAX_STOCK_AMOUNT } from "./supplements.js";
 import { addDays, isIsoDate, parseIsoDate, toIsoDate, weekdayIndex } from "../utils/dates.js";
@@ -20,7 +21,13 @@ function isIntakeTime(value) {
   return timeRank(value) !== -1;
 }
 
-/** Keeps only well-formed entries for known supplements within the history window. */
+/**
+ * Keeps only well-formed entries for known supplements within the history window.
+ * @param {unknown} rawIntakes
+ * @param {Supplement[]} items
+ * @param {IsoDate} todayIso
+ * @returns {SupplementIntakes}
+ */
 export function normalizeIntakes(rawIntakes, items, todayIso) {
   if (!rawIntakes || typeof rawIntakes !== "object" || Array.isArray(rawIntakes)) return {};
   const knownIds = new Set(items.map((item) => item.id));
@@ -40,11 +47,21 @@ export function normalizeIntakes(rawIntakes, items, todayIso) {
   return intakes;
 }
 
-/** The times and weekdays that applied on a day: an earlier schedule, or the current one. */
+/**
+ * The times and weekdays that applied on a day: an earlier schedule, or the current one.
+ * @param {Supplement} item
+ * @param {IsoDate} isoDate
+ * @returns {SupplementSchedule}
+ */
 function scheduleOn(item, isoDate) {
   return item.pastSchedules?.find((schedule) => isoDate <= schedule.until) ?? item;
 }
 
+/**
+ * @param {Supplement} item
+ * @param {IsoDate} isoDate
+ * @returns {IntakeTime[]}
+ */
 function timesDueOn(item, isoDate) {
   if (isoDate < item.createdOn) return [];
   const schedule = scheduleOn(item, isoDate);
@@ -63,13 +80,24 @@ export function isIntakeTaken(intakes, isoDate, supplementId, time) {
   return takenTimes(intakes, isoDate, supplementId).includes(time);
 }
 
-/** All intakes due on a day, ordered by time of day and then by name. */
+/**
+ * All intakes due on a day, ordered by time of day and then by name.
+ * @param {Supplement[]} items
+ * @param {IsoDate} isoDate
+ * @returns {{ item: Supplement, time: IntakeTime }[]}
+ */
 export function dueIntakesOn(items, isoDate) {
   return items
     .flatMap((item) => timesDueOn(item, isoDate).map((time) => ({ item, time })))
     .sort((first, second) => timeRank(first.time) - timeRank(second.time) || first.item.name.localeCompare(second.item.name, currentLocale()));
 }
 
+/**
+ * @param {Supplement[]} items
+ * @param {SupplementIntakes} intakes
+ * @param {IsoDate} isoDate
+ * @returns {{ due: number, taken: number }}
+ */
 export function dayProgress(items, intakes, isoDate) {
   const due = dueIntakesOn(items, isoDate);
   const taken = due.filter(({ item, time }) => isIntakeTaken(intakes, isoDate, item.id, time)).length;
@@ -77,13 +105,13 @@ export function dayProgress(items, intakes, isoDate) {
 }
 
 function consumptionPerIntake(item) {
-  return doseUnit(item.dose.unit).isCountable ? item.dose.amount : 1;
+  return doseUnit(item.dose.unit)?.isCountable ? item.dose.amount : 1;
 }
 
 /** The unit the stock is counted in: the dose unit for countable doses, otherwise servings. */
 export function stockUnitLabel(item) {
   const unit = doseUnit(item.dose.unit);
-  return unit.isCountable ? unit.label : t("supplement.servings");
+  return unit?.isCountable ? unit.label : t("supplement.servings");
 }
 
 function adjustedStock(stock, change) {
@@ -105,6 +133,10 @@ function withTimes(intakes, isoDate, supplementId, times) {
 /**
  * Marks one intake as taken or not taken and moves the stock by one dose.
  * Returns the new `{ items, intakes }` and whether the intake is now taken.
+ * @param {{ items: Supplement[], intakes: SupplementIntakes }} log
+ * @param {IsoDate} isoDate
+ * @param {string} supplementId
+ * @param {IntakeTime} time
  */
 export function toggleIntake({ items, intakes }, isoDate, supplementId, time) {
   const item = items.find((candidate) => candidate.id === supplementId);
@@ -121,7 +153,10 @@ function averageDailyUse(item) {
   return (consumptionPerIntake(item) * item.times.length * item.weekdays.length) / 7;
 }
 
-/** `none` without stock tracking, `empty` if not even one dose is left, `low` for at most a week left. */
+/**
+ * `none` without stock tracking, `empty` if not even one dose is left, `low` for at most a week left.
+ * @param {Supplement} item
+ */
 export function stockStatus(item) {
   if (!item.stock) return { status: "none", daysLeft: null };
   if (item.stock.remaining < consumptionPerIntake(item)) return { status: "empty", daysLeft: 0 };
@@ -154,6 +189,12 @@ function streakOverDays(startIso, todayIso, isDue, isComplete) {
   return { current, best };
 }
 
+/**
+ * @param {Supplement} item
+ * @param {SupplementIntakes} intakes
+ * @param {IsoDate} todayIso
+ * @returns {{ current: number, best: number }}
+ */
 export function supplementStreak(item, intakes, todayIso) {
   return streakOverDays(
     firstCountedDay(item.createdOn, todayIso),
@@ -163,7 +204,13 @@ export function supplementStreak(item, intakes, todayIso) {
   );
 }
 
-/** Days in a row on which every due intake was taken. Days without anything due are skipped. */
+/**
+ * Days in a row on which every due intake was taken. Days without anything due are skipped.
+ * @param {Supplement[]} items
+ * @param {SupplementIntakes} intakes
+ * @param {IsoDate} todayIso
+ * @returns {{ current: number, best: number }}
+ */
 export function overallStreak(items, intakes, todayIso) {
   if (items.length === 0) return { current: 0, best: 0 };
   const earliest = items.reduce((first, item) => (item.createdOn < first ? item.createdOn : first), todayIso);
@@ -225,7 +272,12 @@ export function weeklyIntakeTrend(items, intakes, todayIso) {
   return { current, previous, change: previous === null ? null : current - previous };
 }
 
-/** Drops all history of one supplement, used when it is deleted. */
+/**
+ * Drops all history of one supplement, used when it is deleted.
+ * @param {SupplementIntakes} intakes
+ * @param {string} supplementId
+ * @returns {SupplementIntakes}
+ */
 export function withoutSupplementHistory(intakes, supplementId) {
   const next = {};
   for (const [date, byId] of Object.entries(intakes)) {

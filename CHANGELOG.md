@@ -21,6 +21,9 @@
 - Ab 5000 Ernährungseinträgen bzw. 400 Wiegungen fielen die ältesten still weg. Jetzt werden die ältesten Tage zu einer Tagessumme zusammengefasst, der Gewichtsverlauf fasst 4000 Einträge.
 - Einträge ohne gültige ID wurden beim Laden mit der ID „undefined“ übernommen.
 
+### Entwicklung
+- TypeScript prüft die Datenmodelle (`npm run typecheck`, Teil von `npm run check`).
+
 ### Sicherheit
 - Die Content Security Policy erlaubt keine Inline-Styles mehr.
 - In einem fremden Frame startet die App nicht (Schutz vor Clickjacking).

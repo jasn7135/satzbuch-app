@@ -1,3 +1,4 @@
+// @ts-check
 import { t } from "../i18n/i18n.js";
 import { ageOn } from "./profile.js";
 
@@ -58,8 +59,9 @@ export function healthyWeightRange(profile) {
 
 export function proteinReferenceWeight(profile) {
   const bmi = bodyMassIndex(profile);
-  if (bmi === null || bmi < OBESITY_BMI) return profile.bodyWeight;
-  return REFERENCE_BMI * heightInMeters(profile) ** 2;
+  const meters = heightInMeters(profile);
+  if (bmi === null || meters === null || bmi < OBESITY_BMI) return profile.bodyWeight;
+  return REFERENCE_BMI * meters ** 2;
 }
 
 function navyBodyFat(profile) {

@@ -1,3 +1,4 @@
+// @ts-check
 import { BODY_WEIGHT_MAX, BODY_WEIGHT_MIN, HEIGHT_MAX, HEIGHT_MIN } from "../config/limits.js";
 import { MEASUREMENT_FIELDS } from "../config/options.js";
 import { t } from "../i18n/i18n.js";
@@ -20,12 +21,12 @@ export function parseMeasurement(field, text) {
   if (String(text).trim() === "") return { value: null };
   const cm = parseNumber(text);
   const bounds = MEASUREMENT_FIELDS[field];
-  return isValidMeasurement(field, cm) ? { value: Math.round(cm * 10) / 10 } : { error: t("body.error.measurement", { label: bounds.label, min: bounds.min, max: bounds.max }) };
+  return cm !== null && isValidMeasurement(field, cm) ? { value: Math.round(cm * 10) / 10 } : { error: t("body.error.measurement", { label: bounds.label, min: bounds.min, max: bounds.max }) };
 }
 
 export function parseTargetWeight(text, current) {
   const parsed = parseBodyWeight(text);
-  if (parsed.error || parsed.value === null || current.bodyWeight === null) return parsed;
+  if (parsed.error || typeof parsed.value !== "number" || current.bodyWeight === null) return parsed;
   if (current.goal.type === "lose" && parsed.value >= current.bodyWeight) return { error: t("body.error.targetLose") };
   if (current.goal.type === "gain" && parsed.value <= current.bodyWeight) return { error: t("body.error.targetGain") };
   return parsed;

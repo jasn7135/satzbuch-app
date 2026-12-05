@@ -1,3 +1,4 @@
+// @ts-check
 import { ADULT_UPPER_LIMITS } from "../data/upper-limits.js";
 
 const MICROGRAMS_PER_UNIT = { ug: 1, mg: 1000 };

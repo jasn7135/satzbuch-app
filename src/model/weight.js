@@ -1,3 +1,4 @@
+// @ts-check
 import { state } from "../app/state.js";
 import { GOAL_REACHED_MARGIN_KG, plannedWeeklyChange } from "./energy.js";
 import { addDays, daysBetween, parseIsoDate, todayIso, toIsoDate } from "../utils/dates.js";

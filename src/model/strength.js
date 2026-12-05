@@ -1,3 +1,4 @@
+// @ts-check
 import { state } from "../app/state.js";
 import { exerciseDisplayName } from "./exercise-lookup.js";
 

@@ -1,3 +1,4 @@
+// @ts-check
 import { FOOD_NAME_MAX_LENGTH } from "../config/limits.js";
 import { isSafeId } from "../utils/ids.js";
 import { sum } from "../utils/numbers.js";

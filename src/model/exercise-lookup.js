@@ -1,3 +1,4 @@
+// @ts-check
 import { state } from "../app/state.js";
 import { EXERCISES, LIBRARY_BY_ID } from "../data/exercises.js";
 import { t } from "../i18n/i18n.js";
@@ -11,8 +12,8 @@ export function exerciseDisplayName(exerciseId, fallback) {
 }
 
 const LIBRARY_BY_NAME = new Map([
-  ...EXERCISES.flatMap((exercise) => exercise.aliases.map((alias) => [normalizeSearchText(alias), exercise])),
-  ...EXERCISES.map((exercise) => [normalizeSearchText(exercise.name), exercise]),
+  ...EXERCISES.flatMap((exercise) => exercise.aliases.map((alias) => /** @type {const} */ ([normalizeSearchText(alias), exercise]))),
+  ...EXERCISES.map((exercise) => /** @type {const} */ ([normalizeSearchText(exercise.name), exercise])),
 ]);
 
 export function customExerciseById(libraryId) {

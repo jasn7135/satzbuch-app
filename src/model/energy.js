@@ -1,3 +1,4 @@
+// @ts-check
 import { state } from "../app/state.js";
 import { ENERGY_PER_KG_BODY_WEIGHT } from "../config/limits.js";
 import { ACTIVITY_OPTIONS, optionOf, PACE_OPTIONS } from "../config/options.js";
@@ -126,6 +127,7 @@ export function nutritionRecommendation(profile = state.profile) {
   if (!expenditure && referenceWeight === null) return null;
   const goalType = activeGoalType(profile);
   const weeklyChange = plannedWeeklyChange(profile);
+  /** @type {EnergyRecommendation} */
   const recommendation = { expenditure, goalType, weeklyChange, kcal: null, isFloored: false, protein: null, fat: null, carbs: null };
   if (expenditure) {
     const desired = expenditure.value + (weeklyChange * ENERGY_PER_KG_BODY_WEIGHT) / 7;
@@ -142,7 +144,7 @@ export function nutritionRecommendation(profile = state.profile) {
     };
     recommendation.fat = roundToStep(referenceWeight * FAT_MIN_PER_KG, 5);
   }
-  if (recommendation.kcal !== null && recommendation.protein) {
+  if (recommendation.kcal !== null && recommendation.protein && recommendation.fat !== null) {
     const remaining = recommendation.kcal - recommendation.protein.suggested * 4 - recommendation.fat * 9;
     recommendation.carbs = Math.max(0, roundToStep(remaining / 4, 5));
   }

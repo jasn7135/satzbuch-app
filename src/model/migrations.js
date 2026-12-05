@@ -1,3 +1,4 @@
+// @ts-check
 export const SCHEMA_VERSION = 2;
 
 function storedVersion(raw) {

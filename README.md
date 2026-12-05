@@ -29,10 +29,11 @@ Dann `http://127.0.0.1:8080/` öffnen. Der Service Worker cacht alle Dateien, da
 Für Tests und Linter wird Node.js (ab Version 22) gebraucht. Die App selbst hat keine Laufzeit-Abhängigkeiten.
 
 ```sh
-npm install      # nur ESLint, fest gepinnte Versionen
-npm run lint     # ESLint
-npm test         # Node-Testrunner, tests/*.test.js
-npm run check    # beides
+npm install        # ESLint und TypeScript, fest gepinnte Versionen
+npm run lint       # ESLint
+npm run typecheck  # TypeScript prüft die Dateien mit // @ts-check
+npm test           # Node-Testrunner, tests/*.test.js
+npm run check      # alles drei
 ```
 
 Neue Dateien unter `src/`, `styles/` oder `assets/` müssen in `APP_FILES` in `sw.js` eingetragen werden. Ein Test prüft das. Bei jeder Version `src/config/version.js`, `package.json` und `CACHE_NAME` in `sw.js` gemeinsam erhöhen und `CHANGELOG.md` ergänzen.

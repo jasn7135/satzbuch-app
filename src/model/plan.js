@@ -1,3 +1,4 @@
+// @ts-check
 import { EXERCISE_NAME_MAX_LENGTH, NAME_MAX_LENGTH } from "../config/limits.js";
 import { LIBRARY_BY_ID } from "../data/exercises.js";
 import { catalogOf, LANGUAGES, t } from "../i18n/i18n.js";

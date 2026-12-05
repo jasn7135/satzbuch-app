@@ -1,3 +1,4 @@
+// @ts-check
 import { normalizeCustomExercises } from "./custom-exercises.js";
 import { normalizeCustomFoods } from "./custom-foods.js";
 import { createEmptyMealPlan, normalizeMealPlan } from "./meal-plan.js";

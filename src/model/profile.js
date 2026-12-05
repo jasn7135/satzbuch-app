@@ -1,3 +1,4 @@
+// @ts-check
 import { BODY_WEIGHT_MAX, BODY_WEIGHT_MIN, EARLIEST_BIRTH_DATE, HEIGHT_MAX, HEIGHT_MIN, NAME_MAX_LENGTH } from "../config/limits.js";
 import { ACTIVITY_OPTIONS, EXPERIENCE_OPTIONS, GOAL_OPTIONS, isOptionValue, MEASUREMENT_FIELDS, PACE_OPTIONS, SEX_OPTIONS } from "../config/options.js";
 import { isIsoDate, parseIsoDate, toIsoDate } from "../utils/dates.js";

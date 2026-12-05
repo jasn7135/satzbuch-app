@@ -1,3 +1,4 @@
+// @ts-check
 import { t } from "../i18n/i18n.js";
 import { addDays, isIsoDate, parseIsoDate, toIsoDate } from "../utils/dates.js";
 import { parseLocaleDecimal } from "../utils/numbers.js";

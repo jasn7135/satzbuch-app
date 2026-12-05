@@ -1,3 +1,4 @@
+// @ts-check
 import { FOOD_NAME_MAX_LENGTH } from "../config/limits.js";
 import { t } from "../i18n/i18n.js";
 import { WEEKDAYS } from "../utils/dates.js";
@@ -58,5 +59,5 @@ export function itemsInMealOrder(items) {
 
 /** A nutrition log entry for `isoDate` built from a planned item, linked back to it. */
 export function entryFromPlanItem(item, isoDate) {
-  return normalizeNutritionEntry({ ...item, id: createId(), date: isoDate, time: mealById(item.meal).time, planItemId: item.id });
+  return normalizeNutritionEntry({ ...item, id: createId(), date: isoDate, time: mealById(item.meal)?.time, planItemId: item.id });
 }

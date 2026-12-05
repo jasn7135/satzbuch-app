@@ -1,3 +1,4 @@
+// @ts-check
 import { ADULT_UPPER_LIMITS } from "../data/upper-limits.js";
 import { currentLocale, t } from "../i18n/i18n.js";
 import { addDays, isIsoDate, parseIsoDate, toIsoDate } from "../utils/dates.js";
@@ -54,13 +55,14 @@ function isOneOf(options, value) {
   return options.some((option) => option.value === value);
 }
 
+/** @returns {IntakeTime[]} */
 function orderedTimes(times) {
-  return INTAKE_TIMES.map((time) => time.value).filter((value) => times.includes(value));
+  return /** @type {IntakeTime[]} */ (INTAKE_TIMES.map((time) => time.value).filter((value) => times.includes(value)));
 }
 
 export function isValidDose(amount, unitValue) {
   const unit = doseUnit(unitValue);
-  return Boolean(unit) && Number.isFinite(amount) && amount > 0 && amount <= unit.max;
+  return unit !== null && Number.isFinite(amount) && amount > 0 && amount <= unit.max;
 }
 
 function roundDose(amount) {
@@ -104,11 +106,15 @@ function hasSameSchedule(first, second) {
 /**
  * Keeps the schedule an edited supplement had until yesterday, so streaks and the calendar
  * judge past days by the times and weekdays that applied back then.
+ * @param {Supplement} previous
+ * @param {Supplement} next
+ * @param {IsoDate} todayIso
+ * @returns {Supplement}
  */
 export function withScheduleHistory(previous, next, todayIso) {
   const pastSchedules = previous.pastSchedules ?? [];
   const yesterday = toIsoDate(addDays(parseIsoDate(todayIso), -1));
-  const isAlreadyRecorded = yesterday < previous.createdOn || pastSchedules.at(-1)?.until >= yesterday;
+  const isAlreadyRecorded = yesterday < previous.createdOn || (pastSchedules.at(-1)?.until ?? "") >= yesterday;
   if (hasSameSchedule(previous, next) || isAlreadyRecorded) return { ...next, pastSchedules };
   return { ...next, pastSchedules: [...pastSchedules, { until: yesterday, times: previous.times, weekdays: previous.weekdays }].slice(-MAX_PAST_SCHEDULES) };
 }
@@ -117,7 +123,11 @@ function optionalText(value, maxLength) {
   return typeof value === "string" ? sanitizeName(value, maxLength) : "";
 }
 
-/** Returns a clean supplement or null if a required field is missing or invalid. */
+/**
+ * Returns a clean supplement or null if a required field is missing or invalid.
+ * @param {any} raw
+ * @returns {Supplement | null}
+ */
 export function normalizeSupplement(raw) {
   const name = optionalText(raw?.name, SUPPLEMENT_NAME_MAX_LENGTH);
   const times = normalizeTimes(raw?.times);
@@ -142,6 +152,10 @@ export function normalizeSupplement(raw) {
   };
 }
 
+/**
+ * @param {unknown} rawItems
+ * @returns {Supplement[]}
+ */
 export function normalizeSupplements(rawItems) {
   if (!Array.isArray(rawItems)) return [];
   const byId = new Map();
@@ -172,10 +186,10 @@ function validateStockInput(draft) {
   const remainingText = String(draft.remaining ?? "").trim();
   const remaining = remainingText === "" ? packageSize : parseDecimal(remainingText);
   const errors = {};
-  if (!Number.isFinite(packageSize) || packageSize <= 0 || packageSize > MAX_STOCK_AMOUNT) {
+  if (packageSize === null || !Number.isFinite(packageSize) || packageSize <= 0 || packageSize > MAX_STOCK_AMOUNT) {
     errors.packageSize = t("supplementForm.error.packageSize", { max: formatLimit(MAX_STOCK_AMOUNT) });
   }
-  if (remainingText !== "" && (!Number.isFinite(remaining) || remaining < 0 || remaining > MAX_STOCK_AMOUNT)) {
+  if (remainingText !== "" && (remaining === null || !Number.isFinite(remaining) || remaining < 0 || remaining > MAX_STOCK_AMOUNT)) {
     errors.remaining = t("supplementForm.error.remaining");
   }
   if (Object.keys(errors).length) return { errors };

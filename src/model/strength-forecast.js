@@ -1,3 +1,4 @@
+// @ts-check
 import { state } from "../app/state.js";
 import { ageInYears } from "./body-metrics.js";
 import { t } from "../i18n/i18n.js";

@@ -1,3 +1,4 @@
+// @ts-check
 import { state } from "../app/state.js";
 import { totalsOf } from "./nutrition.js";
 import { addDays, daysBetween, parseIsoDate, toIsoDate } from "../utils/dates.js";

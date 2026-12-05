@@ -1,3 +1,4 @@
+// @ts-check
 import { MUSCLES } from "../data/exercises.js";
 
 export function isMuscleId(value) {
